@@ -14724,7 +14724,6 @@ ${xrefAt}
             }
           )
         ] }),
-        panel?.payload && panel.label ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lt-sendrow", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(SendToChat, { content: panel.payload, label: panel.label }) }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-actions-note", children: "Picture, one page PDF, or a spreadsheet with every status and its date. Files are made on this page and saved on your own device. Nothing is sent to anyone unless you tap Share." }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-textpdf", onClick: () => void doTextPdf(), disabled: busy !== null, children: busy === "textpdf" ? "Building\u2026" : "PDF without the picture (small text file)" }),
         error ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-error", children: error }) : null,
@@ -14733,10 +14732,7 @@ ${xrefAt}
           panel.image ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("img", { className: "lt-shot-img", src: panel.image, alt: `Link status tracker ${title} as an image` }) : null,
           panel.blob ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "hub-share", children: [
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void sharePanel(), children: "Share" }),
-            /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: () => void shareWhatsApp(), children: "Share on WhatsApp" }),
-            /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: () => void shareTelegram(), children: "Telegram" }),
-            /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: downloadPanel, children: "Save to device" }),
-            panel.kind === "xlsx" ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: openPanelTab, children: "Open in a new tab" })
+            /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: downloadPanel, children: "Save to device" })
           ] }) : null,
           panel.blob && !canShareFiles ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: "Tap Share to send the file itself through your phone’s share sheet — WhatsApp, Telegram or anywhere else. If your browser cannot share files, the file is saved to your device instead." }) : null,
           panel.blob && inWebview ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: "This page is open inside an app. Open the link in Chrome (menu \u2192 Open in browser) for the best result." }) : null,
@@ -14844,7 +14840,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "29";
+  var BUILD_STAMP = "30";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
