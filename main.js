@@ -14842,7 +14842,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "33";
+  var BUILD_STAMP = "34";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15018,7 +15018,7 @@ ${xrefAt}
                 onChange: (event) => setStatus(event.target.value),
                 "aria-label": "Filter by link status",
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All link statuses" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All statuses" }),
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "none", children: "Not set" }),
                   LINK_STATUSES.map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value))
                 ]

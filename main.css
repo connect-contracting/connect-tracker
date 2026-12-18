@@ -6255,7 +6255,8 @@ button.lt-cell-button:focus-visible {
   border-color: var(--dash-border);
 }
 .dash-home .hub-select {
-  flex: 1 1 105px;
+  flex: 1 1 0;
+  min-width: 104px;
 }
 .dash-home .hub-search {
   flex: 1 1 100%;
