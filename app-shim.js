@@ -16,7 +16,7 @@
   };
 
   var MODE = window.__TRACKER_MODE === 'owner' ? 'owner' : 'view';
-  var DOC_PATH = '/tracker';
+  var DOC_PATH = '/t/fe124ebdd55b5d215a0eb732b4a83f2f/doc';
   var AUTH_KEY = 'ct_auth_v1';
   var LOCAL_PREFIX = 'ct_local_';
   var POLL_MS = 25000;
