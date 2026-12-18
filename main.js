@@ -14590,12 +14590,14 @@ ${xrefAt}
       if (!panel?.blob) return;
       const nav = navigator;
       const file = new File([panel.blob], panel.filename || "tracker", { type: panel.blob.type });
-      if (!nav.share) {
-        setShareNote("This browser has no share sheet. Tap Save to device, or open the page in Chrome and try again.");
+      const canShareFiles = typeof nav.canShare === "function" ? nav.canShare({ files: [file] }) : false;
+      if (!nav.share || !canShareFiles) {
+        downloadPanel();
+        setShareNote("This browser cannot share files. The file was saved to your device instead.");
         return;
       }
       try {
-        await nav.share({ files: [file] });
+        await nav.share({ files: [file], title, text: `${title} tracker${link.hub ? ` \u00b7 ${link.hub}` : ""}` });
         setShareNote("Share sheet opened. Pick WhatsApp or anywhere else.");
       } catch (error2) {
         const name = error2 instanceof DOMException ? error2.name : "";
@@ -14603,9 +14605,8 @@ ${xrefAt}
           setShareNote("Share was cancelled.");
           return;
         }
-        setShareNote(
-          name === "NotAllowedError" ? "The browser blocks sharing from this page because it runs inside the app. For the picture, tap Open in a new tab and press and hold it to share. Otherwise tap Save to device." : "This browser could not share the file. Tap Save to device and send it from your Downloads."
-        );
+        downloadPanel();
+        setShareNote("Sharing did not work in this browser. The file was saved to your device instead.");
       }
     }, [panel]);
     const shareWhatsApp = (0, import_react30.useCallback)(async () => {
