@@ -14035,7 +14035,7 @@ ${xrefAt}
     na: "N/A",
     custom: "Written"
   };
-  var PAGE_URL = "https://files.instinct.com/tg5wank0tlv7-connect-tracker-live";
+  var PAGE_URL = "https://www.connect-cont.com/connect-tracker/";
   function fileSlug(value) {
     return (value || "link").replace(/[^A-Za-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "link";
   }
@@ -14842,7 +14842,7 @@ ${xrefAt}
     "Diameter 0.3 m",
     "SF6 Type U03"
   ];
-  var PAGE_URL2 = "https://files.instinct.com/tg5wank0tlv7-connect-tracker-live";
+  var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
   var BUILD_STAMP = "27";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
