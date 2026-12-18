@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Connect Tracker Live — owner</title>
+<link rel="stylesheet" href="main.css">
+<style>
+  #ct-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--ds-page, #fdfcfb);
+    font-family: var(--ds-font-text, -apple-system, sans-serif);
+    color: var(--ds-ink, #4d3533);
+  }
+  #ct-gate .ct-gate-card {
+    width: 100%;
+    max-width: 360px;
+    background: #fff;
+    border: 1px solid var(--ds-hairline, rgba(77,53,51,.1));
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--ds-elevation-1, 0 2px 5px rgba(77,53,51,.08));
+  }
+  #ct-gate h1 {
+    font-family: var(--ds-font-display, Georgia, serif);
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  #ct-gate p.ct-gate-sub { margin: 0 0 20px; font-size: 13px; color: var(--ds-ink-2, rgba(77,53,51,.7)); }
+  #ct-gate label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  #ct-gate input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0 12px;
+    margin-bottom: 14px;
+    font: inherit;
+    font-size: 15px;
+    color: inherit;
+    background: var(--ds-page, #fdfcfb);
+    border: 1px solid var(--ds-border, rgba(77,53,51,.2));
+    border-radius: 10px;
+  }
+  #ct-gate button {
+    width: 100%;
+    height: 44px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--ds-primary, #4d3533);
+    border: 0;
+    border-radius: 10px;
+  }
+  #ct-gate button:disabled { opacity: .6; }
+  #ct-gate .ct-gate-error { min-height: 18px; margin: 10px 0 0; font-size: 12px; color: #c0392b; }
+</style>
+</head>
+<body>
+<div id="root" style="display:none"></div>
+
+<div id="ct-gate">
+  <div class="ct-gate-card">
+    <h1>Connect Tracker Live</h1>
+    <p class="ct-gate-sub">Owner sign-in. The share link needs no account.</p>
+    <form>
+      <label for="ct-email">Email</label>
+      <input id="ct-email" type="email" autocomplete="username" value="ayman.darwesh22@gmail.com" required>
+      <label for="ct-pass">Password</label>
+      <input id="ct-pass" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+      <p class="ct-gate-error"></p>
+    </form>
+  </div>
+</div>
+
+<script>window.__TRACKER_MODE = 'owner';</script>
+<script src="app-shim.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
