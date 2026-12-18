@@ -15263,7 +15263,11 @@ ${xrefAt}
         restored.current = true;
         setView(target);
         try {
-          window.history.replaceState({ hubView: target }, "", hashOf(target));
+          if (window.location.hash !== hashOf(target)) {
+            window.history.replaceState({ hubView: { name: "home" } }, "", hashOf({ name: "home" }));
+            window.history.pushState({ hubView: target }, "", hashOf(target));
+            pushed.current += 1;
+          }
         } catch {
         }
       };
@@ -15303,10 +15307,20 @@ ${xrefAt}
       };
       window.addEventListener("popstate", onPop);
       const initial = viewOfHash(window.location.hash);
-      if (initial) setView(initial);
-      try {
-        window.history.replaceState({ hubView: initial ?? { name: "home" } }, "", hashOf(initial ?? { name: "home" }));
-      } catch {
+      if (initial && initial.name !== "home") {
+        setView(initial);
+        try {
+          window.history.replaceState({ hubView: { name: "home" } }, "", hashOf({ name: "home" }));
+          window.history.pushState({ hubView: initial }, "", hashOf(initial));
+        } catch {
+        }
+        pushed.current += 1;
+      } else {
+        if (initial) setView(initial);
+        try {
+          window.history.replaceState({ hubView: initial ?? { name: "home" } }, "", hashOf(initial ?? { name: "home" }));
+        } catch {
+        }
       }
       return () => window.removeEventListener("popstate", onPop);
     }, []);
