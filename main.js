@@ -14738,9 +14738,9 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: downloadPanel, children: "Save to device" }),
             panel.kind === "xlsx" ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: openPanelTab, children: "Open in a new tab" })
           ] }) : null,
-          panel.blob && !canShareFiles ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: "Direct share is blocked while this page runs inside the app. For the picture, tap Open in a new tab, then press and hold it and choose Share. Share on WhatsApp sends the page link only; for the file itself use Save to device." }) : null,
+          panel.blob && !canShareFiles ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: "Tap Share to send the file itself through your phone’s share sheet — WhatsApp, Telegram or anywhere else. If your browser cannot share files, the file is saved to your device instead." }) : null,
           panel.blob && inWebview ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: "This page is open inside an app. Open the link in Chrome (menu \u2192 Open in browser) for the best result." }) : null,
-          panel.kind === "png" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: "On your phone you can also press and hold the picture above and choose Share or Save image." }) : null,
+          panel.kind === "png" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: "You can also press and hold the picture above and choose Share or Save image." }) : null,
           shareNote ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: shareNote }) : null,
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-shot-close", onClick: () => setPanel(null), children: "Hide" })
         ] }) : null,
