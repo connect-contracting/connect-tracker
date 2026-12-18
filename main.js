@@ -14667,7 +14667,7 @@ ${xrefAt}
     return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(cu, { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "dash-tracker", children: [
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("header", { className: "lt-band", children: [
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-band-top", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-kicker", children: "Connect Tracker Live" }),
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-kicker", children: "Connect Tracker" }),
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("img", { className: "lt-logo", src: connect_logo_default, alt: "Connect Contracting" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h1", { className: "lt-title", children: title }),
@@ -14840,7 +14840,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "31";
+  var BUILD_STAMP = "32";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -14857,7 +14857,7 @@ ${xrefAt}
   function Band({ title, sub }) {
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("header", { className: "lt-band", children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-band-top", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-kicker", children: "Connect Tracker Live" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-kicker", children: "Connect Tracker" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("img", { className: "lt-logo", src: connect_logo_default, alt: "Connect Contracting" })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-title", children: title }),
@@ -14928,7 +14928,7 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-home", children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("header", { className: "dash-header", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-brand", children: "Connect Contracting" }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h1", { className: "lt-title", children: "Connect Tracker Live" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h1", { className: "lt-title", children: "Connect Tracker" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { children: [
             "Progress across ",
             rows.length,
