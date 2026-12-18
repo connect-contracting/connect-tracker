@@ -14840,7 +14840,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "30";
+  var BUILD_STAMP = "31";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15062,54 +15062,6 @@ ${xrefAt}
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
               ] })
             ] }),
-            editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-row-share", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
-                "button",
-                {
-                  type: "button",
-                  className: "hub-mini",
-                  onClick: () => {
-                    const link = linkUrl(row.link.id);
-                    const nav = navigator;
-                    void nav.clipboard?.writeText(link);
-                    setCopied(row.link.id);
-                    window.setTimeout(() => setCopied(null), 1800);
-                  },
-                  children: copied === row.link.id ? "Link copied" : "Copy view link"
-                }
-              ),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
-                "button",
-                {
-                  type: "button",
-                  className: "hub-mini",
-                  onClick: () => {
-                    const link = linkUrl(row.link.id);
-                    const name = `${row.link.title || "Link"}${row.link.hub ? ` \xB7 ${row.link.hub}` : ""}`;
-                    const text = `${name} tracker (view only). Open the page and pick "${name}" from the list: ${link}`;
-                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-                  },
-                  children: "Share on WhatsApp"
-                }
-              ),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
-                "button",
-                {
-                  type: "button",
-                  className: "hub-mini",
-                  onClick: () => {
-                    const link = linkUrl(row.link.id);
-                    const name = `${row.link.title || "Link"}${row.link.hub ? ` \xB7 ${row.link.hub}` : ""}`;
-                    const text = `${name} tracker (view only)`;
-                    window.open(
-                      `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`,
-                      "_blank"
-                    );
-                  },
-                  children: "Telegram"
-                }
-              )
-            ] }) : null
           ] }, row.link.id)) })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-build", children: [
