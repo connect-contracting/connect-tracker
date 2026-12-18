@@ -13557,7 +13557,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     ctx.fillText(data2.link, PAD, 136);
     ctx.fillStyle = "#cfe0f2";
     ctx.font = textFont(500, 22);
-    ctx.fillText(`Hub: ${data2.hub}`, PAD, 168);
+    ctx.fillText(`Hub: ${data2.hub}${data2.company ? ` \xB7 ${data2.company}` : ""}`, PAD, 168);
     ctx.font = textFont(500, 15);
     let chipX = PAD;
     const chipY = 182;
@@ -14339,11 +14339,12 @@ ${xrefAt}
       });
       return renderTrackerPng({
         link: title,
+        company: link.company || "",
         hub: link.hub || "",
         chips,
         siteHead: `SITE ${site}`,
         facingHead: `FACING ${facing}`,
-        footer: `Link ${title}${link.hub ? ` \xB7 Hub ${link.hub}` : ""} \xB7 Connect Contracting`,
+        footer: `Link ${title}${link.company ? ` \xB7 ${link.company}` : ""}${link.hub ? ` \xB7 Hub ${link.hub}` : ""} \xB7 Connect Contracting`,
         rows,
         groups: GROUPS.map((group) => ({
           label: group,
@@ -14404,7 +14405,7 @@ ${xrefAt}
       try {
         const lines = [];
         lines.push({ text: title, size: 17, mono: false, bold: true, gap: 26 });
-        lines.push({ text: `Site ${site}  |  Facing ${facing}${link.hub ? `  |  Hub ${link.hub}` : ""}`, size: 10, gap: 16 });
+        lines.push({ text: `Site ${site}  |  Facing ${facing}${link.hub ? `  |  Hub ${link.hub}` : ""}${link.company ? `  |  ${link.company}` : ""}`, size: 10, gap: 16 });
         if (chips.length) lines.push({ text: chips.join("  |  "), size: 9, gap: 16 });
         lines.push({ text: `Link status: ${linkStatus}`, size: 10, bold: true, gap: 16 });
         lines.push({
@@ -14510,7 +14511,7 @@ ${xrefAt}
         const rows = [];
         rows.push({ cells: [{ v: title, s: 1 }], height: 34, mergeTo: 8 });
         rows.push({
-          cells: [{ v: `Site ${site}  |  Facing ${facing}${link.hub ? `  |  Hub ${link.hub}` : ""}`, s: 2 }],
+          cells: [{ v: `Site ${site}  |  Facing ${facing}${link.hub ? `  |  Hub ${link.hub}` : ""}${link.company ? `  |  ${link.company}` : ""}`, s: 2 }],
           height: 20,
           mergeTo: 8
         });
@@ -14672,6 +14673,7 @@ ${xrefAt}
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h1", { className: "lt-title", children: title }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("p", { className: "lt-hub", children: [
+          link.company ? `${link.company} \xB7 ` : "",
           site,
           " \u2194 ",
           facing,
@@ -14840,7 +14842,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "32";
+  var BUILD_STAMP = "33";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -14875,6 +14877,7 @@ ${xrefAt}
     const [copied, setCopied] = (0, import_react31.useState)(null);
     const [status, setStatus] = (0, import_react31.useState)("all");
     const [sort, setSort] = (0, import_react31.useState)("newest");
+    const [companyFilter, setCompanyFilter] = (0, import_react31.useState)("all");
     const rows = (0, import_react31.useMemo)(
       () => links.map((link) => {
         const cells = cellsOf(link.id);
@@ -14902,8 +14905,10 @@ ${xrefAt}
       const list = rows.filter((row) => {
         const statusOk = status === "all" ? true : status === "none" ? !row.link.linkStatus : row.link.linkStatus === status;
         if (!statusOk) return false;
+        const companyOk = companyFilter === "all" ? true : (row.link.company || "") === companyFilter;
+        if (!companyOk) return false;
         if (!needle) return true;
-        const haystack = [row.link.title, row.link.hub, row.link.site, row.link.facing].filter(Boolean).join(" ").toLowerCase();
+        const haystack = [row.link.title, row.link.company, row.link.hub, row.link.site, row.link.facing].filter(Boolean).join(" ").toLowerCase();
         return haystack.includes(needle);
       });
       const sorted = [...list];
@@ -14913,7 +14918,7 @@ ${xrefAt}
       else if (sort === "saved")
         sorted.sort((a, b) => (Date.parse(b.saved || "") || 0) - (Date.parse(a.saved || "") || 0));
       return sorted;
-    }, [query, rows, sort, status]);
+    }, [companyFilter, query, rows, sort, status]);
     const overdue = (0, import_react31.useMemo)(
       () => rows.filter((row) => row.staleCount > 0).sort((a, b) => (a.staleOldest ?? 0) - (b.staleOldest ?? 0)),
       [rows]
@@ -15023,6 +15028,19 @@ ${xrefAt}
               "select",
               {
                 className: "hub-select",
+                value: companyFilter,
+                onChange: (event) => setCompanyFilter(event.target.value),
+                "aria-label": "Filter by company",
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All companies" }),
+                  [...new Set(links.map((entry) => entry.company).filter(Boolean))].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value))
+                ]
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(
+              "select",
+              {
+                className: "hub-select",
                 value: sort,
                 onChange: (event) => setSort(event.target.value),
                 "aria-label": "Sort links",
@@ -15040,7 +15058,7 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: row.link.title || "Link" }),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.hub, `${row.site.total} items`].filter(Boolean).join(" \xB7 ") })
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.hub, `${row.site.total} items`].filter(Boolean).join(" \xB7 ") })
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: `hub-status-pill ${linkStatusClass(row.link.linkStatus)}`, children: linkStatusLabel(row.link.linkStatus) })
             ] }),
@@ -15086,6 +15104,7 @@ ${xrefAt}
     const [band, setBand] = (0, import_react31.useState)("Band 38");
     const [diameter, setDiameter] = (0, import_react31.useState)("Diameter 0.3 m");
     const [sf6, setSf6] = (0, import_react31.useState)("SF6 Type U03");
+    const [company, setCompany] = (0, import_react31.useState)((suggestions.company && suggestions.company[0]) || "Platinum");
     const [error, setError] = (0, import_react31.useState)(null);
     const submit = () => {
       if (!editable) {
@@ -15097,6 +15116,7 @@ ${xrefAt}
         site: site.trim().toUpperCase(),
         facing: facing.trim().toUpperCase(),
         hub: hub.trim(),
+        company: company.trim(),
         chips: [swap, band, diameter, sf6].map((value) => value.trim()).filter(Boolean)
       };
       if (!clean.title || !clean.site || !clean.facing) {
@@ -15133,6 +15153,10 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Facing", value: facing, onChange: setFacing, placeholder: "D6356" })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Hub", value: hub, onChange: setHub, placeholder: "Berket El Sabaa" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Company", value: company, onChange: setCompany, placeholder: "Platinum" }),
+            suggestionsFor("Company", suggestions.company, company, setCompany)
+          ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Action", value: swap, onChange: setSwap, placeholder: "Swap From SIAE to Huawei 2+0 XPIC" }),
             suggestionsFor("Action", suggestions.swap, swap, setSwap)
@@ -15291,8 +15315,9 @@ ${xrefAt}
       return (id2) => map.get(id2) ?? [];
     }, [cells]);
     const suggestions = (0, import_react31.useMemo)(() => {
-      const pool = { swap: [], band: [], diameter: [], sf6: [] };
+      const pool = { swap: [], band: [], diameter: [], sf6: [], company: [] };
       for (const link of links) {
+        if (link.company) pool.company.push(String(link.company));
         const chips = Array.isArray(link.chips) ? link.chips : [];
         for (const chip of chips) {
           if (/^band/i.test(chip)) pool.band.push(chip);
@@ -15310,7 +15335,8 @@ ${xrefAt}
         swap: unique(pool.swap, ["Swap From SIAE to Huawei 2+0 XPIC", "Swap From Huawei to SIAE 2+0 XPIC", "SIAE Swap & high utilization"]),
         band: unique(pool.band, ["Band 38", "Band 23", "Band 7", "Band 1"]),
         diameter: unique(pool.diameter, ["Diameter 0.3 m", "Diameter 0.6 m", "Diameter 1.2 m"]),
-        sf6: unique(pool.sf6, ["SF6 Type U03", "SF6 Type U06", "SF6 Type U02"])
+        sf6: unique(pool.sf6, ["SF6 Type U03", "SF6 Type U06", "SF6 Type U02"]),
+        company: unique(pool.company, ["Platinum", "Alkan"])
       };
     }, [links]);
     const create = (values) => {
@@ -15319,6 +15345,7 @@ ${xrefAt}
         site: values.site,
         facing: values.facing,
         hub: values.hub,
+        company: values.company,
         chips: values.chips,
         createdAt: (/* @__PURE__ */ new Date()).toISOString()
       });
