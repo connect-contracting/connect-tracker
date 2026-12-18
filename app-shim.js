@@ -167,7 +167,12 @@
 
   function docUrl() { return CFG.databaseURL + DOC_PATH + '.json'; }
 
-  function readLive() {
+  function snapshot() {
+    return { status: 'ok', seq: state.seq, data: JSON.stringify(state.doc) };
+  }
+
+  function fetchDoc(attempt) {
+    attempt = attempt || 1;
     return fetch(docUrl(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('READ_FAILED_' + r.status);
       return r.json();
@@ -175,9 +180,33 @@
       if (!j || !j.doc) throw new Error('EMPTY_DOCUMENT');
       state.seq = typeof j.seq === 'number' ? j.seq : 0;
       state.doc = j.doc;
-      return { status: 'ok', seq: state.seq, data: JSON.stringify(state.doc) };
+      return snapshot();
+    }).catch(function (e) {
+      if (attempt >= 3) throw e;
+      return new Promise(function (resolve) { setTimeout(resolve, 400 * attempt); }).then(function () {
+        return fetchDoc(attempt + 1);
+      });
     });
   }
+
+  var inflight = null;
+
+  function readLive() {
+    if (state.doc) return Promise.resolve(snapshot());
+    if (!inflight) {
+      inflight = fetchDoc(1).then(function (result) {
+        inflight = null;
+        return result;
+      }, function (err) {
+        inflight = null;
+        throw err;
+      });
+    }
+    return inflight;
+  }
+
+  /* Warm the document before the app mounts so the first paint already has it. */
+  fetchDoc(1).catch(function () { /* the app's own read retries */ });
 
   function writeOp(op) {
     return ensureToken().then(function (token) {
@@ -213,6 +242,10 @@
       return Promise.resolve({ isOwnerUser: owner });
     }
     if (method === 'live.read') return readLive();
+    if (method === 'live.refresh') {
+      state.doc = null;
+      return readLive();
+    }
     if (method === 'live.write') {
       if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
       return writeOp(params.op);
@@ -266,7 +299,9 @@
   if (POLL_MS > 0) {
     setInterval(function () {
       if (document.visibilityState !== 'visible' || writing || !state.doc) return;
-      readLive().then(function () {
+      var before = state.seq;
+      fetchDoc(1).then(function () {
+        if (state.seq === before) return;
         listeners.slice().forEach(function (l) { try { l({ kind: 'resync' }); } catch (e) { /* ignore */ } });
       }).catch(function () { /* offline: keep what is on screen */ });
     }, POLL_MS);
