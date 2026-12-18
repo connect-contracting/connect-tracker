@@ -6256,7 +6256,10 @@ button.lt-cell-button:focus-visible {
 }
 .dash-home .hub-select {
   flex: 1 1 0;
-  min-width: 104px;
+  min-width: 140px;
+}
+.dash-home .hub-select[aria-label="Sort links"] {
+  flex: 1 1 100%;
 }
 .dash-home .hub-search {
   flex: 1 1 100%;
