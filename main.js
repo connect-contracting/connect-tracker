@@ -14835,6 +14835,8 @@ ${xrefAt}
   var kitLive = kit_exports;
   var useItems = (collection) => typeof kitLive.useLiveItems === "function" ? kitLive.useLiveItems(collection) : [];
   var listEdits = (collection) => typeof kitLive.liveListEdits === "function" ? kitLive.liveListEdits(collection) : { add: () => "", update: () => void 0 };
+  var BAND_OPTIONS = ["38G", "23G", "26G", "28G", "18G", "15G", "11G", "10G", "8G", "7G", "6G"];
+  var DIAMETER_OPTIONS = ["0.3", "0.6", "0.8", "1.2", "1.8", "2.0", "2.4"];
   var DEFAULT_CHIPS = [
     "Swap From SIAE to Huawei 2+0 XPIC",
     "Band 38",
@@ -14842,7 +14844,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "36";
+  var BUILD_STAMP = "37";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -14878,6 +14880,7 @@ ${xrefAt}
     const [status, setStatus] = (0, import_react31.useState)("all");
     const [sort, setSort] = (0, import_react31.useState)("newest");
     const [companyFilter, setCompanyFilter] = (0, import_react31.useState)("all");
+    const [bandFilter, setBandFilter] = (0, import_react31.useState)("all");
     const rows = (0, import_react31.useMemo)(
       () => links.map((link) => {
         const cells = cellsOf(link.id);
@@ -14907,6 +14910,8 @@ ${xrefAt}
         if (!statusOk) return false;
         const companyOk = companyFilter === "all" ? true : (row.link.company || "") === companyFilter;
         if (!companyOk) return false;
+        const bandOk = bandFilter === "all" ? true : (row.link.band || "") === bandFilter;
+        if (!bandOk) return false;
         if (!needle) return true;
         const haystack = [row.link.title, row.link.company, row.link.hub, row.link.site, row.link.facing].filter(Boolean).join(" ").toLowerCase();
         return haystack.includes(needle);
@@ -14918,7 +14923,7 @@ ${xrefAt}
       else if (sort === "saved")
         sorted.sort((a, b) => (Date.parse(b.saved || "") || 0) - (Date.parse(a.saved || "") || 0));
       return sorted;
-    }, [companyFilter, query, rows, sort, status]);
+    }, [bandFilter, companyFilter, query, rows, sort, status]);
     const overdue = (0, import_react31.useMemo)(
       () => rows.filter((row) => row.staleCount > 0).sort((a, b) => (a.staleOldest ?? 0) - (b.staleOldest ?? 0)),
       [rows]
@@ -15041,6 +15046,19 @@ ${xrefAt}
               "select",
               {
                 className: "hub-select",
+                value: bandFilter,
+                onChange: (event) => setBandFilter(event.target.value),
+                "aria-label": "Filter by band",
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All bands" }),
+                  [...new Set(links.map((entry) => entry.band).filter(Boolean))].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: `Band ${value}` }, value))
+                ]
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(
+              "select",
+              {
+                className: "hub-select",
                 value: sort,
                 onChange: (event) => setSort(event.target.value),
                 "aria-label": "Sort links",
@@ -15058,7 +15076,7 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: row.link.title || "Link" }),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.hub, `${row.site.total} items`].filter(Boolean).join(" \xB7 ") })
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.hub, `${row.site.total} items`, row.link.band ? `Band ${row.link.band}` : "", row.link.diameter ? `\xF8 ${row.link.diameter} m` : ""].filter(Boolean).join(" \xB7 ") })
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: `hub-status-pill ${linkStatusClass(row.link.linkStatus)}`, children: linkStatusLabel(row.link.linkStatus) })
             ] }),
@@ -15101,8 +15119,10 @@ ${xrefAt}
     const [facing, setFacing] = (0, import_react31.useState)("");
     const [hub, setHub] = (0, import_react31.useState)("");
     const [swap, setSwap] = (0, import_react31.useState)(DEFAULT_CHIPS[0]);
-    const [band, setBand] = (0, import_react31.useState)("Band 38");
-    const [diameter, setDiameter] = (0, import_react31.useState)("Diameter 0.3 m");
+    const [bandChoice, setBandChoice] = (0, import_react31.useState)(BAND_OPTIONS[0]);
+    const [bandCustom, setBandCustom] = (0, import_react31.useState)("");
+    const [diameterChoice, setDiameterChoice] = (0, import_react31.useState)(DIAMETER_OPTIONS[0]);
+    const [diameterCustom, setDiameterCustom] = (0, import_react31.useState)("");
     const [sf6, setSf6] = (0, import_react31.useState)("SF6 Type U03");
     const [company, setCompany] = (0, import_react31.useState)((suggestions.company && suggestions.company[0]) || "Platinum");
     const [error, setError] = (0, import_react31.useState)(null);
@@ -15111,13 +15131,17 @@ ${xrefAt}
         setError("Only the owner of this page can add a link.");
         return;
       }
+      const bandValue = (bandChoice === "__other" ? bandCustom : bandChoice).trim();
+      const diameterValue = (diameterChoice === "__other" ? diameterCustom : diameterChoice).trim();
       const clean = {
         title: title.trim(),
         site: site.trim().toUpperCase(),
         facing: facing.trim().toUpperCase(),
         hub: hub.trim(),
         company: company.trim(),
-        chips: [swap, band, diameter, sf6].map((value) => value.trim()).filter(Boolean)
+        band: bandValue,
+        diameter: diameterValue,
+        chips: [swap, bandValue ? `Band ${bandValue}` : "", diameterValue ? `Diameter ${diameterValue} m` : "", sf6].map((value) => value.trim()).filter(Boolean)
       };
       if (!clean.title || !clean.site || !clean.facing) {
         setError("Link ID, Site and Facing are required.");
@@ -15162,12 +15186,24 @@ ${xrefAt}
             suggestionsFor("Action", suggestions.swap, swap, setSwap)
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Band", value: band, onChange: setBand, placeholder: "Band 38" }),
-            suggestionsFor("Band", suggestions.band, band, setBand)
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "file-control", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("label", { className: "file-control-label", children: "Band" }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("select", { className: "file-field", value: bandChoice, onChange: (event) => setBandChoice(event.target.value), children: [
+                BAND_OPTIONS.map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value)),
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "__other", children: "Other\u2026" })
+              ] })
+            ] }),
+            bandChoice === "__other" ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Band (type it)", value: bandCustom, onChange: setBandCustom, placeholder: "32G" }) : null
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Diameter", value: diameter, onChange: setDiameter, placeholder: "Diameter 0.3 m" }),
-            suggestionsFor("Diameter", suggestions.diameter, diameter, setDiameter)
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "file-control", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("label", { className: "file-control-label", children: "Diameter" }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("select", { className: "file-field", value: diameterChoice, onChange: (event) => setDiameterChoice(event.target.value), children: [
+                DIAMETER_OPTIONS.map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: `${value} m` }, value)),
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "__other", children: "Other\u2026" })
+              ] })
+            ] }),
+            diameterChoice === "__other" ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Diameter (type it)", value: diameterCustom, onChange: setDiameterCustom, placeholder: "3.0" }) : null
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "SF6 type", value: sf6, onChange: setSf6, placeholder: "SF6 Type U03" }),
