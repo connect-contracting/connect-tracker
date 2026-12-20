@@ -7952,7 +7952,7 @@
   function Ri(e2, t) {
     let n = e2[t];
     delete e2[t];
-    for (let r of n.children) Ri(e2, r);
+    for (let r of (n.children || [])) Ri(e2, r);
   }
   function Vt(e2, t) {
     if (t.op === "set") return { ...e2, values: { ...e2.values, [t.key]: t.value } };
@@ -7960,8 +7960,8 @@
       if (e2.nodes[t.id]) return e2;
       let o = { ...e2.nodes, [t.id]: { type: t.type, props: t.props ?? {}, children: [] } };
       if (!t.parent) return { ...e2, nodes: o };
-      let i = e2.nodes[t.parent], a = t.after ? i.children.indexOf(t.after) + 1 : i.children.length;
-      return o[t.parent] = { ...i, children: [...i.children.slice(0, a), t.id, ...i.children.slice(a)] }, { ...e2, nodes: o };
+      let i = e2.nodes[t.parent], kids = i.children || [], a = t.after ? kids.indexOf(t.after) + 1 : kids.length;
+      return o[t.parent] = { ...i, children: [...kids.slice(0, a), t.id, ...kids.slice(a)] }, { ...e2, nodes: o };
     }
     if (t.op === "update") {
       let o = { ...e2.nodes[t.id].props };
@@ -7970,7 +7970,7 @@
     }
     if (!e2.nodes[t.id]) return e2;
     let n = { ...e2.nodes }, r = kl(e2, t.id);
-    return r && (n[r] = { ...n[r], children: n[r].children.filter((o) => o !== t.id) }), Ri(n, t.id), { ...e2, nodes: n };
+    return r && (n[r] = { ...n[r], children: (n[r].children || []).filter((o) => o !== t.id) }), Ri(n, t.id), { ...e2, nodes: n };
   }
   function He2(e2, t) {
     return e2 == null || t == null ? NaN : e2 < t ? -1 : e2 > t ? 1 : e2 >= t ? 0 : NaN;
@@ -10136,7 +10136,7 @@
     if (!n || n.type === It || n.type === Ft) return null;
     let r = Ps[n.type];
     if (!r) return Ts(t, `has unknown type "${n.type}"; this File's kit cannot render it`), null;
-    let o = n.children.map((i) => (0, import_jsx_runtime13.jsx)($s, { id: i }, i));
+    let o = (n.children || []).map((i) => (0, import_jsx_runtime13.jsx)($s, { id: i }, i));
     return (0, import_jsx_runtime13.jsx)(ui, { id: t, node: n, children: (0, import_jsx_runtime13.jsx)(vt.Provider, { value: t, children: r(n.props, o) }) });
   });
   function di({ id: e2 }) {
