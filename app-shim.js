@@ -296,6 +296,34 @@
     });
   }
 
+  function setCatalogNow(items) {
+    return ensureToken().then(function (token) {
+      return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), { cache: 'no-store' }).then(function (r) {
+        return r.json();
+      }).then(function (j) {
+        var doc = (j && j.doc) || {};
+        doc.catalog = items || [];
+        var seq = ((j && typeof j.seq === 'number') ? j.seq : 0) + 1;
+        return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ seq: seq, doc: doc, at: new Date().toISOString() })
+        }).then(function (r2) {
+          if (!r2.ok) throw new Error('OWNER_WRITE_' + r2.status);
+          return { status: 'ok', seq: seq };
+        });
+      });
+    });
+  }
+
+  function setCatalog(items) {
+    var run = writeQueue.then(function () { return setCatalogNow(items); });
+    writeQueue = run.then(function () { return null; }, function () { return null; });
+    return run.catch(function (e) {
+      return { status: 'error', message: String((e && e.message) || e) };
+    });
+  }
+
   function patchOwner(linkId, patch) {
     var run = writeQueue.then(function () { return patchOwnerNow(linkId, patch); });
     writeQueue = run.then(function () { return null; }, function () { return null; });
@@ -315,6 +343,10 @@
     if (method === 'owner.read') {
       if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
       return readOwner().catch(function (e) { return { status: 'error', message: String((e && e.message) || e) }; });
+    }
+    if (method === 'owner.catalog') {
+      if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
+      return setCatalog(params.items);
     }
     if (method === 'owner.patch') {
       if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });

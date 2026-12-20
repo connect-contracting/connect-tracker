@@ -6459,3 +6459,14 @@ button.lt-cell-button:focus-visible {
 .lt-date input[type="date"] { width: 100%; box-sizing: border-box; }
 .lt-date input[type="date"]:not(.has-value)::-webkit-datetime-edit { color: transparent; }
 .lt-date-hint { display: block; margin-top: 4px; font-size: 11px; line-height: 1.3; color: #8a7f7c; text-transform: none; letter-spacing: 0; }
+
+/* Build 46 — cost centre lines */
+.lt-line-row { grid-template-columns: minmax(0, 2.2fr) minmax(0, 0.7fr) minmax(0, 1.4fr); align-items: end; }
+.lt-line-row .lt-line-item { grid-column: 1 / -1; }
+.lt-line-sum p { margin: 0; font-size: 13.5px; color: var(--ds-ink, #4d3533); padding: 7px 0; }
+.lt-line-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
+.lt-line-totals > div { padding: 10px 12px; border-radius: 12px; background: rgba(13,28,46,.06); }
+.lt-line-totals span { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ds-ink-3, rgba(77,53,51,.5)); }
+.lt-line-totals strong { display: block; margin-top: 3px; font-size: 15px; color: var(--ds-ink, #4d3533); }
+.dash-money-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 670px) { .lt-line-row { grid-template-columns: minmax(0, 3fr) minmax(0, 0.8fr) minmax(0, 1.6fr); } }

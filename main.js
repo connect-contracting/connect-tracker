@@ -14365,6 +14365,107 @@ ${xrefAt}
     }, [load]);
     return records;
   }
+  var CATALOG_GROUP = ["Extras", "Dismantle", "Transport"];
+  function catalogLabel(item) {
+    return item ? `${item.code} - ${item.desc}` : "Pick an item";
+  }
+  function lineTotals(lines, catalog) {
+    let cost = 0;
+    let income = 0;
+    for (const line of lines || []) {
+      const item = (catalog || []).find((entry) => entry.code === line.code);
+      if (!item) continue;
+      const qty = Number(line.qty) || 0;
+      cost += qty * (Number(item.cost) || 0);
+      income += qty * (Number(item.price) || 0);
+    }
+    return { cost, income, profit: income - cost };
+  }
+  function useCatalog(enabled) {
+    const [catalog, setCatalog] = (0, import_react30.useState)([]);
+    (0, import_react30.useEffect)(() => {
+      const api = typeof window === "undefined" ? null : window.instinctFile;
+      if (!enabled || !api || typeof api.request !== "function") return;
+      void api.request("owner.read", null).then((answer) => {
+        if (!answer || answer.status !== "ok") return;
+        try {
+          const doc = JSON.parse(answer.data || "{}") || {};
+          setCatalog(Array.isArray(doc.catalog) ? doc.catalog : []);
+        } catch (error2) {
+          setCatalog([]);
+        }
+      }).catch(() => void 0);
+    }, [enabled]);
+    return catalog;
+  }
+  function OwnerMoneyLines({ record, catalog, onSave }) {
+    const [draft, setDraft] = (0, import_react30.useState)(null);
+    const [busy, setBusy] = (0, import_react30.useState)(false);
+    const saved = Array.isArray(record && record.lines) ? record.lines : [];
+    const lines = draft || saved;
+    const totals = lineTotals(lines, catalog);
+    const money = (value) => `${Math.round(value).toLocaleString("en-US")} EGP`;
+    const update = (index, key, value) => setDraft(lines.map((line, i) => i === index ? { ...line, [key]: value } : line));
+    const add = () => setDraft([...lines, { code: catalog[0] ? catalog[0].code : "", qty: "1" }]);
+    const remove = (index) => setDraft(lines.filter((line, i) => i !== index));
+    const save = async () => {
+      setBusy(true);
+      await onSave(lines.filter((line) => line.code));
+      setBusy(false);
+      setDraft(null);
+    };
+    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Cost center" }),
+        (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: lines.length })
+      ] }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 pick the item that was done on this link. Cost is Connect's price, income is the Platinum price." }),
+      lines.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: lines.map((line, index) => {
+        const item = catalog.find((entry) => entry.code === line.code);
+        const qty = Number(line.qty) || 0;
+        return (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row lt-line-row", children: [
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-line-item", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Item" }),
+            (0, import_jsx_runtime27.jsxs)("select", { value: line.code || "", onChange: (event) => update(index, "code", event.target.value), children: [
+              (0, import_jsx_runtime27.jsx)("option", { value: "", children: "Pick an item" }),
+              catalog.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code))
+            ] })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: `Qty${item ? ` \xB7 ${item.unit}` : ""}` }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: line.qty || "", onChange: (event) => update(index, "qty", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-field lt-line-sum", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Cost / Income" }),
+            (0, import_jsx_runtime27.jsxs)("p", { children: [
+              item ? money(qty * (Number(item.cost) || 0)) : "\u2014",
+              " / ",
+              item ? money(qty * (Number(item.price) || 0)) : "\u2014"
+            ] })
+          ] }),
+          (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => remove(index), children: "Remove" })
+        ] }, index);
+      }) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-line-totals", children: [
+        (0, import_jsx_runtime27.jsxs)("div", { children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Cost" }),
+          (0, import_jsx_runtime27.jsx)("strong", { children: money(totals.cost) })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("div", { children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Income" }),
+          (0, import_jsx_runtime27.jsx)("strong", { children: money(totals.income) })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("div", { children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Profit" }),
+          (0, import_jsx_runtime27.jsx)("strong", { children: money(totals.profit) })
+        ] })
+      ] }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
+        (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: add, children: "+ Add item" }),
+        draft ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save items" }) : null
+      ] })
+    ] });
+  }
   function LinkDetails({ link, editable, onSave, owner, onSaveOwner }) {
     const [editing, setEditing] = (0, import_react30.useState)(false);
     const [draft, setDraft] = (0, import_react30.useState)(null);
@@ -14674,6 +14775,9 @@ ${xrefAt}
     const lastSaved = (0, import_react30.useMemo)(() => lastSavedOf(cells), [cells]);
     const savedLine = lastSaved ? `Last saved ${formatStamp(lastSaved)}` : "Nothing recorded yet";
     const owner = useOwnerRecord(link.id, editable);
+    const catalog = useCatalog(editable);
+    const catalogRef = (0, import_react30.useRef)(catalog);
+    catalogRef.current = catalog;
     const teamLine = editable && owner.record ? [owner.record.coordinator ? `Coordinator ${owner.record.coordinator}` : "", owner.record.siteEng ? `Site Eng ${owner.record.siteEng}` : ""].filter(Boolean).join("  |  ") : "";
     const chips = linkChips(link);
     const actionLine = [linkAction(link) || "", link.region || "", link.coordinator ? `Coordinator ${link.coordinator}` : "", link.siteEng ? `Site Eng ${link.siteEng}` : ""].filter(Boolean).join("  |  ");
@@ -14839,6 +14943,18 @@ ${xrefAt}
           const info = moneyOf(owner.record);
           if (info.start || info.end || info.fac) lines.push({ text: `Action ${info.start || "-"} to ${info.end || "-"}  |  FAC ${info.fac || "-"}  |  Due ${info.due || "-"}${info.late ? `  |  ${info.late} days late` : ""}`, size: 9, gap: 14 });
           if (info.amount) lines.push({ text: `Money: ${MONEY_LABEL[info.state]}  |  ${info.amount.toLocaleString("en-US")} EGP`, size: 9, gap: 14 });
+          const linesRows = Array.isArray(owner.record.lines) ? owner.record.lines : [];
+          const sums = lineTotals(linesRows, catalogRef.current);
+          if (linesRows.length) {
+            lines.push({ text: "ITEMS", size: 9, bold: true, gap: 14 });
+            for (const row of linesRows) {
+              const item = (catalogRef.current || []).find((entry) => entry.code === row.code);
+              const qty = Number(row.qty) || 0;
+              const label = item ? `${item.code} - ${item.desc}` : row.code;
+              lines.push({ text: `  ${pad(String(label), 52)}${pad(String(qty), 6)}${pad(item ? item.unit : "", 16)}${pad(item ? String(qty * (Number(item.cost) || 0)) : "-", 12)}${item ? String(qty * (Number(item.price) || 0)) : "-"}`, size: 8.5, gap: 12 });
+            }
+            lines.push({ text: `  Cost ${sums.cost.toLocaleString("en-US")} EGP  |  Income ${sums.income.toLocaleString("en-US")} EGP  |  Profit ${sums.profit.toLocaleString("en-US")} EGP`, size: 9, bold: true, gap: 14 });
+          }
           const material = Array.isArray(owner.record.material) ? owner.record.material : [];
           if (material.length) {
             lines.push({ text: "MATERIAL", size: 9, bold: true, gap: 14 });
@@ -14965,6 +15081,24 @@ ${xrefAt}
           const info = moneyOf(owner.record);
           if (info.start || info.end || info.fac) rows.push({ cells: [{ v: `Action ${info.start || "-"} to ${info.end || "-"}  |  FAC ${info.fac || "-"}  |  Due ${info.due || "-"}${info.late ? `  |  ${info.late} days late` : ""}`, s: 3 }], height: 18, mergeTo: 8 });
           if (info.amount) rows.push({ cells: [{ v: `Money: ${MONEY_LABEL[info.state]}  |  ${info.amount.toLocaleString("en-US")} EGP`, s: 3 }], height: 18, mergeTo: 8 });
+          const linesRows = Array.isArray(owner.record.lines) ? owner.record.lines : [];
+          const sums = lineTotals(linesRows, catalogRef.current);
+          if (linesRows.length) {
+            rows.push({ cells: [{ v: "ITEMS", s: 5 }], height: 20, mergeTo: 8 });
+            rows.push({ cells: ["Item", "Qty", "Unit", "Cost", "Income"].map((v) => ({ v, s: 4 })), height: 22 });
+            for (const row of linesRows) {
+              const item = (catalogRef.current || []).find((entry) => entry.code === row.code);
+              const qty = Number(row.qty) || 0;
+              rows.push({ cells: [
+                { v: item ? `${item.code} - ${item.desc}` : String(row.code || ""), s: 6 },
+                { v: String(qty), s: 6 },
+                { v: item ? item.unit : "", s: 6 },
+                { v: String(item ? qty * (Number(item.cost) || 0) : 0), s: 6 },
+                { v: String(item ? qty * (Number(item.price) || 0) : 0), s: 6 }
+              ] });
+            }
+            rows.push({ cells: [{ v: `Cost ${sums.cost.toLocaleString("en-US")} EGP  |  Income ${sums.income.toLocaleString("en-US")} EGP  |  Profit ${sums.profit.toLocaleString("en-US")} EGP`, s: 3 }], height: 18, mergeTo: 8 });
+          }
           const material = Array.isArray(owner.record.material) ? owner.record.material : [];
           if (material.length) {
             rows.push({ cells: [{ v: "MATERIAL", s: 5 }], height: 20, mergeTo: 8 });
@@ -15148,6 +15282,7 @@ ${xrefAt}
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); }, onSave: (props) => linkEdits.update(link.id, props) }),
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Material", hint: "Owner only \xB7 what arrived on the link, from which store, when and who received it.", columns: MATERIAL_COLUMNS, rows: (owner.record && owner.record.material) || [], addLabel: "+ Add material", onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { material: rows } }).then(() => owner.load()) }) : null,
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoneyLines, { record: owner.record, catalog, onSave: (lines) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { lines } }).then(() => owner.load()) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoney, { record: owner.record, onSave: (patch) => window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Dismantle", hint: "Owner only \xB7 what came off the site and when it reached each store.", columns: DISMANTLE_COLUMNS, rows: (owner.record && owner.record.dismantle) || [], addLabel: "+ Add dismantled item", onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { dismantle: rows } }).then(() => owner.load()) }) : null,
         editable ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-viewonly", children: "View only \xB7 this link was shared with you. You can open the trackers and export them, but only the owner can change a status or a note." }),
@@ -15311,7 +15446,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "45";
+  var BUILD_STAMP = "46";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15340,6 +15475,7 @@ ${xrefAt}
     cellsOf,
     editable,
     ownerLinks,
+    catalog,
     companies,
     actionsFor,
     onSetActions,
@@ -15409,11 +15545,15 @@ ${xrefAt}
       return sorted;
     }, [bandFilter, companyFilter, moneyFilter, query, regionFilter, rows, sort, status]);
     const money = (0, import_react31.useMemo)(() => {
-      const out = { outstanding: 0, overdueCount: 0, overdueAmount: 0, maxLate: 0 };
+      const out = { outstanding: 0, overdueCount: 0, overdueAmount: 0, maxLate: 0, cost: 0, income: 0, profit: 0 };
       if (!ownerLinks) return out;
       for (const row of rows) {
         const record = ownerLinks[row.link.id];
         if (!record) continue;
+        const sums = lineTotals(record.lines, catalog);
+        out.cost += sums.cost;
+        out.income += sums.income;
+        out.profit += sums.profit;
         const info = moneyOf(record);
         if (info.state !== "paid" && info.amount) out.outstanding += info.amount;
         if (info.state !== "paid" && info.late > 0) {
@@ -15423,7 +15563,7 @@ ${xrefAt}
         }
       }
       return out;
-    }, [rows, ownerLinks]);
+    }, [catalog, rows, ownerLinks]);
     const overdue = (0, import_react31.useMemo)(
       () => rows.filter((row) => row.staleCount > 0).sort((a, b) => (a.staleOldest ?? 0) - (b.staleOldest ?? 0)),
       [rows]
@@ -15648,6 +15788,29 @@ ${xrefAt}
             ] }),
           ] }, row.link.id)) })
         ] }),
+        editable && ownerLinks ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "dash-money dash-money-3", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Cost" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
+              money.income === 0 && money.cost === 0 ? "0" : money.cost.toLocaleString("en-US"),
+              " EGP"
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Income" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
+              money.income.toLocaleString("en-US"),
+              " EGP"
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Profit" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
+              money.profit.toLocaleString("en-US"),
+              " EGP"
+            ] })
+          ] })
+        ] }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(CompanyActions, { companies, actionsFor, onSetActions }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-build", children: [
           "Build ",
@@ -15926,6 +16089,7 @@ ${xrefAt}
       };
     }, [links]);
     const ownerLinks = useOwnerAll(editable && hosted);
+    const catalog = useCatalog(editable && hosted);
     const companies = (0, import_react31.useMemo)(() => {
       const set = new Set(COMPANIES_DEFAULT);
       for (const link of links) if (link.company) set.add(String(link.company));
@@ -16006,6 +16170,7 @@ ${xrefAt}
         cellsOf,
         editable,
         ownerLinks,
+        catalog,
         companies,
         actionsFor,
         onSetActions: setCompanyAction,
