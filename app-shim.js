@@ -105,7 +105,7 @@
 
   function validOp(doc, op) {
     if (op.op === 'update') return doc.nodes[op.id] !== undefined;
-    if (op.op === 'add') return !op.parent || doc.nodes[op.parent] !== undefined;
+    if (op.op === 'add') return true;
     return true;
   }
 
@@ -121,7 +121,11 @@
       nodes[op.id] = { type: op.type, props: op.props || {}, children: [] };
       if (!op.parent) return { values: doc.values, nodes: nodes };
       var parent = doc.nodes[op.parent];
-      if (!parent) return doc;
+      if (!parent) {
+        /* A list added before its collection node exists: create it here. */
+        parent = { type: 'Collection', props: {}, children: [] };
+        nodes[op.parent] = parent;
+      }
       var at = op.after ? parent.children.indexOf(op.after) + 1 : parent.children.length;
       if (at < 0) at = parent.children.length;
       nodes[op.parent] = {
