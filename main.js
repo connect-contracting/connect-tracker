@@ -15476,7 +15476,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "49";
+  var BUILD_STAMP = "50";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15652,6 +15652,29 @@ ${xrefAt}
             ] }) : null
           ] })
         ] }) : null,
+        editable && ownerLinks ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "dash-money dash-money-3", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Cost" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
+              money.income === 0 && money.cost === 0 ? "0" : money.cost.toLocaleString("en-US"),
+              " EGP"
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Income" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
+              money.income.toLocaleString("en-US"),
+              " EGP"
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Profit" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
+              money.profit.toLocaleString("en-US"),
+              " EGP"
+            ] })
+          ] })
+        ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("h2", { children: [
             "Link trackers ",
@@ -15818,29 +15841,6 @@ ${xrefAt}
             ] }),
           ] }, row.link.id)) })
         ] }),
-        editable && ownerLinks ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "dash-money dash-money-3", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Cost" }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
-              money.income === 0 && money.cost === 0 ? "0" : money.cost.toLocaleString("en-US"),
-              " EGP"
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Income" }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
-              money.income.toLocaleString("en-US"),
-              " EGP"
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Profit" }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
-              money.profit.toLocaleString("en-US"),
-              " EGP"
-            ] })
-          ] })
-        ] }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(CompanyActions, { companies, actionsFor, onSetActions }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-build", children: [
           "Build ",
