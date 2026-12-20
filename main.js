@@ -14168,9 +14168,7 @@ ${xrefAt}
       ["Company", link.company || "Not set"],
       ["Hub", link.hub || "Not set"],
       ["Band", link.band ? `Band ${link.band}` : "Not set"],
-      ["Diameter", link.diameter ? `${link.diameter} m` : "Not set"],
-      ["Coordinator", link.coordinator || "Not set"],
-      ["Site Eng", link.siteEng || "Not set"]
+      ["Diameter", link.diameter ? `${link.diameter} m` : "Not set"]
     ];
     const start = () => {
       setDraft({
