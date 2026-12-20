@@ -14370,9 +14370,9 @@ ${xrefAt}
     return item ? `${item.code} - ${item.desc}` : "Pick an item";
   }
   function catalogItems(catalog) {
-    const base = catalog && Array.isArray(catalog.items) ? catalog.items : Array.isArray(catalog) ? catalog : [];
-    const legacy = catalog && catalog.legacy && Array.isArray(catalog.legacy.rows) ? catalog.legacy.rows : [];
-    return base.concat(legacy);
+    if (!catalog) return [];
+    if (Array.isArray(catalog)) return catalog;
+    return Array.isArray(catalog.items) ? catalog.items : [];
   }
   function lineTotals(lines, catalog) {
     const items = catalogItems(catalog);
@@ -14398,7 +14398,7 @@ ${xrefAt}
         try {
           const doc = JSON.parse(answer.data || "{}") || {};
           const raw = doc.catalog;
-          setCatalog(raw && !Array.isArray(raw) ? raw : { columns: [], items: Array.isArray(raw) ? raw : [], legacy: { columns: [], rows: [] } });
+          setCatalog(raw && !Array.isArray(raw) ? raw : { items: Array.isArray(raw) ? raw : [] });
         } catch (error2) {
           setCatalog([]);
         }
@@ -15472,7 +15472,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "47";
+  var BUILD_STAMP = "48";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
