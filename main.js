@@ -13532,7 +13532,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     }
     const logoSrc = data2.logoData ?? data2.logo;
     const logo = logoSrc ? await loadImage(logoSrc) : null;
-    const heightGuess = 2800;
+    const heightGuess = data2.owner ? 4600 : 2800;
     const canvas = document.createElement("canvas");
     canvas.width = W3 * SCALE;
     canvas.height = heightGuess * SCALE;
@@ -13716,6 +13716,56 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       }
       y += 6;
     });
+    if (data2.owner) {
+      y += 30;
+      ctx.fillStyle = hairline;
+      ctx.fillRect(PAD, y, W3 - PAD * 2, 1);
+      y += 34;
+      ctx.fillStyle = ink;
+      ctx.font = displayFont(700, 24);
+      ctx.fillText("Owner only", PAD, y);
+      y += 26;
+      ctx.fillStyle = ink2;
+      ctx.font = textFont(500, 16);
+      for (const line of data2.owner.lines) {
+        ctx.fillText(line, PAD, y);
+        y += 24;
+      }
+      for (const table of data2.owner.tables) {
+        if (!table.rows.length) continue;
+        y += 20;
+        ctx.fillStyle = ink;
+        ctx.font = displayFont(700, 20);
+        ctx.fillText(table.title, PAD, y);
+        y += 24;
+        ctx.fillStyle = ink3;
+        ctx.font = textFont(600, 13);
+        spaced(ctx, "0.6px");
+        let hx = PAD;
+        for (const col of table.columns) {
+          ctx.fillText(col.label, hx, y);
+          hx += col.width;
+        }
+        spaced(ctx, "0px");
+        y += 8;
+        ctx.fillStyle = hairline;
+        ctx.fillRect(PAD, y, W3 - PAD * 2, 1);
+        y += 22;
+        for (const row of table.rows) {
+          ctx.fillStyle = ink;
+          ctx.font = textFont(500, 15);
+          let cx = PAD;
+          for (const col of table.columns) {
+            let shown = String(row[col.key] || "");
+            while (shown.length > 3 && measure(ctx, shown) > col.width - 10) shown = `${shown.slice(0, -2)}\u2026`;
+            ctx.fillText(shown, cx, y);
+            cx += col.width;
+          }
+          y += 24;
+        }
+      }
+      y += 12;
+    }
     y += 34;
     ctx.fillStyle = hairline;
     ctx.fillRect(PAD, y, W3 - PAD * 2, 1);
@@ -14661,6 +14711,42 @@ ${xrefAt}
       },
       [byRow, cellsEdits, link.id]
     );
+    const ownerData = (0, import_react30.useMemo)(() => {
+      if (!editable || !owner.record) return null;
+      const info = moneyOf(owner.record);
+      const lines = [];
+      if (info.start || info.end || info.fac) lines.push(`Action ${info.start || "-"} to ${info.end || "-"}  \xB7  FAC ${info.fac || "-"}  \xB7  Due ${info.due || "-"}${info.late ? `  \xB7  ${info.late} days late` : ""}`);
+      if (info.amount) lines.push(`Money: ${MONEY_LABEL[info.state]}  \xB7  ${info.amount.toLocaleString("en-US")} EGP`);
+      if (owner.record.coordinator || owner.record.siteEng) lines.push(`Coordinator ${owner.record.coordinator || "-"}  \xB7  Site Eng ${owner.record.siteEng || "-"}`);
+      const material = Array.isArray(owner.record.material) ? owner.record.material : [];
+      const dismantle = Array.isArray(owner.record.dismantle) ? owner.record.dismantle : [];
+      return {
+        lines,
+        tables: [
+          {
+            title: "Material",
+            columns: [
+              { key: "item", label: "Item", width: 280 },
+              { key: "qty", label: "Qty", width: 60 },
+              { key: "from", label: "Received from", width: 170 },
+              { key: "date", label: "Date", width: 110 },
+              { key: "by", label: "Received by", width: 150 }
+            ],
+            rows: material
+          },
+          {
+            title: "Dismantle",
+            columns: [
+              { key: "item", label: "What was removed", width: 300 },
+              { key: "qty", label: "Qty", width: 60 },
+              { key: "toConnect", label: "Back to Connect WH", width: 180 },
+              { key: "toContractor", label: "Back to contractor WH", width: 200 }
+            ],
+            rows: dismantle
+          }
+        ]
+      };
+    }, [editable, owner.record]);
     const buildImage = (0, import_react30.useCallback)(async (format = "png") => {
       const rows = ROWS.map((row) => {
         const cell = byRow.get(row.id);
@@ -14698,9 +14784,10 @@ ${xrefAt}
           status,
           label: STATUS_LABEL[status]
         })),
+        owner: ownerData,
         logoData: logoDataUrl
       }, format);
-    }, [byRow, chips, facing, facingCount, hasCustom, link.hub, link.region, linkStatus, savedLine, site, siteCount, title]);
+    }, [byRow, chips, facing, facingCount, hasCustom, link.hub, link.region, linkStatus, ownerData, savedLine, site, siteCount, title]);
     const doPng = (0, import_react30.useCallback)(async () => {
       setBusy("png");
       setExportKind("png");
@@ -15224,7 +15311,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "44";
+  var BUILD_STAMP = "45";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
