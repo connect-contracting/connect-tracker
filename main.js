@@ -14170,6 +14170,8 @@ ${xrefAt}
     }, [enabled, linkId]);
     (0, import_react30.useEffect)(() => {
       void load();
+      const timer = setInterval(() => void load(), 15e3);
+      return () => clearInterval(timer);
     }, [load]);
     return { record, ready, load };
   }
@@ -14362,6 +14364,8 @@ ${xrefAt}
     }, [enabled]);
     (0, import_react30.useEffect)(() => {
       void load();
+      const timer = setInterval(() => void load(), 15e3);
+      return () => clearInterval(timer);
     }, [load]);
     return records;
   }
@@ -15472,7 +15476,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "48";
+  var BUILD_STAMP = "49";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
