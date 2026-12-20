@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Connect Tracker — owner password</title>
+<link rel="stylesheet" href="main.css?v=10">
+<style>
+  body { margin: 0; display: flex; min-height: 100vh; align-items: center; justify-content: center; background: #fdfcfb; color: #4d3533; font-family: -apple-system, sans-serif; }
+  form { width: 100%; max-width: 360px; background: #fff; border: 1px solid rgba(77,53,51,.12); border-radius: 16px; padding: 24px; box-shadow: 0 2px 5px rgba(77,53,51,.08); }
+  h1 { font-family: Georgia, serif; font-size: 20px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 18px; font-size: 13px; color: rgba(77,53,51,.7); }
+  label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  input { width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; margin-bottom: 14px; font: inherit; font-size: 15px; border: 1px solid rgba(77,53,51,.2); border-radius: 10px; background: #fdfcfb; }
+  button { width: 100%; height: 44px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: #4d3533; border: 0; border-radius: 10px; }
+  #msg { min-height: 18px; margin: 12px 0 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Set a new owner password</h1>
+  <p class="sub">Only the signed-in owner can change this.</p>
+  <label for="p1">New password</label>
+  <input id="p1" type="password" autocomplete="new-password" required>
+  <label for="p2">Repeat the password</label>
+  <input id="p2" type="password" autocomplete="new-password" required>
+  <button type="submit">Save password</button>
+  <p id="msg"></p>
+</form>
+<script>
+(function () {
+  var KEY = 'AIzaSyC2vz2u5OYEAJgJQ4dLaPA7Ii0UAOuw7Bo';
+  var form = document.getElementById('f');
+  var msg = document.getElementById('msg');
+  function read() { try { return JSON.parse(localStorage.getItem('ct_auth_v1') || 'null'); } catch (e) { return null; } }
+  var session = read();
+  if (!session || !session.refreshToken) {
+    form.style.display = 'none';
+    msg.textContent = 'Sign in on the owner page first.';
+    return;
+  }
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var p1 = document.getElementById('p1').value;
+    var p2 = document.getElementById('p2').value;
+    if (p1 !== p2) { msg.textContent = 'The two passwords do not match.'; return; }
+    if (p1.length < 6) { msg.textContent = 'Use at least 6 characters.'; return; }
+    msg.textContent = 'Saving…';
+    fetch('https://identitytoolkit.googleapis.com/v1/accounts:update?key=' + KEY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: session.idToken, password: p1, returnSecureToken: true })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, body: j }; });
+    }).then(function (res) {
+      if (!res.ok) {
+        msg.textContent = 'Could not save: ' + ((res.body && res.body.error && res.body.error.message) || 'error');
+        return;
+      }
+      try {
+        var next = read() || {};
+        next.idToken = res.body.idToken;
+        next.refreshToken = res.body.refreshToken || next.refreshToken;
+        next.expiresAt = Date.now() + (parseInt(res.body.expiresIn, 10) || 3600) * 1000;
+        localStorage.setItem('ct_auth_v1', JSON.stringify(next));
+      } catch (e) {}
+      document.getElementById('p1').value = '';
+      document.getElementById('p2').value = '';
+      msg.textContent = 'Password saved. Sign in with it on the owner page.';
+    }).catch(function () {
+      msg.textContent = 'Network error. Try again.';
+    });
+  });
+})();
+</script>
+</body>
+</html>
