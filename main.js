@@ -14159,6 +14159,64 @@ ${xrefAt}
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Names stay on the owner page only. The contractor link never loads this." })
     ] });
   }
+  var MATERIAL_COLUMNS = [
+    { key: "item", label: "Item", type: "text" },
+    { key: "qty", label: "Qty", type: "text" },
+    { key: "from", label: "Received from", type: "select", options: ["Connect WH", "General contractor", "On site"] },
+    { key: "date", label: "Date", type: "date" },
+    { key: "by", label: "Received by", type: "text" }
+  ];
+  var DISMANTLE_COLUMNS = [
+    { key: "item", label: "What was removed", type: "text" },
+    { key: "qty", label: "Qty", type: "text" },
+    { key: "toConnect", label: "Back to Connect WH", type: "date" },
+    { key: "toContractor", label: "Back to contractor WH", type: "date" }
+  ];
+  function OwnerList({ title, hint, columns, rows, addLabel, onSave }) {
+    const [draft, setDraft] = (0, import_react30.useState)(null);
+    const [busy, setBusy] = (0, import_react30.useState)(false);
+    const list = draft || rows || [];
+    const update = (index, key, value) => {
+      setDraft(list.map((row, i) => i === index ? { ...row, [key]: value } : row));
+    };
+    const add = () => {
+      const blank = {};
+      for (const column of columns) blank[column.key] = "";
+      setDraft([...list, blank]);
+    };
+    const remove = (index) => setDraft(list.filter((row, i) => i !== index));
+    const save = async () => {
+      setBusy(true);
+      const clean = list.filter((row) => columns.some((column) => String(row[column.key] || "").trim() !== ""));
+      await onSave(clean);
+      setBusy(false);
+      setDraft(null);
+    };
+    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: title }),
+        (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: (rows || []).length })
+      ] }),
+      hint ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: hint }) : null,
+      list.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: list.map((row, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
+        columns.map((column) => column.type === "select" ? (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: column.label }),
+          (0, import_jsx_runtime27.jsxs)("select", { value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value), children: [
+            (0, import_jsx_runtime27.jsx)("option", { value: "", children: "\u2014" }),
+            column.options.map((option) => (0, import_jsx_runtime27.jsx)("option", { value: option, children: option }, option))
+          ] })
+        ] }) : (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: column.label }),
+          (0, import_jsx_runtime27.jsx)("input", { type: column.type === "date" ? "date" : "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
+        ] })),
+        (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => remove(index), children: "Remove" })
+      ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
+        (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: add, children: addLabel }),
+        draft ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save" }) : null
+      ] })
+    ] });
+  }
   function LinkDetails({ link, editable, onSave, owner, onSaveOwner }) {
     const [editing, setEditing] = (0, import_react30.useState)(false);
     const [draft, setDraft] = (0, import_react30.useState)(null);
@@ -14872,6 +14930,8 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); }, onSave: (props) => linkEdits.update(link.id, props) }),
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Material", hint: "Owner only \xB7 what arrived on the link, from which store, when and who received it.", columns: MATERIAL_COLUMNS, rows: (owner.record && owner.record.material) || [], addLabel: "+ Add material", onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { material: rows } }).then(() => owner.load()) }) : null,
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Dismantle", hint: "Owner only \xB7 what came off the site and when it reached each store.", columns: DISMANTLE_COLUMNS, rows: (owner.record && owner.record.dismantle) || [], addLabel: "+ Add dismantled item", onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { dismantle: rows } }).then(() => owner.load()) }) : null,
         editable ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-viewonly", children: "View only \xB7 this link was shared with you. You can open the trackers and export them, but only the owner can change a status or a note." }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-progress", children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ProgressCard, { head: "Site", name: site, count: siteCount }),
@@ -15033,7 +15093,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "39";
+  var BUILD_STAMP = "40";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
