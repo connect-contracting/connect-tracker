@@ -14066,7 +14066,7 @@ ${xrefAt}
     return (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
       (0, import_jsx_runtime27.jsxs)("div", { className: "file-control", children: [
         (0, import_jsx_runtime27.jsx)("label", { className: "file-control-label", children: label }),
-        (0, import_jsx_runtime27.jsxs)("select", { className: "file-field", value: known ? value : "__other", onChange: (event) => set(event.target.value === "__other" ? "" : event.target.value), children: [
+        (0, import_jsx_runtime27.jsxs)("select", { className: "file-field", "aria-label": label, value: known ? value : "__other", onChange: (event) => set(event.target.value === "__other" ? "" : event.target.value), children: [
           allowEmpty ? (0, import_jsx_runtime27.jsx)("option", { value: "", children: "Not set" }) : null,
           options.map((option) => (0, import_jsx_runtime27.jsx)("option", { value: option, children: option }, option)),
           (0, import_jsx_runtime27.jsx)("option", { value: "__other", children: "Other\u2026" })

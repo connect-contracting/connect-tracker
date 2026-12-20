@@ -208,7 +208,17 @@
   /* Warm the document before the app mounts so the first paint already has it. */
   fetchDoc(1).catch(function () { /* the app's own read retries */ });
 
+  /* One write at a time: every op replaces the whole document, so two ops
+   * racing on the same base would drop each other's nodes. */
+  var writeQueue = Promise.resolve();
+
   function writeOp(op) {
+    var run = writeQueue.then(function () { return writeOpNow(op); });
+    writeQueue = run.then(function () { return null; }, function () { return null; });
+    return run;
+  }
+
+  function writeOpNow(op) {
     return ensureToken().then(function (token) {
       if (!state.doc) return readLive().then(function () { return writeOp(op); });
       if (!validOp(state.doc, op)) return { status: 'ok', seq: state.seq, applied: false };
