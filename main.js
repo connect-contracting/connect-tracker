@@ -14386,7 +14386,7 @@ ${xrefAt}
       const item = items.find((entry) => entry.code === line.code);
       const qty = Number(line.qty) || 0;
       const price = line.price !== undefined && line.price !== "" ? Number(line.price) : Number(item && item.price) || 0;
-      const lineCost = line.cost !== undefined && line.cost !== "" ? Number(line.cost) : Number(item && item.cost) || 0;
+      const lineCost = Number(line.cost) || 0;
       cost += qty * lineCost;
       income += qty * price;
     }
@@ -14432,18 +14432,18 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Cost center" }),
         (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: lines.length })
       ] }),
-      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 pick the item that was done on this link. Cost and income come from the price list and can be changed on the line." }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 pick the item, then type the cost for this line. Income comes from the item price and can be changed too." }),
       lines.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: lines.map((line, index) => {
         const item = items.find((entry) => entry.code === line.code);
         const qty = Number(line.qty) || 0;
         const price = line.price !== undefined && line.price !== "" ? Number(line.price) : Number(item && item.price) || 0;
-        const lineCost = line.cost !== undefined && line.cost !== "" ? Number(line.cost) : Number(item && item.cost) || 0;
+        const lineCost = Number(line.cost) || 0;
         return (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row lt-line-row", children: [
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-line-item", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: item ? `${item.unit} \xB7 ${item.type || ""}` : "Item" }),
             (0, import_jsx_runtime27.jsxs)("select", { value: line.code || "", onChange: (event) => {
               const next = items.find((entry) => entry.code === event.target.value);
-              setDraft(lines.map((row, i) => i === index ? { ...row, code: event.target.value, cost: next && next.cost !== undefined ? String(next.cost) : "", price: next && next.price !== undefined ? String(next.price) : "" } : row));
+              setDraft(lines.map((row, i) => i === index ? { ...row, code: event.target.value, price: next && next.price !== undefined ? String(next.price) : "" } : row));
             }, children: [
               (0, import_jsx_runtime27.jsx)("option", { value: "", children: "Pick an item" }),
               items.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code))
@@ -14455,7 +14455,7 @@ ${xrefAt}
           ] }),
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: "Cost / unit" }),
-            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: line.cost !== undefined ? line.cost : item && item.cost !== undefined ? String(item.cost) : "", onChange: (event) => update(index, "cost", event.target.value) })
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: line.cost !== undefined ? line.cost : "", onChange: (event) => update(index, "cost", event.target.value) })
           ] }),
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: "Income / unit" }),
@@ -14977,7 +14977,7 @@ ${xrefAt}
               const item = catalogItems(catalogRef.current).find((entry) => entry.code === row.code);
               const qty = Number(row.qty) || 0;
               const label = item ? `${item.code} - ${item.desc}` : row.code;
-              const unitCost = row.cost !== undefined && row.cost !== "" ? Number(row.cost) : Number(item && item.cost) || 0;
+              const unitCost = Number(row.cost) || 0;
               const unitPrice = row.price !== undefined && row.price !== "" ? Number(row.price) : Number(item && item.price) || 0;
               lines.push({ text: `  ${pad(String(label), 52)}${pad(String(qty), 6)}${pad(item ? item.unit : "", 16)}${pad(String(qty * unitCost), 12)}${qty * unitPrice}`, size: 8.5, gap: 12 });
             }
@@ -15117,7 +15117,7 @@ ${xrefAt}
             for (const row of linesRows) {
               const item = catalogItems(catalogRef.current).find((entry) => entry.code === row.code);
               const qty = Number(row.qty) || 0;
-              const unitCost = row.cost !== undefined && row.cost !== "" ? Number(row.cost) : Number(item && item.cost) || 0;
+              const unitCost = Number(row.cost) || 0;
               const unitPrice = row.price !== undefined && row.price !== "" ? Number(row.price) : Number(item && item.price) || 0;
               rows.push({ cells: [
                 { v: item ? `${item.code} - ${item.desc}` : String(row.code || ""), s: 6 },
@@ -15476,7 +15476,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "51";
+  var BUILD_STAMP = "52";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
