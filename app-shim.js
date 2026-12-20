@@ -7,6 +7,10 @@
 (function () {
   'use strict';
 
+  window.addEventListener('error', function (e) {
+    window.__ctLastError = (e.message || '') + ' @' + (e.lineno || '') + ' :: ' + String((e.error && e.error.stack) || '').slice(0, 900);
+  });
+
   var CFG = {
     apiKey: 'AIzaSyC2vz2u5OYEAJgJQ4dLaPA7Ii0UAOuw7Bo',
     authDomain: 'connect-tracker-1e26e.firebaseapp.com',
