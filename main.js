@@ -14207,10 +14207,7 @@ ${xrefAt}
           ] })
         ] }) : (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: column.label }),
-          column.type === "date" ? (0, import_jsx_runtime27.jsxs)("span", { className: "lt-date", children: [
-            (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: row[column.key] ? "has-value" : "", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) }),
-            row[column.key] ? null : (0, import_jsx_runtime27.jsx)("span", { className: "lt-date-ph", dir: "rtl", children: "\u064A\u0648\u0645/\u0634\u0647\u0631/\u0633\u0646\u0629" })
-          ] }) : (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
+          column.type === "date" ? (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: row[column.key] ? "has-value" : "", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) }) }) : (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
         ] })),
         (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => remove(index), children: "Remove" })
       ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
@@ -14249,7 +14246,7 @@ ${xrefAt}
       (0, import_jsx_runtime27.jsx)("span", { children: label }),
       (0, import_jsx_runtime27.jsxs)("span", { className: "lt-date", children: [
         (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: value ? "has-value" : "", value, onChange: (event) => onChange(event.target.value) }),
-        value ? null : (0, import_jsx_runtime27.jsx)("span", { className: "lt-date-ph", dir: "rtl", children: "\u064A\u0648\u0645/\u0634\u0647\u0631/\u0633\u0646\u0629" })
+        (0, import_jsx_runtime27.jsx)("span", { className: "lt-date-hint", dir: "rtl", lang: "ar", children: "\u064A\u0648\u0645 / \u0634\u0647\u0631 / \u0633\u0646\u0629" })
       ] })
     ] });
   }
@@ -15227,7 +15224,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "43";
+  var BUILD_STAMP = "44";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
