@@ -14748,6 +14748,21 @@ ${xrefAt}
         lines.push({ text: `Site ${site}  |  Facing ${facing}${link.hub ? `  |  Hub ${link.hub}` : ""}${link.company ? `  |  ${link.company}` : ""}`, size: 10, gap: 16 });
         if (actionLine) lines.push({ text: actionLine, size: 9, gap: 14 });
         if (teamLine) lines.push({ text: teamLine, size: 9, gap: 14 });
+        if (editable && owner.record) {
+          const info = moneyOf(owner.record);
+          if (info.start || info.end || info.fac) lines.push({ text: `Action ${info.start || "-"} to ${info.end || "-"}  |  FAC ${info.fac || "-"}  |  Due ${info.due || "-"}${info.late ? `  |  ${info.late} days late` : ""}`, size: 9, gap: 14 });
+          if (info.amount) lines.push({ text: `Money: ${MONEY_LABEL[info.state]}  |  ${info.amount.toLocaleString("en-US")} EGP`, size: 9, gap: 14 });
+          const material = Array.isArray(owner.record.material) ? owner.record.material : [];
+          if (material.length) {
+            lines.push({ text: "MATERIAL", size: 9, bold: true, gap: 14 });
+            for (const row of material) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${pad(String(row.qty || ""), 8)}${pad(String(row.from || ""), 22)}${pad(String(row.date || ""), 14)}${row.by || ""}`, size: 8.5, gap: 12 });
+          }
+          const dismantle = Array.isArray(owner.record.dismantle) ? owner.record.dismantle : [];
+          if (dismantle.length) {
+            lines.push({ text: "DISMANTLE", size: 9, bold: true, gap: 14 });
+            for (const row of dismantle) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${pad(String(row.qty || ""), 8)}${pad(String(row.toConnect || ""), 18)}${row.toContractor || ""}`, size: 8.5, gap: 12 });
+          }
+        }
         if (chips.length) lines.push({ text: chips.join("  |  "), size: 9, gap: 16 });
         lines.push({ text: `Link status: ${linkStatus}`, size: 10, bold: true, gap: 16 });
         lines.push({
@@ -14804,7 +14819,7 @@ ${xrefAt}
       } finally {
         setBusy(null);
       }
-    }, [actionLine, byRow, chips, facing, facingCount, link.hub, link.id, linkStatus, savedLine, site, siteCount, teamLine, title]);
+    }, [actionLine, byRow, chips, editable, facing, facingCount, link.hub, link.id, linkStatus, owner.record, savedLine, site, siteCount, teamLine, title]);
     const doPdf = (0, import_react30.useCallback)(async () => {
       setBusy("pdf");
       setExportKind("pdf");
@@ -14859,6 +14874,23 @@ ${xrefAt}
         });
         if (actionLine) rows.push({ cells: [{ v: actionLine, s: 3 }], height: 18, mergeTo: 8 });
         if (teamLine) rows.push({ cells: [{ v: teamLine, s: 3 }], height: 18, mergeTo: 8 });
+        if (editable && owner.record) {
+          const info = moneyOf(owner.record);
+          if (info.start || info.end || info.fac) rows.push({ cells: [{ v: `Action ${info.start || "-"} to ${info.end || "-"}  |  FAC ${info.fac || "-"}  |  Due ${info.due || "-"}${info.late ? `  |  ${info.late} days late` : ""}`, s: 3 }], height: 18, mergeTo: 8 });
+          if (info.amount) rows.push({ cells: [{ v: `Money: ${MONEY_LABEL[info.state]}  |  ${info.amount.toLocaleString("en-US")} EGP`, s: 3 }], height: 18, mergeTo: 8 });
+          const material = Array.isArray(owner.record.material) ? owner.record.material : [];
+          if (material.length) {
+            rows.push({ cells: [{ v: "MATERIAL", s: 5 }], height: 20, mergeTo: 8 });
+            rows.push({ cells: ["Item", "Qty", "Received from", "Date", "Received by"].map((v) => ({ v, s: 4 })), height: 22 });
+            for (const row of material) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }, { v: String(row.from || ""), s: 6 }, { v: String(row.date || ""), s: 6 }, { v: String(row.by || ""), s: 6 }] });
+          }
+          const dismantle = Array.isArray(owner.record.dismantle) ? owner.record.dismantle : [];
+          if (dismantle.length) {
+            rows.push({ cells: [{ v: "DISMANTLE", s: 5 }], height: 20, mergeTo: 8 });
+            rows.push({ cells: ["What was removed", "Qty", "Back to Connect WH", "Back to contractor WH"].map((v) => ({ v, s: 4 })), height: 22 });
+            for (const row of dismantle) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }, { v: String(row.toConnect || ""), s: 6 }, { v: String(row.toContractor || ""), s: 6 }] });
+          }
+        }
         rows.push({ cells: [{ v: `Link status: ${linkStatus}`, s: 2 }], height: 20, mergeTo: 8 });
         if (chips.length) rows.push({ cells: [{ v: chips.join("  \xB7  "), s: 3 }], height: 18, mergeTo: 8 });
         rows.push({
@@ -14930,7 +14962,7 @@ ${xrefAt}
       } finally {
         setBusy(null);
       }
-    }, [actionLine, byRow, chips, facing, lastSaved, link.hub, link.id, linkStatus, savedLine, site, teamLine, title]);
+    }, [actionLine, byRow, chips, editable, facing, lastSaved, link.hub, link.id, linkStatus, owner.record, savedLine, site, teamLine, title]);
     const sharePanel = (0, import_react30.useCallback)(async () => {
       if (!panel?.blob) return;
       const nav = navigator;
@@ -15192,7 +15224,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "41";
+  var BUILD_STAMP = "42";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
