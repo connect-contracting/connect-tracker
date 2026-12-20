@@ -7,6 +7,16 @@
 (function () {
   'use strict';
 
+  window.addEventListener('error', function (e) {
+    try {
+      var d = document.createElement('div');
+      d.id = 'ct-err';
+      d.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#fee;color:#900;font:11px monospace;padding:8px;z-index:999;white-space:pre-wrap';
+      d.textContent = 'ERR ' + (e.message || '') + ' @' + (e.lineno || '') + ' :: ' + String((e.error && e.error.stack) || '').slice(0, 700);
+      document.body.appendChild(d);
+    } catch (x) {}
+  });
+
   var CFG = {
     apiKey: 'AIzaSyC2vz2u5OYEAJgJQ4dLaPA7Ii0UAOuw7Bo',
     authDomain: 'connect-tracker-1e26e.firebaseapp.com',
