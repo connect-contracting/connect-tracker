@@ -13557,7 +13557,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     ctx.fillText(data2.link, PAD, 136);
     ctx.fillStyle = "#cfe0f2";
     ctx.font = textFont(500, 22);
-    ctx.fillText(`Hub: ${data2.hub}${data2.company ? ` \xB7 ${data2.company}` : ""}`, PAD, 168);
+    ctx.fillText(`Hub: ${data2.hub}${data2.company ? ` \xB7 ${data2.company}` : ""}${data2.region ? ` \xB7 ${data2.region}` : ""}`, PAD, 168);
     ctx.font = textFont(500, 15);
     let chipX = PAD;
     const chipY = 182;
@@ -14035,6 +14035,128 @@ ${xrefAt}
     na: "N/A",
     custom: "Written"
   };
+  var ACTION_TYPES = ["Rollout", "Link Swap", "New Link in FA", "Radio only"];
+  var REGIONS = ["Delta", "ALX"];
+  var COMPANIES_DEFAULT = ["Platinum", "Alkan"];
+  var ACTION_HINT = {
+    Rollout: "Full site: a new link plus its radio.",
+    "Link Swap": "SIAE to Huawei, or Huawei to Huawei on another band.",
+    "New Link in FA": "A new link in the FA for a specific customer.",
+    "Radio only": "2600 + 5G, add a sector, and similar radio-only work."
+  };
+  function linkAction(link) {
+    const type = link.actionType || "";
+    const detail = link.actionDetail || "";
+    if (type && detail) return `${type} \xB7 ${detail}`;
+    return type || detail || "";
+  }
+  function linkChips(link) {
+    const legacy = Array.isArray(link.chips) ? link.chips : [];
+    const out = [];
+    const head = linkAction(link) || legacy[0] || "";
+    if (head) out.push(head);
+    if (link.band) out.push(`Band ${link.band}`);
+    if (link.diameter) out.push(`Diameter ${link.diameter} m`);
+    const sf6 = link.sf6 || legacy.find((chip) => /^sf6/i.test(chip)) || "";
+    if (sf6) out.push(sf6);
+    return out;
+  }
+  function Choice({ label, value, options, set, placeholder, allowEmpty }) {
+    const known = value === "" ? Boolean(allowEmpty) : options.indexOf(value) >= 0;
+    return (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+      (0, import_jsx_runtime27.jsxs)("div", { className: "file-control", children: [
+        (0, import_jsx_runtime27.jsx)("label", { className: "file-control-label", children: label }),
+        (0, import_jsx_runtime27.jsxs)("select", { className: "file-field", value: known ? value : "__other", onChange: (event) => set(event.target.value === "__other" ? "" : event.target.value), children: [
+          allowEmpty ? (0, import_jsx_runtime27.jsx)("option", { value: "", children: "Not set" }) : null,
+          options.map((option) => (0, import_jsx_runtime27.jsx)("option", { value: option, children: option }, option)),
+          (0, import_jsx_runtime27.jsx)("option", { value: "__other", children: "Other\u2026" })
+        ] })
+      ] }),
+      known ? null : (0, import_jsx_runtime27.jsx)(Kc, { label: `${label} (type it)`, value, onChange: set, placeholder: placeholder || "" })
+    ] });
+  }
+  function LinkFields({ draft, set, companies, actions }) {
+    const actionOptions = actions && actions.length ? actions : ACTION_TYPES;
+    return (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+      (0, import_jsx_runtime27.jsx)("div", { className: "hub-form-block", children: (0, import_jsx_runtime27.jsx)(Choice, { label: "Company", value: draft.company, options: companies && companies.length ? companies : COMPANIES_DEFAULT, set: (value) => set("company", value), placeholder: "Platinum", allowEmpty: true }) }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-block", children: [
+        (0, import_jsx_runtime27.jsx)(Choice, { label: "Action type", value: draft.actionType, options: actionOptions, set: (value) => set("actionType", value), placeholder: "Rollout", allowEmpty: true }),
+        (0, import_jsx_runtime27.jsx)(Kc, { label: "Action detail", value: draft.actionDetail, onChange: (value) => set("actionDetail", value), placeholder: "SIAE \u2192 Huawei, 2+0 XPIC" }),
+        ACTION_HINT[draft.actionType] ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: ACTION_HINT[draft.actionType] }) : null
+      ] }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
+        (0, import_jsx_runtime27.jsx)(Choice, { label: "Region", value: draft.region, options: REGIONS, set: (value) => set("region", value), placeholder: "Delta", allowEmpty: true }),
+        (0, import_jsx_runtime27.jsx)(Kc, { label: "Hub", value: draft.hub, onChange: (value) => set("hub", value), placeholder: "Berket El Sabaa" })
+      ] }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
+        (0, import_jsx_runtime27.jsx)(Kc, { label: "Coordinator", value: draft.coordinator, onChange: (value) => set("coordinator", value), placeholder: "Name" }),
+        (0, import_jsx_runtime27.jsx)(Kc, { label: "Site Eng", value: draft.siteEng, onChange: (value) => set("siteEng", value), placeholder: "Name" })
+      ] }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
+        (0, import_jsx_runtime27.jsx)(Choice, { label: "Band", value: draft.band, options: BAND_OPTIONS, set: (value) => set("band", value), placeholder: "32G" }),
+        (0, import_jsx_runtime27.jsx)(Choice, { label: "Diameter", value: draft.diameter, options: DIAMETER_OPTIONS, set: (value) => set("diameter", value), placeholder: "3.0" })
+      ] })
+    ] });
+  }
+  function LinkDetails({ link, editable, onSave }) {
+    const [editing, setEditing] = (0, import_react30.useState)(false);
+    const [draft, setDraft] = (0, import_react30.useState)(null);
+    const rows = [
+      ["Action", linkAction(link) || "Not set"],
+      ["Region", link.region || "Not set"],
+      ["Company", link.company || "Not set"],
+      ["Hub", link.hub || "Not set"],
+      ["Band", link.band ? `Band ${link.band}` : "Not set"],
+      ["Diameter", link.diameter ? `${link.diameter} m` : "Not set"],
+      ["Coordinator", link.coordinator || "Not set"],
+      ["Site Eng", link.siteEng || "Not set"]
+    ];
+    const start = () => {
+      setDraft({
+        company: link.company || "",
+        actionType: link.actionType || "",
+        actionDetail: link.actionDetail || "",
+        region: link.region || "",
+        hub: link.hub || "",
+        coordinator: link.coordinator || "",
+        siteEng: link.siteEng || "",
+        band: link.band || "",
+        diameter: link.diameter || ""
+      });
+      setEditing(true);
+    };
+    const set = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
+    const save = () => {
+      const props = {
+        company: draft.company.trim(),
+        actionType: draft.actionType,
+        actionDetail: draft.actionDetail.trim(),
+        region: draft.region,
+        hub: draft.hub.trim(),
+        coordinator: draft.coordinator.trim(),
+        siteEng: draft.siteEng.trim(),
+        band: draft.band.trim(),
+        diameter: draft.diameter.trim()
+      };
+      props.chips = linkChips({ ...link, ...props });
+      onSave(props);
+      setEditing(false);
+      setDraft(null);
+    };
+    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details", children: [
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Link details" }),
+        editable ? (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-details-edit", onClick: editing ? () => { setEditing(false); setDraft(null); } : start, children: editing ? "Cancel" : "Edit" }) : null
+      ] }),
+      editing && draft ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form", children: [
+        (0, import_jsx_runtime27.jsx)(LinkFields, { draft, set, actions: ACTION_TYPES }),
+        (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: save, children: "Save details" }) })
+      ] }) : (0, import_jsx_runtime27.jsx)("dl", { className: "lt-facts", children: rows.map(([label, value]) => (0, import_jsx_runtime27.jsxs)("div", { children: [
+        (0, import_jsx_runtime27.jsx)("dt", { children: label }),
+        (0, import_jsx_runtime27.jsx)("dd", { children: value })
+      ] }, label)) })
+    ] });
+  }
   var PAGE_URL = "https://www.connect-cont.com/connect-tracker/";
   function fileSlug(value) {
     return (value || "link").replace(/[^A-Za-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "link";
@@ -14287,7 +14409,8 @@ ${xrefAt}
     const facingCount = (0, import_react30.useMemo)(() => countCells(cells, "facing"), [cells]);
     const lastSaved = (0, import_react30.useMemo)(() => lastSavedOf(cells), [cells]);
     const savedLine = lastSaved ? `Last saved ${formatStamp(lastSaved)}` : "Nothing recorded yet";
-    const chips = Array.isArray(link.chips) ? link.chips : [];
+    const chips = linkChips(link);
+    const actionLine = [linkAction(link) || "", link.region || "", link.coordinator ? `Coordinator ${link.coordinator}` : "", link.siteEng ? `Site Eng ${link.siteEng}` : ""].filter(Boolean).join("  |  ");
     const site = link.site || "SITE";
     const facing = link.facing || "FACING";
     const title = link.title || "Link";
@@ -14341,6 +14464,7 @@ ${xrefAt}
         link: title,
         company: link.company || "",
         hub: link.hub || "",
+        region: link.region || "",
         chips,
         siteHead: `SITE ${site}`,
         facingHead: `FACING ${facing}`,
@@ -14360,7 +14484,7 @@ ${xrefAt}
         })),
         logoData: logoDataUrl
       }, format);
-    }, [byRow, chips, facing, facingCount, hasCustom, link.hub, linkStatus, savedLine, site, siteCount, title]);
+    }, [byRow, chips, facing, facingCount, hasCustom, link.hub, link.region, linkStatus, savedLine, site, siteCount, title]);
     const doPng = (0, import_react30.useCallback)(async () => {
       setBusy("png");
       setExportKind("png");
@@ -14406,6 +14530,7 @@ ${xrefAt}
         const lines = [];
         lines.push({ text: title, size: 17, mono: false, bold: true, gap: 26 });
         lines.push({ text: `Site ${site}  |  Facing ${facing}${link.hub ? `  |  Hub ${link.hub}` : ""}${link.company ? `  |  ${link.company}` : ""}`, size: 10, gap: 16 });
+        if (actionLine) lines.push({ text: actionLine, size: 9, gap: 14 });
         if (chips.length) lines.push({ text: chips.join("  |  "), size: 9, gap: 16 });
         lines.push({ text: `Link status: ${linkStatus}`, size: 10, bold: true, gap: 16 });
         lines.push({
@@ -14462,7 +14587,7 @@ ${xrefAt}
       } finally {
         setBusy(null);
       }
-    }, [byRow, chips, facing, facingCount, link.hub, link.id, linkStatus, savedLine, site, siteCount, title]);
+    }, [actionLine, byRow, chips, facing, facingCount, link.hub, link.id, linkStatus, savedLine, site, siteCount, title]);
     const doPdf = (0, import_react30.useCallback)(async () => {
       setBusy("pdf");
       setExportKind("pdf");
@@ -14515,6 +14640,7 @@ ${xrefAt}
           height: 20,
           mergeTo: 8
         });
+        if (actionLine) rows.push({ cells: [{ v: actionLine, s: 3 }], height: 18, mergeTo: 8 });
         rows.push({ cells: [{ v: `Link status: ${linkStatus}`, s: 2 }], height: 20, mergeTo: 8 });
         if (chips.length) rows.push({ cells: [{ v: chips.join("  \xB7  "), s: 3 }], height: 18, mergeTo: 8 });
         rows.push({
@@ -14586,7 +14712,7 @@ ${xrefAt}
       } finally {
         setBusy(null);
       }
-    }, [byRow, chips, facing, lastSaved, link.hub, link.id, linkStatus, savedLine, site, title]);
+    }, [actionLine, byRow, chips, facing, lastSaved, link.hub, link.id, linkStatus, savedLine, site, title]);
     const sharePanel = (0, import_react30.useCallback)(async () => {
       if (!panel?.blob) return;
       const nav = navigator;
@@ -14683,6 +14809,7 @@ ${xrefAt}
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, onSave: (props) => linkEdits.update(link.id, props) }),
         editable ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-viewonly", children: "View only \xB7 this link was shared with you. You can open the trackers and export them, but only the owner can change a status or a note." }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-progress", children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ProgressCard, { head: "Site", name: site, count: siteCount }),
@@ -14844,7 +14971,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "37";
+  var BUILD_STAMP = "38";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -14872,6 +14999,9 @@ ${xrefAt}
     links,
     cellsOf,
     editable,
+    companies,
+    actionsFor,
+    onSetActions,
     onOpen,
     onNew
   }) {
@@ -14881,6 +15011,7 @@ ${xrefAt}
     const [sort, setSort] = (0, import_react31.useState)("newest");
     const [companyFilter, setCompanyFilter] = (0, import_react31.useState)("all");
     const [bandFilter, setBandFilter] = (0, import_react31.useState)("all");
+    const [regionFilter, setRegionFilter] = (0, import_react31.useState)("all");
     const rows = (0, import_react31.useMemo)(
       () => links.map((link) => {
         const cells = cellsOf(link.id);
@@ -14912,6 +15043,8 @@ ${xrefAt}
         if (!companyOk) return false;
         const bandOk = bandFilter === "all" ? true : (row.link.band || "") === bandFilter;
         if (!bandOk) return false;
+        const regionOk = regionFilter === "all" ? true : (row.link.region || "") === regionFilter;
+        if (!regionOk) return false;
         if (!needle) return true;
         const haystack = [row.link.title, row.link.company, row.link.hub, row.link.site, row.link.facing].filter(Boolean).join(" ").toLowerCase();
         return haystack.includes(needle);
@@ -14923,7 +15056,7 @@ ${xrefAt}
       else if (sort === "saved")
         sorted.sort((a, b) => (Date.parse(b.saved || "") || 0) - (Date.parse(a.saved || "") || 0));
       return sorted;
-    }, [bandFilter, companyFilter, query, rows, sort, status]);
+    }, [bandFilter, companyFilter, query, regionFilter, rows, sort, status]);
     const overdue = (0, import_react31.useMemo)(
       () => rows.filter((row) => row.staleCount > 0).sort((a, b) => (a.staleOldest ?? 0) - (b.staleOldest ?? 0)),
       [rows]
@@ -15046,6 +15179,19 @@ ${xrefAt}
               "select",
               {
                 className: "hub-select",
+                value: regionFilter,
+                onChange: (event) => setRegionFilter(event.target.value),
+                "aria-label": "Filter by region",
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All regions" }),
+                  [...new Set([...REGIONS, ...links.map((entry) => entry.region).filter(Boolean)])].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value))
+                ]
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(
+              "select",
+              {
+                className: "hub-select",
                 value: bandFilter,
                 onChange: (event) => setBandFilter(event.target.value),
                 "aria-label": "Filter by band",
@@ -15076,7 +15222,8 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: row.link.title || "Link" }),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.hub, `${row.site.total} items`, row.link.band ? `Band ${row.link.band}` : "", row.link.diameter ? `\xF8 ${row.link.diameter} m` : ""].filter(Boolean).join(" \xB7 ") })
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.region, row.link.hub, `${row.site.total} items`, row.link.band ? `Band ${row.link.band}` : "", row.link.diameter ? `\xF8 ${row.link.diameter} m` : ""].filter(Boolean).join(" \xB7 ") }),
+                linkAction(row.link) ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: linkAction(row.link) }) : null
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: `hub-status-pill ${linkStatusClass(row.link.linkStatus)}`, children: linkStatusLabel(row.link.linkStatus) })
             ] }),
@@ -15100,6 +15247,7 @@ ${xrefAt}
             ] }),
           ] }, row.link.id)) })
         ] }),
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(CompanyActions, { companies, actionsFor, onSetActions }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-build", children: [
           "Build ",
           BUILD_STAMP
@@ -15110,39 +15258,53 @@ ${xrefAt}
   }
   function NewLinkView({
     suggestions,
+    companies,
+    actionsFor,
     editable,
     onCreate,
     onBack
   }) {
-    const [title, setTitle] = (0, import_react31.useState)("");
-    const [site, setSite] = (0, import_react31.useState)("");
-    const [facing, setFacing] = (0, import_react31.useState)("");
-    const [hub, setHub] = (0, import_react31.useState)("");
-    const [swap, setSwap] = (0, import_react31.useState)(DEFAULT_CHIPS[0]);
-    const [bandChoice, setBandChoice] = (0, import_react31.useState)(BAND_OPTIONS[0]);
-    const [bandCustom, setBandCustom] = (0, import_react31.useState)("");
-    const [diameterChoice, setDiameterChoice] = (0, import_react31.useState)(DIAMETER_OPTIONS[0]);
-    const [diameterCustom, setDiameterCustom] = (0, import_react31.useState)("");
-    const [sf6, setSf6] = (0, import_react31.useState)("SF6 Type U03");
-    const [company, setCompany] = (0, import_react31.useState)((suggestions.company && suggestions.company[0]) || "Platinum");
+    const [draft, setDraft] = (0, import_react31.useState)({
+      title: "",
+      site: "",
+      facing: "",
+      hub: "",
+      company: (suggestions.company && suggestions.company[0]) || "Platinum",
+      actionType: ACTION_TYPES[0],
+      actionDetail: "",
+      region: "",
+      coordinator: "",
+      siteEng: "",
+      band: BAND_OPTIONS[0],
+      diameter: DIAMETER_OPTIONS[0],
+      sf6: "SF6 Type U03"
+    });
     const [error, setError] = (0, import_react31.useState)(null);
+    const set = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
+    const allowed = actionsFor(draft.company);
+    const actionList = allowed.length ? allowed : ACTION_TYPES;
+    const actionValue = actionList.indexOf(draft.actionType) >= 0 ? draft.actionType : actionList[0];
     const submit = () => {
       if (!editable) {
         setError("Only the owner of this page can add a link.");
         return;
       }
-      const bandValue = (bandChoice === "__other" ? bandCustom : bandChoice).trim();
-      const diameterValue = (diameterChoice === "__other" ? diameterCustom : diameterChoice).trim();
       const clean = {
-        title: title.trim(),
-        site: site.trim().toUpperCase(),
-        facing: facing.trim().toUpperCase(),
-        hub: hub.trim(),
-        company: company.trim(),
-        band: bandValue,
-        diameter: diameterValue,
-        chips: [swap, bandValue ? `Band ${bandValue}` : "", diameterValue ? `Diameter ${diameterValue} m` : "", sf6].map((value) => value.trim()).filter(Boolean)
+        title: draft.title.trim(),
+        site: draft.site.trim().toUpperCase(),
+        facing: draft.facing.trim().toUpperCase(),
+        hub: draft.hub.trim(),
+        company: draft.company.trim(),
+        actionType: actionValue,
+        actionDetail: draft.actionDetail.trim(),
+        region: draft.region,
+        coordinator: draft.coordinator.trim(),
+        siteEng: draft.siteEng.trim(),
+        band: draft.band.trim(),
+        diameter: draft.diameter.trim(),
+        sf6: draft.sf6.trim()
       };
+      clean.chips = linkChips(clean);
       if (!clean.title || !clean.site || !clean.facing) {
         setError("Link ID, Site and Facing are required.");
         return;
@@ -15171,44 +15333,17 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Link ID", value: title, onChange: setTitle, placeholder: "D6410-D6356-MW-004" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Link ID", value: draft.title, onChange: (value) => set("title", value), placeholder: "D6410-D6356-MW-004" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Site", value: site, onChange: setSite, placeholder: "D6410" }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Facing", value: facing, onChange: setFacing, placeholder: "D6356" })
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Site", value: draft.site, onChange: (value) => set("site", value), placeholder: "D6410" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Facing", value: draft.facing, onChange: (value) => set("facing", value), placeholder: "D6356" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Hub", value: hub, onChange: setHub, placeholder: "Berket El Sabaa" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(LinkFields, { draft: { ...draft, actionType: actionValue }, set, companies, actions: actionList }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Company", value: company, onChange: setCompany, placeholder: "Platinum" }),
-            suggestionsFor("Company", suggestions.company, company, setCompany)
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "SF6 type", value: draft.sf6, onChange: (value) => set("sf6", value), placeholder: "SF6 Type U03" }),
+            suggestionsFor("SF6 type", suggestions.sf6, draft.sf6, (value) => set("sf6", value))
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Action", value: swap, onChange: setSwap, placeholder: "Swap From SIAE to Huawei 2+0 XPIC" }),
-            suggestionsFor("Action", suggestions.swap, swap, setSwap)
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "file-control", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("label", { className: "file-control-label", children: "Band" }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("select", { className: "file-field", value: bandChoice, onChange: (event) => setBandChoice(event.target.value), children: [
-                BAND_OPTIONS.map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value)),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "__other", children: "Other\u2026" })
-              ] })
-            ] }),
-            bandChoice === "__other" ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Band (type it)", value: bandCustom, onChange: setBandCustom, placeholder: "32G" }) : null
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "file-control", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("label", { className: "file-control-label", children: "Diameter" }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("select", { className: "file-field", value: diameterChoice, onChange: (event) => setDiameterChoice(event.target.value), children: [
-                DIAMETER_OPTIONS.map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: `${value} m` }, value)),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "__other", children: "Other\u2026" })
-              ] })
-            ] }),
-            diameterChoice === "__other" ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Diameter (type it)", value: diameterCustom, onChange: setDiameterCustom, placeholder: "3.0" }) : null
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "SF6 type", value: sf6, onChange: setSf6, placeholder: "SF6 Type U03" }),
-            suggestionsFor("SF6 type", suggestions.sf6, sf6, setSf6)
-          ] })
+          allowed.length ? null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-error", children: "No action is allowed for this company yet. Open Company actions on the home page and tick one." })
         ] }),
         error ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-error", children: error }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-actions", children: [
@@ -15219,11 +15354,26 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Jo, { children: "You can change any status later on the tracker itself." })
     ] });
   }
+  function CompanyActions({ companies, actionsFor, onSetActions }) {
+    return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("details", { className: "hub-config", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("summary", { children: "Company actions" }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Tick the actions each company allows. New link only offers the ticked ones." }),
+      companies.map((name) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-config-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-config-name", children: name }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-config-actions", children: ACTION_TYPES.map((action) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("label", { className: "hub-check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("input", { type: "checkbox", checked: actionsFor(name).indexOf(action) >= 0, onChange: (event) => onSetActions(name, action, event.target.checked) }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: action })
+        ] }, action)) })
+      ] }, name))
+    ] });
+  }
   function App() {
     const rawLinks = useItems("links");
     const rawCells = useItems("cells");
     const linksEdits = (0, import_react31.useMemo)(() => listEdits("links"), []);
     const cellsEdits = (0, import_react31.useMemo)(() => listEdits("cells"), []);
+    const companyConfig = useItems("companies");
+    const companiesEdits = (0, import_react31.useMemo)(() => listEdits("companies"), []);
     const { ready, isOwnerUser } = Dt();
     const hosted = typeof window !== "undefined" && Boolean(window.instinctFile);
     const editable = !hosted || ready && isOwnerUser;
@@ -15375,6 +15525,25 @@ ${xrefAt}
         company: unique(pool.company, ["Platinum", "Alkan"])
       };
     }, [links]);
+    const companies = (0, import_react31.useMemo)(() => {
+      const set = new Set(COMPANIES_DEFAULT);
+      for (const link of links) if (link.company) set.add(String(link.company));
+      for (const item of companyConfig) if (item.name) set.add(String(item.name));
+      return [...set];
+    }, [links, companyConfig]);
+    const actionsFor = (company) => {
+      const config = companyConfig.find((item) => (item.name || "") === (company || ""));
+      if (config && Array.isArray(config.actions)) return config.actions;
+      return ACTION_TYPES;
+    };
+    const setCompanyAction = (company, action, on) => {
+      const config = companyConfig.find((item) => (item.name || "") === company);
+      const current = actionsFor(company);
+      const next = on ? current.concat(current.indexOf(action) >= 0 ? [] : [action]) : current.filter((item) => item !== action);
+      const ordered = ACTION_TYPES.filter((item) => next.indexOf(item) >= 0);
+      if (config) companiesEdits.update(config.id, { actions: ordered });
+      else companiesEdits.add({ name: company, actions: ordered });
+    };
     const create = (values) => {
       const id2 = linksEdits.add({
         title: values.title,
@@ -15382,6 +15551,14 @@ ${xrefAt}
         facing: values.facing,
         hub: values.hub,
         company: values.company,
+        actionType: values.actionType,
+        actionDetail: values.actionDetail,
+        region: values.region,
+        coordinator: values.coordinator,
+        siteEng: values.siteEng,
+        band: values.band,
+        diameter: values.diameter,
+        sf6: values.sf6,
         chips: values.chips,
         createdAt: (/* @__PURE__ */ new Date()).toISOString()
       });
@@ -15395,6 +15572,8 @@ ${xrefAt}
         NewLinkView,
         {
           suggestions,
+          companies,
+          actionsFor,
           editable,
           onCreate: create,
           onBack: goHome
@@ -15427,6 +15606,9 @@ ${xrefAt}
         links,
         cellsOf,
         editable,
+        companies,
+        actionsFor,
+        onSetActions: setCompanyAction,
         onOpen: (id2) => openView({ name: "tracker", id: id2 }),
         onNew: () => openView({ name: "new" })
       }
