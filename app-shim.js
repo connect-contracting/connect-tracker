@@ -21,6 +21,9 @@
 
   var MODE = window.__TRACKER_MODE === 'owner' ? 'owner' : 'view';
   var DOC_PATH = '/t/fe124ebdd55b5d215a0eb732b4a83f2f/doc';
+  /* Owner-only record: rules allow it only for the signed-in owner, so names,
+   * stock movements and money never sit in the document a visitor reads. */
+  var OWNER_PATH = '/t/fe124ebdd55b5d215a0eb732b4a83f2f/owner';
   var AUTH_KEY = 'ct_auth_v1';
   var LOCAL_PREFIX = 'ct_local_';
   var POLL_MS = 25000;
@@ -254,6 +257,54 @@
     });
   }
 
+  function ownerUrl() { return CFG.databaseURL + OWNER_PATH + '.json'; }
+
+  function readOwner() {
+    return ensureToken().then(function (token) {
+      return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('OWNER_READ_' + r.status);
+        return r.json();
+      }).then(function (j) {
+        return { status: 'ok', seq: (j && typeof j.seq === 'number') ? j.seq : 0, data: JSON.stringify((j && j.doc) || { links: {} }) };
+      });
+    });
+  }
+
+  function patchOwnerNow(linkId, patch) {
+    return ensureToken().then(function (token) {
+      return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), { cache: 'no-store' }).then(function (r) {
+        return r.json();
+      }).then(function (j) {
+        var doc = (j && j.doc) || {};
+        if (!doc.links) doc.links = {};
+        var record = Object.assign({}, doc.links[linkId] || {});
+        Object.keys(patch || {}).forEach(function (k) {
+          if (patch[k] === null || patch[k] === '') delete record[k];
+          else record[k] = patch[k];
+        });
+        doc.links[linkId] = record;
+        var seq = ((j && typeof j.seq === 'number') ? j.seq : 0) + 1;
+        return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ seq: seq, doc: doc, at: new Date().toISOString() })
+        }).then(function (r2) {
+          if (!r2.ok) throw new Error('OWNER_WRITE_' + r2.status);
+          return { status: 'ok', seq: seq };
+        });
+      });
+    });
+  }
+
+  function patchOwner(linkId, patch) {
+    var run = writeQueue.then(function () { return patchOwnerNow(linkId, patch); });
+    writeQueue = run.then(function () { return null; }, function () { return null; });
+    return run.catch(function (e) {
+      console.error('[tracker] owner write failed', e && e.message);
+      return { status: 'error', message: String((e && e.message) || e) };
+    });
+  }
+
   function request(method, params) {
     params = params || {};
     if (method === 'context') {
@@ -261,6 +312,14 @@
       return Promise.resolve({ isOwnerUser: owner });
     }
     if (method === 'live.read') return readLive();
+    if (method === 'owner.read') {
+      if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
+      return readOwner().catch(function (e) { return { status: 'error', message: String((e && e.message) || e) }; });
+    }
+    if (method === 'owner.patch') {
+      if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
+      return patchOwner(params.linkId, params.patch);
+    }
     if (method === 'live.refresh') {
       state.doc = null;
       return readLive();

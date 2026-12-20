@@ -14090,16 +14090,76 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)(Kc, { label: "Hub", value: draft.hub, onChange: (value) => set("hub", value), placeholder: "Berket El Sabaa" })
       ] }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
-        (0, import_jsx_runtime27.jsx)(Kc, { label: "Coordinator", value: draft.coordinator, onChange: (value) => set("coordinator", value), placeholder: "Name" }),
-        (0, import_jsx_runtime27.jsx)(Kc, { label: "Site Eng", value: draft.siteEng, onChange: (value) => set("siteEng", value), placeholder: "Name" })
-      ] }),
-      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
         (0, import_jsx_runtime27.jsx)(Choice, { label: "Band", value: draft.band, options: BAND_OPTIONS, set: (value) => set("band", value), placeholder: "32G" }),
         (0, import_jsx_runtime27.jsx)(Choice, { label: "Diameter", value: draft.diameter, options: DIAMETER_OPTIONS, set: (value) => set("diameter", value), placeholder: "3.0" })
       ] })
     ] });
   }
-  function LinkDetails({ link, editable, onSave }) {
+  function useOwnerRecord(linkId, enabled) {
+    const [record, setRecord] = (0, import_react30.useState)(null);
+    const [ready, setReady] = (0, import_react30.useState)(false);
+    const load = (0, import_react30.useCallback)(async () => {
+      const api = typeof window === "undefined" ? null : window.instinctFile;
+      if (!enabled || !api || typeof api.request !== "function") {
+        setReady(true);
+        return;
+      }
+      const answer = await api.request("owner.read", null).catch(() => null);
+      if (!answer || answer.status !== "ok") {
+        setReady(true);
+        return;
+      }
+      let doc = {};
+      try {
+        doc = JSON.parse(answer.data || "{}") || {};
+      } catch (error2) {
+        doc = {};
+      }
+      setRecord(((doc.links || {})[linkId]) || {});
+      setReady(true);
+    }, [enabled, linkId]);
+    (0, import_react30.useEffect)(() => {
+      void load();
+    }, [load]);
+    return { record, ready, load };
+  }
+  function OwnerTeam({ owner, onSave }) {
+    const [editing, setEditing] = (0, import_react30.useState)(false);
+    const [draft, setDraft] = (0, import_react30.useState)(null);
+    const record = (owner && owner.record) || {};
+    const rows = [
+      ["Coordinator", record.coordinator || "Not set"],
+      ["Site Eng", record.siteEng || "Not set"]
+    ];
+    const start = () => {
+      setDraft({ coordinator: record.coordinator || "", siteEng: record.siteEng || "" });
+      setEditing(true);
+    };
+    const set = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
+    const save = () => {
+      onSave({ coordinator: draft.coordinator.trim(), siteEng: draft.siteEng.trim() });
+      setEditing(false);
+      setDraft(null);
+    };
+    return (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner", children: [
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Owner only \xB7 team" }),
+        (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-details-edit", onClick: editing ? () => { setEditing(false); setDraft(null); } : start, children: editing ? "Cancel" : "Edit" })
+      ] }),
+      editing && draft ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form", children: [
+        (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
+          (0, import_jsx_runtime27.jsx)(Kc, { label: "Coordinator", value: draft.coordinator, onChange: (value) => set("coordinator", value), placeholder: "Name" }),
+          (0, import_jsx_runtime27.jsx)(Kc, { label: "Site Eng", value: draft.siteEng, onChange: (value) => set("siteEng", value), placeholder: "Name" })
+        ] }),
+        (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: save, children: "Save team" }) })
+      ] }) : (0, import_jsx_runtime27.jsx)("dl", { className: "lt-facts", children: rows.map(([label, value]) => (0, import_jsx_runtime27.jsxs)("div", { children: [
+        (0, import_jsx_runtime27.jsx)("dt", { children: label }),
+        (0, import_jsx_runtime27.jsx)("dd", { children: value })
+      ] }, label)) }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Names stay on the owner page only. The contractor link never loads this." })
+    ] });
+  }
+  function LinkDetails({ link, editable, onSave, owner, onSaveOwner }) {
     const [editing, setEditing] = (0, import_react30.useState)(false);
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const rows = [
@@ -14134,8 +14194,6 @@ ${xrefAt}
         actionDetail: draft.actionDetail.trim(),
         region: draft.region,
         hub: draft.hub.trim(),
-        coordinator: draft.coordinator.trim(),
-        siteEng: draft.siteEng.trim(),
         band: draft.band.trim(),
         diameter: draft.diameter.trim()
       };
@@ -14155,7 +14213,8 @@ ${xrefAt}
       ] }) : (0, import_jsx_runtime27.jsx)("dl", { className: "lt-facts", children: rows.map(([label, value]) => (0, import_jsx_runtime27.jsxs)("div", { children: [
         (0, import_jsx_runtime27.jsx)("dt", { children: label }),
         (0, import_jsx_runtime27.jsx)("dd", { children: value })
-      ] }, label)) })
+      ] }, label)) }),
+      editable ? (0, import_jsx_runtime27.jsx)(OwnerTeam, { owner, onSave: onSaveOwner }) : null
     ] });
   }
   var PAGE_URL = "https://www.connect-cont.com/connect-tracker/";
@@ -14410,6 +14469,8 @@ ${xrefAt}
     const facingCount = (0, import_react30.useMemo)(() => countCells(cells, "facing"), [cells]);
     const lastSaved = (0, import_react30.useMemo)(() => lastSavedOf(cells), [cells]);
     const savedLine = lastSaved ? `Last saved ${formatStamp(lastSaved)}` : "Nothing recorded yet";
+    const owner = useOwnerRecord(link.id, editable);
+    const teamLine = editable && owner.record ? [owner.record.coordinator ? `Coordinator ${owner.record.coordinator}` : "", owner.record.siteEng ? `Site Eng ${owner.record.siteEng}` : ""].filter(Boolean).join("  |  ") : "";
     const chips = linkChips(link);
     const actionLine = [linkAction(link) || "", link.region || "", link.coordinator ? `Coordinator ${link.coordinator}` : "", link.siteEng ? `Site Eng ${link.siteEng}` : ""].filter(Boolean).join("  |  ");
     const site = link.site || "SITE";
@@ -14532,6 +14593,7 @@ ${xrefAt}
         lines.push({ text: title, size: 17, mono: false, bold: true, gap: 26 });
         lines.push({ text: `Site ${site}  |  Facing ${facing}${link.hub ? `  |  Hub ${link.hub}` : ""}${link.company ? `  |  ${link.company}` : ""}`, size: 10, gap: 16 });
         if (actionLine) lines.push({ text: actionLine, size: 9, gap: 14 });
+        if (teamLine) lines.push({ text: teamLine, size: 9, gap: 14 });
         if (chips.length) lines.push({ text: chips.join("  |  "), size: 9, gap: 16 });
         lines.push({ text: `Link status: ${linkStatus}`, size: 10, bold: true, gap: 16 });
         lines.push({
@@ -14588,7 +14650,7 @@ ${xrefAt}
       } finally {
         setBusy(null);
       }
-    }, [actionLine, byRow, chips, facing, facingCount, link.hub, link.id, linkStatus, savedLine, site, siteCount, title]);
+    }, [actionLine, byRow, chips, facing, facingCount, link.hub, link.id, linkStatus, savedLine, site, siteCount, teamLine, title]);
     const doPdf = (0, import_react30.useCallback)(async () => {
       setBusy("pdf");
       setExportKind("pdf");
@@ -14642,6 +14704,7 @@ ${xrefAt}
           mergeTo: 8
         });
         if (actionLine) rows.push({ cells: [{ v: actionLine, s: 3 }], height: 18, mergeTo: 8 });
+        if (teamLine) rows.push({ cells: [{ v: teamLine, s: 3 }], height: 18, mergeTo: 8 });
         rows.push({ cells: [{ v: `Link status: ${linkStatus}`, s: 2 }], height: 20, mergeTo: 8 });
         if (chips.length) rows.push({ cells: [{ v: chips.join("  \xB7  "), s: 3 }], height: 18, mergeTo: 8 });
         rows.push({
@@ -14713,7 +14776,7 @@ ${xrefAt}
       } finally {
         setBusy(null);
       }
-    }, [actionLine, byRow, chips, facing, lastSaved, link.hub, link.id, linkStatus, savedLine, site, title]);
+    }, [actionLine, byRow, chips, facing, lastSaved, link.hub, link.id, linkStatus, savedLine, site, teamLine, title]);
     const sharePanel = (0, import_react30.useCallback)(async () => {
       if (!panel?.blob) return;
       const nav = navigator;
@@ -14810,7 +14873,7 @@ ${xrefAt}
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, onSave: (props) => linkEdits.update(link.id, props) }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); }, onSave: (props) => linkEdits.update(link.id, props) }),
         editable ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-viewonly", children: "View only \xB7 this link was shared with you. You can open the trackers and export them, but only the owner can change a status or a note." }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-progress", children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ProgressCard, { head: "Site", name: site, count: siteCount }),
@@ -14972,7 +15035,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "38";
+  var BUILD_STAMP = "39";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15274,8 +15337,6 @@ ${xrefAt}
       actionType: ACTION_TYPES[0],
       actionDetail: "",
       region: "",
-      coordinator: "",
-      siteEng: "",
       band: BAND_OPTIONS[0],
       diameter: DIAMETER_OPTIONS[0],
       sf6: "SF6 Type U03"
@@ -15299,8 +15360,6 @@ ${xrefAt}
         actionType: actionValue,
         actionDetail: draft.actionDetail.trim(),
         region: draft.region,
-        coordinator: draft.coordinator.trim(),
-        siteEng: draft.siteEng.trim(),
         band: draft.band.trim(),
         diameter: draft.diameter.trim(),
         sf6: draft.sf6.trim()
@@ -15558,8 +15617,6 @@ ${xrefAt}
         actionType: values.actionType,
         actionDetail: values.actionDetail,
         region: values.region,
-        coordinator: values.coordinator,
-        siteEng: values.siteEng,
         band: values.band,
         diameter: values.diameter,
         sf6: values.sf6,

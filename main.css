@@ -6432,3 +6432,7 @@ button.lt-cell-button:focus-visible {
 .hub-config-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .hub-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
 .hub-check input { width: 16px; height: 16px; }
+
+/* Build 39 — owner-only block */
+.lt-owner { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--dash-border, rgba(77,53,51,.18)); }
+.lt-owner .lt-details-head { margin-bottom: 8px; }
