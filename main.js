@@ -14207,7 +14207,10 @@ ${xrefAt}
           ] })
         ] }) : (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: column.label }),
-          (0, import_jsx_runtime27.jsx)("input", { type: column.type === "date" ? "date" : "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
+          column.type === "date" ? (0, import_jsx_runtime27.jsxs)("span", { className: "lt-date", children: [
+            (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: row[column.key] ? "has-value" : "", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) }),
+            row[column.key] ? null : (0, import_jsx_runtime27.jsx)("span", { className: "lt-date-ph", dir: "rtl", children: "\u064A\u0648\u0645/\u0634\u0647\u0631/\u0633\u0646\u0629" })
+          ] }) : (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
         ] })),
         (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => remove(index), children: "Remove" })
       ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
@@ -14241,6 +14244,15 @@ ${xrefAt}
     const due = dueOf(r.fac || "");
     return { amount, state, due, late: state === "paid" ? 0 : daysLate(due), start: r.start || "", end: r.end || "", fac: r.fac || "" };
   }
+  function DateField({ label, value, onChange }) {
+    return (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+      (0, import_jsx_runtime27.jsx)("span", { children: label }),
+      (0, import_jsx_runtime27.jsxs)("span", { className: "lt-date", children: [
+        (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: value ? "has-value" : "", value, onChange: (event) => onChange(event.target.value) }),
+        value ? null : (0, import_jsx_runtime27.jsx)("span", { className: "lt-date-ph", dir: "rtl", children: "\u064A\u0648\u0645/\u0634\u0647\u0631/\u0633\u0646\u0629" })
+      ] })
+    ] });
+  }
   function OwnerMoney({ record, onSave }) {
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const [busy, setBusy] = (0, import_react30.useState)(false);
@@ -14259,18 +14271,9 @@ ${xrefAt}
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 the due date is FAC + 60 days, worked out here." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-table", children: [
         (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
-          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-            (0, import_jsx_runtime27.jsx)("span", { children: "Action start" }),
-            (0, import_jsx_runtime27.jsx)("input", { type: "date", value: view.start, onChange: (event) => set("start", event.target.value) })
-          ] }),
-          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-            (0, import_jsx_runtime27.jsx)("span", { children: "Action end" }),
-            (0, import_jsx_runtime27.jsx)("input", { type: "date", value: view.end, onChange: (event) => set("end", event.target.value) })
-          ] }),
-          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-            (0, import_jsx_runtime27.jsx)("span", { children: "FAC" }),
-            (0, import_jsx_runtime27.jsx)("input", { type: "date", value: view.fac, onChange: (event) => set("fac", event.target.value) })
-          ] }),
+          (0, import_jsx_runtime27.jsx)(DateField, { label: "Action start", value: view.start, onChange: (value) => set("start", value) }),
+          (0, import_jsx_runtime27.jsx)(DateField, { label: "Action end", value: view.end, onChange: (value) => set("end", value) }),
+          (0, import_jsx_runtime27.jsx)(DateField, { label: "FAC", value: view.fac, onChange: (value) => set("fac", value) }),
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: "Due (FAC + 60)" }),
             (0, import_jsx_runtime27.jsx)("input", { type: "text", value: due || "\u2014", readOnly: true, disabled: true })
@@ -15224,7 +15227,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "42";
+  var BUILD_STAMP = "43";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15266,6 +15269,7 @@ ${xrefAt}
     const [companyFilter, setCompanyFilter] = (0, import_react31.useState)("all");
     const [bandFilter, setBandFilter] = (0, import_react31.useState)("all");
     const [regionFilter, setRegionFilter] = (0, import_react31.useState)("all");
+    const [moneyFilter, setMoneyFilter] = (0, import_react31.useState)("all");
     const rows = (0, import_react31.useMemo)(
       () => links.map((link) => {
         const cells = cellsOf(link.id);
@@ -15274,8 +15278,10 @@ ${xrefAt}
         const total = site.total * 2;
         const credited = site.credited + facing.credited;
         const stale = staleCells(cells, link.createdAt);
+        const record = ownerLinks ? ownerLinks[link.id] : null;
         return {
           link,
+          money: record ? moneyOf(record) : null,
           site,
           facing,
           percent: total ? Math.round(credited / total * 100) : 0,
@@ -15286,7 +15292,7 @@ ${xrefAt}
           staleOldest: stale.length ? stale[0].since : null
         };
       }),
-      [cellsOf, links]
+      [cellsOf, links, ownerLinks]
     );
     const shown = (0, import_react31.useMemo)(() => {
       const needle = query.trim().toLowerCase();
@@ -15299,6 +15305,11 @@ ${xrefAt}
         if (!bandOk) return false;
         const regionOk = regionFilter === "all" ? true : (row.link.region || "") === regionFilter;
         if (!regionOk) return false;
+        if (moneyFilter !== "all") {
+          if (!row.money) return false;
+          const late = row.money.state !== "paid" && row.money.late > 0;
+          if (moneyFilter === "overdue" ? !late : row.money.state !== moneyFilter) return false;
+        }
         if (!needle) return true;
         const haystack = [row.link.title, row.link.company, row.link.hub, row.link.site, row.link.facing].filter(Boolean).join(" ").toLowerCase();
         return haystack.includes(needle);
@@ -15309,8 +15320,10 @@ ${xrefAt}
       else if (sort === "most") sorted.sort((a, b) => b.percent - a.percent);
       else if (sort === "saved")
         sorted.sort((a, b) => (Date.parse(b.saved || "") || 0) - (Date.parse(a.saved || "") || 0));
+      else if (sort === "overdue")
+        sorted.sort((a, b) => ((b.money && b.money.late) || 0) - ((a.money && a.money.late) || 0));
       return sorted;
-    }, [bandFilter, companyFilter, query, regionFilter, rows, sort, status]);
+    }, [bandFilter, companyFilter, moneyFilter, query, regionFilter, rows, sort, status]);
     const money = (0, import_react31.useMemo)(() => {
       const out = { outstanding: 0, overdueCount: 0, overdueAmount: 0, maxLate: 0 };
       if (!ownerLinks) return out;
@@ -15475,6 +15488,22 @@ ${xrefAt}
                 ]
               }
             ),
+            ownerLinks ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(
+              "select",
+              {
+                className: "hub-select",
+                value: moneyFilter,
+                onChange: (event) => setMoneyFilter(event.target.value),
+                "aria-label": "Filter by money",
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All money" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "overdue", children: "Overdue" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "due", children: "Due" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "invoiced", children: "Invoiced" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "paid", children: "Paid" })
+                ]
+              }
+            ) : null,
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(
               "select",
               {
@@ -15500,7 +15529,8 @@ ${xrefAt}
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "saved", children: "Recently saved" }),
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "name", children: "Name A\u2013Z" }),
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "least", children: "Least progress" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "most", children: "Most progress" })
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "most", children: "Most progress" }),
+                  ownerLinks ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "overdue", children: "Most overdue" }) : null
                 ]
               }
             )

@@ -6453,3 +6453,9 @@ button.lt-cell-button:focus-visible {
 .dash-money-label { margin: 0 0 6px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #8fb3d9; }
 .dash-money-value { margin: 0; font-family: var(--ds-font-display, Georgia, serif); font-size: 24px; font-weight: 700; }
 .dash-money-sub { margin: 4px 0 0; font-size: 12px; color: #cfe0f2; }
+
+/* Build 43 — date fields with a readable placeholder, money filter */
+.lt-date { position: relative; display: block; }
+.lt-date input[type="date"] { width: 100%; box-sizing: border-box; }
+.lt-date input[type="date"]:not(.has-value)::-webkit-datetime-edit { color: transparent; }
+.lt-date-ph { position: absolute; inset-inline-start: 34px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 13.5px; color: #8a7f7c; white-space: nowrap; }
