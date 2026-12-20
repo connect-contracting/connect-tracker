@@ -14371,7 +14371,8 @@ ${xrefAt}
   }
   var CATALOG_GROUP = ["Extras", "Dismantle", "Transport"];
   function catalogLabel(item) {
-    return item ? `${item.code} - ${item.desc}` : "Pick an item";
+    if (!item) return "Pick an item";
+    return item.unit ? `${item.code} - ${item.desc} \xB7 ${item.unit}` : `${item.code} - ${item.desc}`;
   }
   function catalogItems(catalog) {
     if (!catalog) return [];
@@ -14440,7 +14441,7 @@ ${xrefAt}
         const lineCost = Number(line.cost) || 0;
         return (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row lt-line-row", children: [
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-line-item", children: [
-            (0, import_jsx_runtime27.jsx)("span", { children: item ? `${item.unit} \xB7 ${item.type || ""}` : "Item" }),
+            (0, import_jsx_runtime27.jsx)("span", { children: item ? `Item \xB7 ${item.unit || ""}${item.type ? ` \xB7 ${item.type}` : ""}` : "Item" }),
             (0, import_jsx_runtime27.jsxs)("select", { value: line.code || "", onChange: (event) => {
               const next = items.find((entry) => entry.code === event.target.value);
               setDraft(lines.map((row, i) => i === index ? { ...row, code: event.target.value, price: next && next.price !== undefined ? String(next.price) : "" } : row));
@@ -15476,7 +15477,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "52";
+  var BUILD_STAMP = "53";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
