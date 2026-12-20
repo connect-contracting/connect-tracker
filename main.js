@@ -9909,9 +9909,9 @@
     }
     drawerOf(t) {
       let n = this.data.nodes;
-      for (let r = t; r !== void 0; r = Object.keys(n).find((o) => n[o].children.includes(r))) {
+      for (let r = t; r !== void 0; r = Object.keys(n).find((o) => (n[o].children || []).includes(r))) {
         let o = n[r];
-        if (o && o.children.length > 0 && (ed.has(o.type) || this.details.has(r))) return r;
+        if (o && (o.children || []).length > 0 && (ed.has(o.type) || this.details.has(r))) return r;
       }
       return null;
     }
@@ -9932,9 +9932,10 @@
     items(t) {
       let n = this.data.nodes[t];
       if (n?.type !== It) return Ns;
-      let r = n.children.map((a) => this.data.nodes[a]), o = this.lists.get(t);
+      let kids = n.children || [];
+      let r = kids.map((a) => this.data.nodes[a]), o = this.lists.get(t);
       if (o?.collection === n && r.every((a, s) => a === o.nodes[s])) return o.items;
-      let i = n.children.map((a) => this.item(a));
+      let i = kids.map((a) => this.item(a));
       return this.lists.set(t, { collection: n, nodes: r, items: i }), i;
     }
     emit() {

@@ -7,16 +7,6 @@
 (function () {
   'use strict';
 
-  window.addEventListener('error', function (e) {
-    try {
-      var d = document.createElement('div');
-      d.id = 'ct-err';
-      d.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#fee;color:#900;font:11px monospace;padding:8px;z-index:999;white-space:pre-wrap';
-      d.textContent = 'ERR ' + (e.message || '') + ' @' + (e.lineno || '') + ' :: ' + String((e.error && e.error.stack) || '').slice(0, 700);
-      document.body.appendChild(d);
-    } catch (x) {}
-  });
-
   var CFG = {
     apiKey: 'AIzaSyC2vz2u5OYEAJgJQ4dLaPA7Ii0UAOuw7Bo',
     authDomain: 'connect-tracker-1e26e.firebaseapp.com',
@@ -136,12 +126,13 @@
         parent = { type: 'Collection', props: {}, children: [] };
         nodes[op.parent] = parent;
       }
-      var at = op.after ? parent.children.indexOf(op.after) + 1 : parent.children.length;
-      if (at < 0) at = parent.children.length;
+      var kids = parent.children || [];
+      var at = op.after ? kids.indexOf(op.after) + 1 : kids.length;
+      if (at < 0) at = kids.length;
       nodes[op.parent] = {
         type: parent.type,
         props: parent.props,
-        children: parent.children.slice(0, at).concat([op.id], parent.children.slice(at))
+        children: kids.slice(0, at).concat([op.id], kids.slice(at))
       };
       return { values: doc.values, nodes: nodes };
     }
@@ -154,7 +145,7 @@
         else props[k] = op.props[k];
       });
       var updated = Object.assign({}, doc.nodes);
-      updated[op.id] = { type: node.type, props: props, children: node.children };
+      updated[op.id] = { type: node.type, props: props, children: node.children || [] };
       return { values: doc.values, nodes: updated };
     }
     /* remove */
