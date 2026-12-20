@@ -15357,14 +15357,17 @@ ${xrefAt}
   function CompanyActions({ companies, actionsFor, onSetActions }) {
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("details", { className: "hub-config", children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("summary", { children: "Company actions" }),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Tick the actions each company allows. New link only offers the ticked ones." }),
-      companies.map((name) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-config-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-config-name", children: name }),
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-config-actions", children: ACTION_TYPES.map((action) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("label", { className: "hub-check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("input", { type: "checkbox", checked: actionsFor(name).indexOf(action) >= 0, onChange: (event) => onSetActions(name, action, event.target.checked) }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: action })
-        ] }, action)) })
-      ] }, name))
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Tap an action to allow or block it for a company. New link only offers the allowed ones." }),
+      companies.map((name) => {
+        const allowed = actionsFor(name);
+        return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-config-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-config-name", children: name }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-config-actions", children: ACTION_TYPES.map((action) => {
+            const on = allowed.indexOf(action) >= 0;
+            return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: `hub-chip${on ? " hub-chip-on" : ""}`, "aria-pressed": on, onClick: () => onSetActions(name, action, !on), children: action }, action);
+          }) })
+        ] }, name);
+      })
     ] });
   }
   function App() {
