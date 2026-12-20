@@ -6446,3 +6446,10 @@ button.lt-cell-button:focus-visible {
 .lt-owner-del { grid-column: 1 / -1; justify-self: start; border: 0; background: none; padding: 2px 0; font: inherit; font-size: 12px; color: #a33; text-decoration: underline; cursor: pointer; }
 .lt-owner .lt-hint { margin-top: 10px; }
 @media (min-width: 670px) { .lt-owner-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Build 41 — money totals on the owner home */
+.dash-money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 4px; }
+.dash-money > div { padding: 14px 16px; border-radius: 14px; background: #0d1c2e; color: #fff; }
+.dash-money-label { margin: 0 0 6px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #8fb3d9; }
+.dash-money-value { margin: 0; font-family: var(--ds-font-display, Georgia, serif); font-size: 24px; font-weight: 700; }
+.dash-money-sub { margin: 4px 0 0; font-size: 12px; color: #cfe0f2; }

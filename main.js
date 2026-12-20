@@ -14217,6 +14217,104 @@ ${xrefAt}
       ] })
     ] });
   }
+  var MONEY_STATES = ["due", "invoiced", "paid"];
+  var MONEY_LABEL = { due: "Due", invoiced: "Invoiced", paid: "Paid" };
+  function dueOf(fac) {
+    if (!fac) return "";
+    const day = new Date(`${fac}T00:00:00Z`);
+    if (Number.isNaN(day.getTime())) return "";
+    day.setUTCDate(day.getUTCDate() + 60);
+    return day.toISOString().slice(0, 10);
+  }
+  function daysLate(due) {
+    if (!due) return 0;
+    const day = new Date(`${due}T00:00:00Z`);
+    if (Number.isNaN(day.getTime())) return 0;
+    const today = /* @__PURE__ */ new Date();
+    const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+    return Math.max(0, Math.floor((start - day.getTime()) / 864e5));
+  }
+  function moneyOf(record) {
+    const r = record || {};
+    const amount = Number(String(r.amount || "").replace(/[^0-9.]/g, "")) || 0;
+    const state = MONEY_STATES.indexOf(r.moneyState) >= 0 ? r.moneyState : "due";
+    const due = dueOf(r.fac || "");
+    return { amount, state, due, late: state === "paid" ? 0 : daysLate(due), start: r.start || "", end: r.end || "", fac: r.fac || "" };
+  }
+  function OwnerMoney({ record, onSave }) {
+    const [draft, setDraft] = (0, import_react30.useState)(null);
+    const [busy, setBusy] = (0, import_react30.useState)(false);
+    const current = moneyOf(record);
+    const view = draft || { start: current.start, end: current.end, fac: current.fac, amount: record && record.amount ? String(record.amount) : "", state: current.state };
+    const set = (key, value) => setDraft({ ...view, [key]: value });
+    const due = dueOf(view.fac);
+    const save = async () => {
+      setBusy(true);
+      await onSave({ start: view.start, end: view.end, fac: view.fac, amount: view.amount.trim(), moneyState: view.state });
+      setBusy(false);
+      setDraft(null);
+    };
+    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
+      (0, import_jsx_runtime27.jsx)("div", { className: "lt-details-head", children: (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Dates & money" }) }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 the due date is FAC + 60 days, worked out here." }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-table", children: [
+        (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Action start" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "date", value: view.start, onChange: (event) => set("start", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Action end" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "date", value: view.end, onChange: (event) => set("end", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "FAC" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "date", value: view.fac, onChange: (event) => set("fac", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Due (FAC + 60)" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", value: due || "\u2014", readOnly: true, disabled: true })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Amount (EGP)" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: view.amount, onChange: (event) => set("amount", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Money" }),
+            (0, import_jsx_runtime27.jsxs)("select", { value: view.state, onChange: (event) => set("state", event.target.value), children: MONEY_STATES.map((value) => (0, import_jsx_runtime27.jsx)("option", { value, children: MONEY_LABEL[value] }, value)) })
+          ] })
+        ] })
+      ] }),
+      (0, import_jsx_runtime27.jsxs)("p", { className: "lt-hint", children: [
+        "Now: ",
+        MONEY_LABEL[current.state],
+        current.amount ? ` \xB7 ${current.amount.toLocaleString("en-US")} EGP` : "",
+        current.due ? ` \xB7 due ${current.due}` : "",
+        current.late ? ` \xB7 ${current.late} days late` : ""
+      ] }),
+      draft ? (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save dates & money" }) }) : null
+    ] });
+  }
+  function useOwnerAll(enabled) {
+    const [records, setRecords] = (0, import_react30.useState)(null);
+    const load = (0, import_react30.useCallback)(async () => {
+      const api = typeof window === "undefined" ? null : window.instinctFile;
+      if (!enabled || !api || typeof api.request !== "function") return;
+      const answer = await api.request("owner.read", null).catch(() => null);
+      if (!answer || answer.status !== "ok") return;
+      let doc = {};
+      try {
+        doc = JSON.parse(answer.data || "{}") || {};
+      } catch (error2) {
+        doc = {};
+      }
+      setRecords(doc.links || {});
+    }, [enabled]);
+    (0, import_react30.useEffect)(() => {
+      void load();
+    }, [load]);
+    return records;
+  }
   function LinkDetails({ link, editable, onSave, owner, onSaveOwner }) {
     const [editing, setEditing] = (0, import_react30.useState)(false);
     const [draft, setDraft] = (0, import_react30.useState)(null);
@@ -14931,6 +15029,7 @@ ${xrefAt}
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); }, onSave: (props) => linkEdits.update(link.id, props) }),
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Material", hint: "Owner only \xB7 what arrived on the link, from which store, when and who received it.", columns: MATERIAL_COLUMNS, rows: (owner.record && owner.record.material) || [], addLabel: "+ Add material", onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { material: rows } }).then(() => owner.load()) }) : null,
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoney, { record: owner.record, onSave: (patch) => window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Dismantle", hint: "Owner only \xB7 what came off the site and when it reached each store.", columns: DISMANTLE_COLUMNS, rows: (owner.record && owner.record.dismantle) || [], addLabel: "+ Add dismantled item", onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { dismantle: rows } }).then(() => owner.load()) }) : null,
         editable ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-viewonly", children: "View only \xB7 this link was shared with you. You can open the trackers and export them, but only the owner can change a status or a note." }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-progress", children: [
@@ -15093,7 +15192,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "40";
+  var BUILD_STAMP = "41";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15121,6 +15220,7 @@ ${xrefAt}
     links,
     cellsOf,
     editable,
+    ownerLinks,
     companies,
     actionsFor,
     onSetActions,
@@ -15179,6 +15279,22 @@ ${xrefAt}
         sorted.sort((a, b) => (Date.parse(b.saved || "") || 0) - (Date.parse(a.saved || "") || 0));
       return sorted;
     }, [bandFilter, companyFilter, query, regionFilter, rows, sort, status]);
+    const money = (0, import_react31.useMemo)(() => {
+      const out = { outstanding: 0, overdueCount: 0, overdueAmount: 0, maxLate: 0 };
+      if (!ownerLinks) return out;
+      for (const row of rows) {
+        const record = ownerLinks[row.link.id];
+        if (!record) continue;
+        const info = moneyOf(record);
+        if (info.state !== "paid" && info.amount) out.outstanding += info.amount;
+        if (info.state !== "paid" && info.late > 0) {
+          out.overdueCount += 1;
+          out.overdueAmount += info.amount;
+          out.maxLate = Math.max(out.maxLate, info.late);
+        }
+      }
+      return out;
+    }, [rows, ownerLinks]);
     const overdue = (0, import_react31.useMemo)(
       () => rows.filter((row) => row.staleCount > 0).sort((a, b) => (a.staleOldest ?? 0) - (b.staleOldest ?? 0)),
       [rows]
@@ -15220,6 +15336,23 @@ ${xrefAt}
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("dt", { children: label }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("dd", { children: value })
         ] }, label)) }),
+        editable && ownerLinks ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "dash-money", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Outstanding" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
+              money.outstanding.toLocaleString("en-US"),
+              " EGP"
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Overdue" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-value", children: money.overdueCount ? `${money.overdueCount} ${money.overdueCount === 1 ? "link" : "links"} \xB7 ${money.maxLate}d` : "None" }),
+            money.overdueCount ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-sub", children: [
+              money.overdueAmount.toLocaleString("en-US"),
+              " EGP late"
+            ] }) : null
+          ] })
+        ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("h2", { children: [
             "Link trackers ",
@@ -15646,6 +15779,7 @@ ${xrefAt}
         company: unique(pool.company, ["Platinum", "Alkan"])
       };
     }, [links]);
+    const ownerLinks = useOwnerAll(editable && hosted);
     const companies = (0, import_react31.useMemo)(() => {
       const set = new Set(COMPANIES_DEFAULT);
       for (const link of links) if (link.company) set.add(String(link.company));
@@ -15725,6 +15859,7 @@ ${xrefAt}
         links,
         cellsOf,
         editable,
+        ownerLinks,
         companies,
         actionsFor,
         onSetActions: setCompanyAction,
