@@ -14388,8 +14388,9 @@ ${xrefAt}
       const price = line.price !== undefined && line.price !== "" ? Number(line.price) : Number(item && item.price) || 0;
       income += qty * price;
     }
-    const cost = Number(linkCost) || 0;
-    return { cost, income, profit: income - cost };
+    const known = linkCost !== undefined && linkCost !== null && String(linkCost).trim() !== "";
+    const cost = known ? Number(linkCost) || 0 : null;
+    return { known, cost, income, profit: known ? income - cost : null };
   }
   function useCatalog(enabled) {
     const [catalog, setCatalog] = (0, import_react30.useState)([]);
@@ -14473,7 +14474,7 @@ ${xrefAt}
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-line-totals", children: [
         (0, import_jsx_runtime27.jsxs)("div", { children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Cost" }),
-          (0, import_jsx_runtime27.jsx)("strong", { children: money(totals.cost) })
+          (0, import_jsx_runtime27.jsx)("strong", { children: totals.known ? money(totals.cost) : "\u2014" })
         ] }),
         (0, import_jsx_runtime27.jsxs)("div", { children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Income" }),
@@ -14481,9 +14482,10 @@ ${xrefAt}
         ] }),
         (0, import_jsx_runtime27.jsxs)("div", { children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Profit" }),
-          (0, import_jsx_runtime27.jsx)("strong", { children: money(totals.profit) })
+          (0, import_jsx_runtime27.jsx)("strong", { children: totals.known ? money(totals.profit) : "\u2014" })
         ] })
       ] }),
+      totals.known ? null : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Profit is not calculated until you type the cost for the whole link." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
         (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: add, children: "+ Add item" }),
         draft || costDraft !== null ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save items" }) : null
@@ -14978,7 +14980,7 @@ ${xrefAt}
               const unitPrice = row.price !== undefined && row.price !== "" ? Number(row.price) : Number(item && item.price) || 0;
               lines.push({ text: `  ${pad(String(label), 56)}${pad(String(qty), 6)}${pad(item ? item.unit : "", 16)}${pad(String(qty * unitPrice), 12)}`, size: 8.5, gap: 12 });
             }
-            lines.push({ text: `  Cost ${sums.cost.toLocaleString("en-US")} EGP  |  Income ${sums.income.toLocaleString("en-US")} EGP  |  Profit ${sums.profit.toLocaleString("en-US")} EGP`, size: 9, bold: true, gap: 14 });
+            lines.push({ text: `  Cost ${sums.known ? `${sums.cost.toLocaleString("en-US")} EGP` : "not set"}  |  Income ${sums.income.toLocaleString("en-US")} EGP  |  Profit ${sums.known ? `${sums.profit.toLocaleString("en-US")} EGP` : "not calculated (cost not set)"}`, size: 9, bold: true, gap: 14 });
           }
           const material = Array.isArray(owner.record.material) ? owner.record.material : [];
           if (material.length) {
@@ -15122,7 +15124,7 @@ ${xrefAt}
                 { v: String(qty * unitPrice), s: 6 }
               ] });
             }
-            rows.push({ cells: [{ v: `Cost ${sums.cost.toLocaleString("en-US")} EGP  |  Income ${sums.income.toLocaleString("en-US")} EGP  |  Profit ${sums.profit.toLocaleString("en-US")} EGP`, s: 3 }], height: 18, mergeTo: 8 });
+            rows.push({ cells: [{ v: `Cost ${sums.known ? `${sums.cost.toLocaleString("en-US")} EGP` : "not set"}  |  Income ${sums.income.toLocaleString("en-US")} EGP  |  Profit ${sums.known ? `${sums.profit.toLocaleString("en-US")} EGP` : "not calculated (cost not set)"}`, s: 3 }], height: 18, mergeTo: 8 });
           }
           const material = Array.isArray(owner.record.material) ? owner.record.material : [];
           if (material.length) {
@@ -15471,7 +15473,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "54";
+  var BUILD_STAMP = "55";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15570,15 +15572,15 @@ ${xrefAt}
       return sorted;
     }, [bandFilter, companyFilter, moneyFilter, query, regionFilter, rows, sort, status]);
     const money = (0, import_react31.useMemo)(() => {
-      const out = { outstanding: 0, overdueCount: 0, overdueAmount: 0, maxLate: 0, cost: 0, income: 0, profit: 0 };
+      const out = { outstanding: 0, overdueCount: 0, overdueAmount: 0, maxLate: 0, cost: 0, costKnown: true, income: 0, profit: null };
       if (!ownerLinks) return out;
       for (const row of rows) {
         const record = ownerLinks[row.link.id];
         if (!record) continue;
         const sums = lineTotals(record.lines, catalog, record.cost);
-        out.cost += sums.cost;
         out.income += sums.income;
-        out.profit += sums.profit;
+        if (sums.known) out.cost += sums.cost;
+        else if ((record.lines || []).length) out.costKnown = false;
         const info = moneyOf(record);
         if (info.state !== "paid" && info.amount) out.outstanding += info.amount;
         if (info.state !== "paid" && info.late > 0) {
@@ -15587,6 +15589,7 @@ ${xrefAt}
           out.maxLate = Math.max(out.maxLate, info.late);
         }
       }
+      out.profit = out.costKnown ? out.income - out.cost : null;
       return out;
     }, [catalog, rows, ownerLinks]);
     const overdue = (0, import_react31.useMemo)(
@@ -15650,10 +15653,7 @@ ${xrefAt}
         editable && ownerLinks ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "dash-money dash-money-3", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Cost" }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
-              money.income === 0 && money.cost === 0 ? "0" : money.cost.toLocaleString("en-US"),
-              " EGP"
-            ] })
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-value", children: money.costKnown ? `${money.cost.toLocaleString("en-US")} EGP` : "\u2014" })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Income" }),
@@ -15664,10 +15664,7 @@ ${xrefAt}
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-label", children: "Profit" }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "dash-money-value", children: [
-              money.profit.toLocaleString("en-US"),
-              " EGP"
-            ] })
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-money-value", children: money.profit === null ? "\u2014" : `${money.profit.toLocaleString("en-US")} EGP` })
           ] })
         ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-section", children: [
