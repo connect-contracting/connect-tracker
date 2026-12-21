@@ -14218,6 +14218,7 @@ ${xrefAt}
   }
 
   var RECEIPT_FROM = ["Platinum WH", "ACS WH", "Delivered on site"];
+  var RECEIPT_BY = ["\u0639\u0645 \u0645\u0635\u0637\u0641\u064a \u0628\u0644\u062a\u0627\u062c\u064a", "\u0639\u0631\u0628\u064a\u0627\u062a \u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644", "\u062a\u064a\u0645 \u0627\u0644\u0641\u064a\u0644\u062f"];
   function receiptsOf(record) {
     const r = record || {};
     if (Array.isArray(r.receipts) && r.receipts.length) return r.receipts;
@@ -14438,6 +14439,7 @@ ${xrefAt}
     const [busy, setBusy] = (0, import_react30.useState)(false);
     const [custom, setCustom] = (0, import_react30.useState)({});
     const [customFrom, setCustomFrom] = (0, import_react30.useState)({});
+    const [customBy, setCustomBy] = (0, import_react30.useState)({});
     const [importing, setImporting] = (0, import_react30.useState)(false);
     const [rawText, setRawText] = (0, import_react30.useState)("");
     const [parsed, setParsed] = (0, import_react30.useState)(null);
@@ -14599,7 +14601,19 @@ ${xrefAt}
         ] }),
         (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Received by" }),
-          (0, import_jsx_runtime27.jsx)("input", { type: "text", value: receipt.by || "", onChange: (event) => setField(index, "by", event.target.value) })
+          (0, import_jsx_runtime27.jsxs)("select", { value: customBy[index] || RECEIPT_BY.indexOf(receipt.by) > -1 ? receipt.by || "" : receipt.by ? "__custom" : "", onChange: (event) => {
+            const next = event.target.value;
+            if (next === "__custom") {
+              setCustomBy((prev) => ({ ...prev, [index]: true }));
+              setField(index, "by", "");
+            } else {
+              setCustomBy((prev) => ({ ...prev, [index]: false }));
+              setField(index, "by", next);
+            }
+          }, children: [
+            (0, import_jsx_runtime27.jsx)("option", { value: "", children: "\u2014" })
+          ].concat(RECEIPT_BY.map((option) => (0, import_jsx_runtime27.jsx)("option", { value: option, children: option }, option))).concat([(0, import_jsx_runtime27.jsx)("option", { value: "__custom", children: "Write your own\u2026" })]) }),
+          customBy[index] ? (0, import_jsx_runtime27.jsx)("input", { type: "text", placeholder: "Who received it", value: receipt.by || "", onChange: (event) => setField(index, "by", event.target.value) }) : null
         ] }),
         (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-items", children: (receipt.items || []).map((item, itemIndex) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-item", children: [
           materialField(index, item, itemIndex),
@@ -15920,7 +15934,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "77";
+  var BUILD_STAMP = "78";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
