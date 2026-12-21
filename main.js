@@ -14461,7 +14461,7 @@ ${xrefAt}
             }, children: [
               (0, import_jsx_runtime27.jsx)("option", { value: "", children: "Pick an item" }),
               (0, import_jsx_runtime27.jsx)("optgroup", { label: "Priced items", children: catalogItems(catalog).map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code)) }),
-              groups.map((group) => (0, import_jsx_runtime27.jsx)("optgroup", { label: group.label, children: group.items.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code)) }, group.label))
+              groups.map((group) => (0, import_jsx_runtime27.jsx)("optgroup", { label: `Huawei material \xB7 ${group.label}`, children: group.items.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code)) }, group.label))
             ] })
           ] }),
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
@@ -15485,7 +15485,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "56";
+  var BUILD_STAMP = "57";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
