@@ -6449,6 +6449,9 @@ button.lt-cell-button:focus-visible {
 .lt-sf6-text { width: 100%; font: inherit; font-size: 14px; padding: 10px; border-radius: 10px; border: 1px solid rgba(77,53,51,.18); background: #fff; color: var(--ds-ink, #4d3533); resize: vertical; }
 .lt-sf6-file { display: flex; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-ink-3, rgba(77,53,51,.5)); }
 .lt-sf6-file input { font: inherit; font-size: 12px; text-transform: none; color: var(--ds-ink, #4d3533); }
+.lt-cost-break { margin: 14px 0 6px; padding-top: 12px; border-top: 1px dashed var(--dash-border, rgba(77,53,51,.18)); }
+.lt-cost-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 8px; }
+@media (max-width: 480px) { .lt-cost-grid { grid-template-columns: minmax(0, 1fr); } }
 .lt-owner-items { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 .lt-owner-item { display: grid; grid-template-columns: minmax(0, 1fr) 92px auto; gap: 8px; align-items: end; }
 .lt-owner-item .lt-owner-field { min-width: 0; }

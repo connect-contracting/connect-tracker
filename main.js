@@ -14217,6 +14217,12 @@ ${xrefAt}
     ] });
   }
 
+  var COST_PARTS = [
+    { key: "car", label: "Private car \xB7 fuel, oil, tyres" },
+    { key: "people", label: "Team \xB7 leader / rigger / driver" },
+    { key: "finishing", label: "Finishing material" },
+    { key: "delivery", label: "Delivery car \xB7 store to store to site" }
+  ];
   var RECEIPT_FROM = ["Platinum WH", "ACS WH", "Delivered on site"];
   var RECEIPT_BY = ["\u0639\u0645 \u0645\u0635\u0637\u0641\u064a \u0628\u0644\u062a\u0627\u062c\u064a", "\u0639\u0631\u0628\u064a\u0627\u062a \u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644", "\u062a\u064a\u0645 \u0627\u0644\u0641\u064a\u0644\u062f"];
   function receiptsOf(record) {
@@ -14890,8 +14896,13 @@ ${xrefAt}
     const lines = draft || saved;
     const items = catalogItems(catalog);
     const savedCost = record && record.cost !== undefined && record.cost !== null ? String(record.cost) : "";
+    const savedBreakdown = (record && record.costBreakdown) || {};
     const [costDraft, setCostDraft] = (0, import_react30.useState)(null);
-    const costValue = costDraft !== null ? costDraft : savedCost;
+    const breakdown = costDraft || savedBreakdown;
+    const parts = COST_PARTS.map((part) => Number(String(breakdown[part.key] || "").replace(/[^0-9.]/g, "")) || 0);
+    const breakdownKnown = COST_PARTS.some((part) => String(breakdown[part.key] || "").trim() !== "");
+    const breakdownTotal = parts.reduce((total, value) => total + value, 0);
+    const costValue = breakdownKnown ? String(breakdownTotal) : savedCost;
     const totals = lineTotals(lines, catalog, costValue);
     const money = (value) => `${Math.round(value).toLocaleString("en-US")} EGP`;
     const update = (index, key, value) => setDraft(lines.map((line, i) => i === index ? { ...line, [key]: value } : line));
@@ -14899,7 +14910,12 @@ ${xrefAt}
     const remove = (index) => setDraft(lines.filter((line, i) => i !== index));
     const save = async () => {
       setBusy(true);
-      await onSave({ lines: lines.filter((line) => line.code).map((line) => ({ code: line.code, qty: line.qty, price: line.price })), cost: costValue });
+      const cleanBreakdown = {};
+      COST_PARTS.forEach((part) => {
+        const raw = String(breakdown[part.key] || "").trim();
+        if (raw !== "") cleanBreakdown[part.key] = raw;
+      });
+      await onSave({ lines: lines.filter((line) => line.code).map((line) => ({ code: line.code, qty: line.qty, price: line.price })), cost: breakdownKnown ? String(breakdownTotal) : costValue, costBreakdown: cleanBreakdown });
       setBusy(false);
       setDraft(null);
       setCostDraft(null);
@@ -14909,7 +14925,7 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Cost center" }),
         (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: lines.length })
       ] }),
-      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 pick the item and the quantity. Income comes from the connect price and can be changed. Cost is one number for the whole link, below the items." }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 pick the item and the quantity. Income comes from the connect price and can be changed. Cost is the four parts below, added up." }),
       lines.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: lines.map((line, index) => {
         const item = items.find((entry) => entry.code === line.code);
         const qty = Number(line.qty) || 0;
@@ -14940,9 +14956,17 @@ ${xrefAt}
           (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => remove(index), children: "Remove" })
         ] }, index);
       }) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-cost-break", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Cost breakdown" }),
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 put the money in the four parts. They add up to the total cost of the link." }),
+        (0, import_jsx_runtime27.jsx)("div", { className: "lt-cost-grid", children: COST_PARTS.map((part) => (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: part.label }),
+          (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: breakdown[part.key] || "", onChange: (event) => setCostDraft({ ...breakdown, [part.key]: event.target.value }) })
+        ] }, part.key)) })
+      ] }),
       (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-link-cost", children: [
-        (0, import_jsx_runtime27.jsx)("span", { children: "Cost for the whole link (total spent)" }),
-        (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: costValue, onChange: (event) => setCostDraft(event.target.value) })
+        (0, import_jsx_runtime27.jsx)("span", { children: breakdownKnown ? "Total cost (the four parts added up)" : "Total cost (no breakdown yet)" }),
+        (0, import_jsx_runtime27.jsx)("input", { type: "text", value: costValue === "" ? "\u2014" : money(Number(costValue) || 0), readOnly: true, disabled: true })
       ] }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-line-totals", children: [
         (0, import_jsx_runtime27.jsxs)("div", { children: [
@@ -14958,7 +14982,7 @@ ${xrefAt}
           (0, import_jsx_runtime27.jsx)("strong", { children: totals.known ? money(totals.profit) : "\u2014" })
         ] })
       ] }),
-      totals.known ? null : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Profit is not calculated until you type the cost for the whole link." }),
+      totals.known ? null : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Profit is not calculated until the cost breakdown (or the old total) has a number." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
         (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: add, children: "+ Add item" }),
         draft || costDraft !== null ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save items" }) : null
@@ -15944,7 +15968,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "80";
+  var BUILD_STAMP = "81";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
