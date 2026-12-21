@@ -14306,11 +14306,34 @@ ${xrefAt}
       size: grab(/Primary Anttena \(Dish\) Model \S+ \S+ Gain \S+ \S+ Height \S+ \S+ Size ([\d.]+) ([\d.]+)/)
     };
   }
+  var SUB_BAND_TABLE = [
+    { band: "13", low: true, sub: "A", lo: 12751, hi: 12891 },
+    { band: "13", low: false, sub: "A", lo: 13017, hi: 13157 },
+    { band: "23", low: true, sub: "A", lo: 21200, hi: 21786 },
+    { band: "23", low: true, sub: "C", lo: 21950, hi: 22400 },
+    { band: "23", low: false, sub: "A", lo: 22432, hi: 23018 },
+    { band: "23", low: false, sub: "C", lo: 23150, hi: 23600 },
+    { band: "26", low: true, sub: "B", lo: 24829, hi: 25165 },
+    { band: "26", low: false, sub: "B", lo: 25837, hi: 26173 },
+    { band: "32", low: true, sub: "B", lo: 32179, hi: 32571 },
+    { band: "32", low: false, sub: "B", lo: 32991, hi: 33383 },
+    { band: "38", low: true, sub: "A", lo: 37044, hi: 37632 },
+    { band: "38", low: true, sub: "B", lo: 37604, hi: 38192 },
+    { band: "38", low: false, sub: "A", lo: 38304, hi: 38892 },
+    { band: "38", low: false, sub: "B", lo: 38864, hi: 39452 }
+  ];
+  function subBandsOf(frequency) {
+    return SUB_BAND_TABLE.filter((row) => frequency >= row.lo && frequency <= row.hi);
+  }
+  function oduCodeFor(row, family) {
+    return `${family}${row.band}G-${row.low ? "LO" : "HI"}-${row.sub}`;
+  }
   function parseSf6Material(text, catalog) {
     const groups = hardwareGroups(catalog);
     const known = /* @__PURE__ */ new Map();
     groups.forEach((group) => group.items.forEach((entry) => known.set(String(entry.code).toUpperCase(), entry)));
     const fields = sf6Fields(text);
+    const flat = fields.flat;
     const rows = [];
     const missing = [];
     const push = (values, source, resolve) => {
@@ -14322,8 +14345,7 @@ ${xrefAt}
       });
       counts.forEach((count, raw) => rows.push(resolve(raw, count)));
     };
-    const band = ((fields.tx || []).map((value) => (value.match(/_(\d+)G_/) || [])[1]).find(Boolean)) || (fields.band && fields.band[1]) || (fields.band && fields.band[0]) || "";
-    const subBand = (fields.subBand && fields.subBand[0]) || "";
+    const txBand = ((fields.tx || []).map((value) => (value.match(/_(\d+)G_/) || [])[1]).find(Boolean)) || "";
     const antennaSize = (fields.size && fields.size[0]) || "";
     push(fields.antenna, "Primary antenna", (raw, count) => {
       const match = /^A(\d+)D(\d+)/i.exec(raw);
@@ -14339,18 +14361,41 @@ ${xrefAt}
       if (candidates.length === 1) return { item: candidates[0], qty: String(count), source: `Primary antenna ${raw}` };
       return { item: candidates.length ? candidates[0] : raw, qty: String(count), source: `Primary antenna ${raw}`, candidates: candidates.length ? candidates : null, unknown: !candidates.length };
     });
-    push(fields.odu, "ODU type", (raw, count) => {
-      const isE = /^XMC3E$/i.test(raw);
-      const family = isE ? "XMC-3E-" : "XMC-3 ";
-      const suffix = subBand === "L" ? "LO" : subBand === "H" ? "HI" : "";
-      const prefix = `${family}${band}G-${suffix}`.toUpperCase();
-      const candidates = Array.from(known.keys()).filter((code) => code.indexOf(prefix) === 0);
-      if (candidates.length === 1) return { item: candidates[0], qty: String(count), source: `ODU type ${raw} \xB7 band ${band}G${suffix ? ` \xB7 sub-band ${subBand}` : ""}` };
-      if (candidates.length > 1) return { item: candidates[0], qty: String(count), source: `ODU type ${raw} \xB7 band ${band}G${suffix ? ` \xB7 sub-band ${subBand}` : ""}`, candidates };
-      const loose = Array.from(known.keys()).filter((code) => code.indexOf(`${band}G-`) > -1 && code.indexOf(isE ? "XMC-3E" : "XMC-3 ") === 0);
-      if (loose.length) return { item: loose[0], qty: String(count), source: `ODU type ${raw} \xB7 band ${band}G`, candidates: loose };
-      return { item: raw, qty: String(count), source: `ODU type ${raw}`, unknown: true };
+    const oduType = (fields.odu || []).find(Boolean) || "";
+    const family = /^XMC3E$/i.test(oduType) ? "XMC-3E-" : "XMC-3 ";
+    const frequencyText = (flat.match(/Frequency ([\d.]+(?: [\d.]+)*)/) || [])[1] || "";
+    const frequencies = /* @__PURE__ */ new Map();
+    frequencyText.split(" ").forEach((value) => {
+      const number = Number(value);
+      if (!number || number < 1000 || number > 100000) return;
+      frequencies.set(number, (frequencies.get(number) || 0) + 1);
     });
+    if (frequencies.size) {
+      frequencies.forEach((count, frequency) => {
+        const hits = subBandsOf(frequency);
+        if (hits.length === 1) {
+          const code = oduCodeFor(hits[0], family);
+          const label = `${frequency} MHz \xB7 ${hits[0].band}G ${hits[0].low ? "Low" : "High"} ${hits[0].sub} (${hits[0].lo}\u2013${hits[0].hi})`;
+          if (known.has(code.toUpperCase())) rows.push({ item: code, qty: String(count), source: label });
+          else rows.push({ item: code, qty: String(count), source: `${label} \xB7 code not in our list`, unknown: true });
+          return;
+        }
+        if (hits.length > 1) {
+          const candidates = hits.map((hit) => oduCodeFor(hit, family));
+          rows.push({ item: candidates[0], qty: String(count), source: `${frequency} MHz \xB7 overlaps ${hits.map((hit) => `${hit.band}G ${hit.low ? "Low" : "High"} ${hit.sub}`).join(" / ")}`, candidates });
+          return;
+        }
+        rows.push({ item: "", qty: String(count), source: `${frequency} MHz \xB7 frequency not in the sheet`, unknown: true });
+      });
+    } else if (oduType) {
+      const suffix = "";
+      const prefix = `${family}${txBand}G-${suffix}`.toUpperCase();
+      const candidates = Array.from(known.keys()).filter((code) => code.indexOf(prefix) === 0);
+      if (candidates.length === 1) rows.push({ item: candidates[0], qty: "1", source: `ODU type ${oduType} \xB7 band ${txBand}G` });
+      else if (candidates.length > 1) rows.push({ item: candidates[0], qty: "1", source: `ODU type ${oduType} \xB7 band ${txBand}G \xB7 no frequency in the SF6`, candidates });
+      else rows.push({ item: oduType, qty: "1", source: `ODU type ${oduType}`, unknown: true });
+      missing.push("No frequency in the SF6, so the sub band could not be worked out");
+    }
     push(fields.magazine, "Magazine type", (raw, count) => {
       if (known.has(raw.toUpperCase())) return { item: raw.toUpperCase(), qty: String(count), source: `Magazine type ${raw}` };
       return { item: raw, qty: String(count), source: `Magazine type ${raw}`, unknown: true };
@@ -14362,7 +14407,6 @@ ${xrefAt}
     const cableLength = (fields.cable || []).reduce((total, value) => total + (Number(value) || 0), 0);
     if (cableLength > 0) rows.push({ item: "CBL-IF", qty: String(cableLength), source: "Cable length (metres)" });
     else missing.push("Cable length is empty in the SF6");
-    if (!(fields.antenna || []).some(Boolean)) missing.push("Primary antenna model is empty");
     const seen = /* @__PURE__ */ new Set();
     rows.forEach((row) => seen.add(String(row.item || "").toUpperCase()));
     String(text || "").split(/\r?\n/).forEach((line) => {
@@ -15862,7 +15906,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "74";
+  var BUILD_STAMP = "75";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
