@@ -14243,6 +14243,24 @@ ${xrefAt}
     }
     return out;
   }
+  function mergeMaterialRows(list) {
+    const out = [];
+    for (const row of list || []) {
+      const item = String((row && row.item) || "").trim();
+      if (!item) continue;
+      const qty = String((row && row.qty) || "").trim();
+      const found = out.find((entry) => entry.item === item);
+      if (!found) {
+        out.push({ item, qty });
+        continue;
+      }
+      const a = Number(found.qty);
+      const b = Number(qty);
+      if (found.qty !== "" && qty !== "" && Number.isFinite(a) && Number.isFinite(b)) found.qty = String(a + b);
+      else if (!found.qty) found.qty = qty;
+    }
+    return out;
+  }
   function loadPdfJs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
     if (!window.__pdfJsLoading) {
@@ -14476,7 +14494,7 @@ ${xrefAt}
       const target = base.length ? base : [blankReceipt()];
       const first = target[0] || blankReceipt();
       const kept = (first.items || []).filter((it) => String(it.item || "").trim() !== "");
-      setDraft([{ ...first, items: kept.concat(lines.map((line) => ({ item: line.item, qty: line.qty || "" }))) }].concat(target.slice(1)));
+      setDraft([{ ...first, items: mergeMaterialRows(kept.concat(lines.map((line) => ({ item: line.item, qty: line.qty || "" })))) }].concat(target.slice(1)));
       setImporting(false);
       setParsed(null);
       setRawText("");
@@ -16100,7 +16118,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "108";
+  var BUILD_STAMP = "109";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16141,10 +16159,20 @@ ${xrefAt}
     actionsFor,
     rollouts,
     onSetActions,
+    onArchive,
     onOpen,
     onOpenRollout,
     onNew
   }) {
+    const [confirmArchive, setConfirmArchive] = (0, import_react31.useState)(null);
+    const activeLinks = (0, import_react31.useMemo)(() => links.filter((link) => !link.archivedAt), [links]);
+    const activeRollouts = (0, import_react31.useMemo)(() => rollouts.filter((item) => !item.archivedAt), [rollouts]);
+    const archived = (0, import_react31.useMemo)(() => {
+      const out = [];
+      for (const link of links) if (link.archivedAt) out.push({ kind: "link", id: link.id, title: link.title || "Link", meta: [link.company, link.region, link.hub].filter(Boolean).join(" \xB7 "), at: link.archivedAt });
+      for (const item of rollouts) if (item.archivedAt) out.push({ kind: "rollout", id: item.id, title: `${item.site || "SITE"}-${item.facing || "FACING"}`, meta: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 "), at: item.archivedAt });
+      return out.sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
+    }, [links, rollouts]);
     const [query, setQuery] = (0, import_react31.useState)("");
     const [copied, setCopied] = (0, import_react31.useState)(null);
     const [status, setStatus] = (0, import_react31.useState)("all");
@@ -16154,7 +16182,7 @@ ${xrefAt}
     const [regionFilter, setRegionFilter] = (0, import_react31.useState)("all");
     const [moneyFilter, setMoneyFilter] = (0, import_react31.useState)("all");
     const rows = (0, import_react31.useMemo)(
-      () => links.map((link) => {
+      () => activeLinks.map((link) => {
         const cells = cellsOf(link.id);
         const site = countCells(cells, "site");
         const facing = countCells(cells, "facing");
@@ -16175,7 +16203,7 @@ ${xrefAt}
           staleOldest: stale.length ? stale[0].since : null
         };
       }),
-      [cellsOf, links, ownerLinks]
+      [activeLinks, cellsOf, ownerLinks]
     );
     const shown = (0, import_react31.useMemo)(() => {
       const needle = query.trim().toLowerCase();
@@ -16306,11 +16334,11 @@ ${xrefAt}
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("h2", { children: [
             "Actions ",
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: rows.length + rollouts.length })
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: rows.length + activeRollouts.length })
           ] }),
           editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-new", onClick: onNew, children: "+ New action" }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-viewonly", children: "View only" })
         ] }),
-        links.length === 0 && rollouts.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-empty", children: [
+        activeLinks.length === 0 && activeRollouts.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-empty", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-title", children: "No links yet" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-text", children: editable ? "Tap New action to set up the first one." : "Nothing has been shared on this page yet." })
         ] }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
@@ -16376,7 +16404,7 @@ ${xrefAt}
                 "aria-label": "Filter by company",
                 children: [
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All companies" }),
-                  [...new Set(links.map((entry) => entry.company).filter(Boolean))].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value))
+                  [...new Set(activeLinks.map((entry) => entry.company).filter(Boolean))].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value))
                 ]
               }
             ),
@@ -16389,7 +16417,7 @@ ${xrefAt}
                 "aria-label": "Filter by region",
                 children: [
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All regions" }),
-                  [...new Set([...REGIONS, ...links.map((entry) => entry.region).filter(Boolean)])].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value))
+                  [...new Set([...REGIONS, ...activeLinks.map((entry) => entry.region).filter(Boolean)])].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: value }, value))
                 ]
               }
             ),
@@ -16418,7 +16446,7 @@ ${xrefAt}
                 "aria-label": "Filter by band",
                 children: [
                   /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "all", children: "All bands" }),
-                  [...new Set(links.map((entry) => entry.band).filter(Boolean))].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: `Band ${value}` }, value))
+                  [...new Set(activeLinks.map((entry) => entry.band).filter(Boolean))].map((value) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value, children: `Band ${value}` }, value))
                 ]
               }
             ),
@@ -16462,14 +16490,22 @@ ${xrefAt}
             ] }, label)) }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: row.saved ? `Last saved \xB7 ${formatStamp(row.saved)}` : "No saves yet" }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-row dash-open", onClick: () => onOpen(row.link.id), "aria-label": `Open tracker ${row.link.title || "Link"}`, children: [
-                "Open tracker ",
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot-actions", children: [
+                editable && confirmArchive !== `link:${row.link.id}` ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => setConfirmArchive(`link:${row.link.id}`), children: "Archive" }) : null,
+                editable && confirmArchive === `link:${row.link.id}` ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "dash-archive-ask", children: "Archive this action?" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive dash-archive-yes", onClick: () => { setConfirmArchive(null); onArchive("link", row.link.id, true); }, children: "Yes, archive" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => setConfirmArchive(null), children: "Cancel" })
+                ] }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-row dash-open", onClick: () => onOpen(row.link.id), "aria-label": `Open tracker ${row.link.title || "Link"}`, children: [
+                  "Open tracker ",
+                  /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
+                ] })
               ] })
             ] }),
           ] }, row.link.id)) })
         ] }),
-        rollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: rollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
+        activeRollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: activeRollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: `${item.site || "SITE"}-${item.facing || "FACING"}` }),
@@ -16480,12 +16516,31 @@ ${xrefAt}
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: item.createdAt ? `Added ${formatStamp(Date.parse(item.createdAt))}` : "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-row dash-open", onClick: () => onOpenRollout(item.id), "aria-label": "Open rollout", children: [
-              "Open rollout ",
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot-actions", children: [
+              editable && confirmArchive !== `rollout:${item.id}` ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => setConfirmArchive(`rollout:${item.id}`), children: "Archive" }) : null,
+              editable && confirmArchive === `rollout:${item.id}` ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "dash-archive-ask", children: "Archive this rollout?" }),
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive dash-archive-yes", onClick: () => { setConfirmArchive(null); onArchive("rollout", item.id, true); }, children: "Yes, archive" }),
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => setConfirmArchive(null), children: "Cancel" })
+              ] }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-row dash-open", onClick: () => onOpenRollout(item.id), "aria-label": "Open rollout", children: [
+                "Open rollout ",
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
+              ] })
             ] })
           ] })
         ] }, item.id)) }) : null,
+        archived.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("details", { className: "hub-config", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("summary", { children: ["Archived ", /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: archived.length })] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Archived actions are out of the list and the counters. Nothing is deleted \u2014 restore any of them here." }),
+          archived.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-config-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-config-name", children: item.title }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "lt-hint", children: [item.kind === "rollout" ? "Rollout" : "Link", item.meta].filter(Boolean).join(" \xB7 ") })
+            ] }),
+            editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => onArchive(item.kind, item.id, false), children: "Restore" }) : null
+          ] }, `${item.kind}:${item.id}`))
+        ] }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(CompanyActions, { companies, actionsFor, onSetActions }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-build", children: [
           "Build ",
@@ -16542,7 +16597,7 @@ ${xrefAt}
       if (!lines.length) return;
       setDraft((prev) => {
         const kept = (prev.items || []).filter((row) => String(row.item || "").trim() !== "");
-        return { ...prev, items: kept.concat(lines.map((line) => ({ item: line.item, qty: line.qty || "" }))) };
+        return { ...prev, items: mergeMaterialRows(kept.concat(lines.map((line) => ({ item: line.item, qty: line.qty || "" })))) };
       });
       setImporting(false);
       setParsed(null);
@@ -16554,7 +16609,7 @@ ${xrefAt}
       setBusy(true);
       await onSave({
         receipt: { date: draft.date || "", from: draft.from || "", by: draft.by || "" },
-        linkItems: (draft.items || []).filter((row) => String(row.item || "").trim() !== "").map((row) => ({ item: row.item, qty: String(row.qty || "").trim() }))
+        linkItems: mergeMaterialRows(draft.items || [])
       });
       setBusy(false);
       cancel();
@@ -17188,6 +17243,10 @@ ${xrefAt}
         actionsFor,
         rollouts,
         onSetActions: setCompanyAction,
+        onArchive: (kind, id2, archived2) => {
+          const edits = kind === "rollout" ? rolloutsEdits : linksEdits;
+          edits.update(id2, { archivedAt: archived2 ? (/* @__PURE__ */ new Date()).toISOString() : null });
+        },
         onOpen: (id2) => openView({ name: "tracker", id: id2 }),
         onOpenRollout: (id2) => openView({ name: "rollout", id: id2 }),
         onNew: () => openView({ name: "new" })

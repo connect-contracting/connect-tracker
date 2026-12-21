@@ -6504,3 +6504,11 @@ button.lt-cell-button:focus-visible {
 
 /* Build 103: Rollout cards and detail */
 .lt-fact-value { font-size: 15px; font-weight: 600; color: var(--ds-ink, #14202b); }
+
+/* Build 109: archive on action cards */
+.dash-foot-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.dash-archive { border: 1px solid rgba(77,53,51,.25); background: transparent; color: var(--ds-ink, #4d3533); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.dash-archive:hover { border-color: #8a6a4f; }
+.dash-archive-yes { background: #8a2f2f; border-color: #8a2f2f; color: #fff; }
+.dash-archive-yes:hover { background: #7a2828; border-color: #7a2828; }
+.dash-archive-ask { font-size: 12.5px; color: var(--ds-ink-2, #4d3533); }
