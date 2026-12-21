@@ -14224,6 +14224,7 @@ ${xrefAt}
 
   var AVERAGE_COST_DEFAULT = "5000";
   var RECEIPT_FROM = ["Platinum WH", "ACS WH", "Delivered on site"];
+  var ROLLOUT_RECEIPT_FROM = ["Platinum WH", "Delivered on site"];
   var RECEIPT_BY = ["\u0639\u0645 \u0645\u0635\u0637\u0641\u064a \u0628\u0644\u062a\u0627\u062c\u064a", "\u0639\u0631\u0628\u064a\u0627\u062a \u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644", "\u062a\u064a\u0645 \u0627\u0644\u0641\u064a\u0644\u062f"];
   function receiptsOf(record) {
     const r = record || {};
@@ -16148,7 +16149,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "127";
+  var BUILD_STAMP = "128";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16708,7 +16709,7 @@ ${xrefAt}
     (0, import_react31.useEffect)(() => {
       if (!editable) return;
       setDraft(build());
-      setCustomFrom(Boolean(receipt.from) && RECEIPT_FROM.indexOf(receipt.from) < 0);
+      setCustomFrom(false);
       setCustomBy(Boolean(receipt.by) && RECEIPT_BY.indexOf(receipt.by) < 0);
     }, [sig]);
     const impOf = (kind) => imp[kind] || { open: false, raw: "", parsed: null, missing: [], busy: false, note: "" };
@@ -16742,6 +16743,11 @@ ${xrefAt}
       setSavedAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
     };
     const radioList = radioOptions(catalog);
+    const fromList = (value) => {
+      const list = ROLLOUT_RECEIPT_FROM.slice();
+      if (value && list.indexOf(value) < 0) list.unshift(value);
+      return list;
+    };
     const itemField = (listKey, row, index, label) => {
       const isRadio = listKey === "radio";
       const known = isRadio ? radioList.some((entry) => entry.code === row.item) : groups.some((group) => group.items.some((entry) => entry.code === row.item));
@@ -16850,7 +16856,7 @@ ${xrefAt}
               setCustomFrom(false);
               setField("from", next);
             }
-          }, children: [h("option", { value: "", children: "Pick" })].concat(RECEIPT_FROM.map((option) => h("option", { value: option, children: option }, option))).concat([h("option", { value: "__custom", children: "Write your own\u2026" })]) }),
+          }, children: [h("option", { value: "", children: "Pick" })].concat(fromList(draft.from).map((option) => h("option", { value: option, children: option }, option))).concat([h("option", { value: "__custom", children: "Write your own\u2026" })]) }),
           customFrom ? h("input", { type: "text", placeholder: "Type where it came from", value: draft.from || "", onChange: (event) => setField("from", event.target.value) }) : null
         ] }),
         hs("label", { className: "lt-owner-field", children: [
