@@ -16119,7 +16119,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "113";
+  var BUILD_STAMP = "114";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16653,9 +16653,9 @@ ${xrefAt}
       ] }, index)) }) : h("p", { className: "lt-hint", children: empty })
     ] });
     const rows = items.filter((row) => String(row.item || "").trim() !== "");
-    const facts = h("dl", { className: "lt-facts", children: [["Date", receipt.date || "Not set"], ["Received from", receipt.from || "Not set"], ["Received by", receipt.by || "Not set"]].map(([label, value]) => hs("div", { children: [
-      h("dt", { children: label }),
-      h("dd", { children: value })
+    const facts = h("div", { className: "lt-fact-grid", children: [["Date received", receipt.date || "Not set"], ["Received from", receipt.from || "Not set"], ["Received by", receipt.by || "Not set"]].map(([label, value]) => hs("div", { className: "lt-fact", children: [
+      h("span", { className: "lt-fact-label", children: label }),
+      h("span", { className: "lt-fact-value", children: value })
     ] }, label)) });
     const importPanel = hs("div", { className: "hub-form lt-sf6", children: [
       h("p", { className: "lt-hint", children: "Upload the SF6 PDF (or paste the lines, or pick a CSV). Nothing is saved until you press Save material." }),
