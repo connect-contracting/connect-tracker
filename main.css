@@ -6501,3 +6501,6 @@ button.lt-cell-button:focus-visible {
 .nx-choice { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; max-width: 440px; }
 .nx-choice .file-button { width: 100%; justify-content: flex-start; padding: 14px 16px; font-size: 15px; }
 .nx-choice .lt-hint { margin: 0 0 10px; }
+
+/* Build 103: Rollout cards and detail */
+.lt-fact-value { font-size: 15px; font-weight: 600; color: var(--ds-ink, #14202b); }

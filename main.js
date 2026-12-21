@@ -16096,10 +16096,14 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "102";
+  var BUILD_STAMP = "103";
+  var SITE_TYPES = ["GF", "RT", "PT", "COW"];
+  var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
+  var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
+    if (view.name === "rollout") return `#/rollout/${view.id}`;
     if (view.name === "new") return "#/new";
     return "#/";
   }
@@ -16108,7 +16112,9 @@ ${xrefAt}
     if (clean === "" || clean === "/" || clean === "%2F") return { name: "home" };
     if (clean === "/new") return { name: "new" };
     const match = /^\/link\/([A-Za-z0-9_.-]+)$/.exec(clean);
-    return match ? { name: "tracker", id: match[1] } : null;
+    if (match) return { name: "tracker", id: match[1] };
+    const rolloutMatch = /^\/rollout\/([A-Za-z0-9_.-]+)$/.exec(clean);
+    return rolloutMatch ? { name: "rollout", id: rolloutMatch[1] } : null;
   }
   function Band({ title, sub }) {
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("header", { className: "lt-band", children: [
@@ -16128,8 +16134,10 @@ ${xrefAt}
     catalog,
     companies,
     actionsFor,
+    rollouts,
     onSetActions,
     onOpen,
+    onOpenRollout,
     onNew
   }) {
     const [query, setQuery] = (0, import_react31.useState)("");
@@ -16293,11 +16301,11 @@ ${xrefAt}
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("h2", { children: [
             "Actions ",
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: rows.length })
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: rows.length + rollouts.length })
           ] }),
           editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-new", onClick: onNew, children: "+ New action" }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-viewonly", children: "View only" })
         ] }),
-        links.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-empty", children: [
+        links.length === 0 && rollouts.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-empty", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-title", children: "No links yet" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-text", children: editable ? "Tap New action to set up the first one." : "Nothing has been shared on this page yet." })
         ] }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
@@ -16427,7 +16435,7 @@ ${xrefAt}
               }
             )
           ] }),
-          shown.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-summary", children: "No link matches that search." }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
+          shown.length === 0 ? links.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-summary", children: "No link matches that search." }) : null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: row.link.title || "Link" }),
@@ -16456,6 +16464,23 @@ ${xrefAt}
             ] }),
           ] }, row.link.id)) })
         ] }),
+        rollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: rollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: [item.site || "SITE", "-", item.facing || "FACING"].join("-") }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 ") }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, item.siteType, item.sharing].filter(Boolean).join(" \xB7 ") })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-status-pill", children: "Rollout" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: item.createdAt ? `Added ${formatStamp(Date.parse(item.createdAt))}` : "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-row dash-open", onClick: () => onOpenRollout(item.id), "aria-label": "Open rollout", children: [
+              "Open rollout ",
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
+            ] })
+          ] })
+        ] }, item.id)) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(CompanyActions, { companies, actionsFor, onSetActions }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-build", children: [
           "Build ",
@@ -16465,12 +16490,36 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Jo, { children: editable ? "Tap a link to open its tracker. Everything saves as you go." : "Open any link to see its current status. This page is view only." })
     ] });
   }
+  function RolloutView({ rollout, onBack }) {
+    const facts = [
+      ["Company", rollout.company],
+      ["Region", rollout.region],
+      ["Hub", rollout.hub],
+      ["Site", rollout.site],
+      ["Facing", rollout.facing],
+      ["Civil company", rollout.civil],
+      ["Site type", rollout.siteType],
+      ["Sharing", rollout.sharing]
+    ];
+    const title = [rollout.site, rollout.facing].filter(Boolean).join("-") || "Rollout";
+    return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title, sub: "Rollout" }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-form", children: facts.map((pair) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "file-control-label", children: pair[0] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
+        ] }, pair[0])) })
+      ] })
+    ] });
+  }
   function NewLinkView({
     suggestions,
     companies,
     actionsFor,
     editable,
     onCreate,
+    onCreateRollout,
     onBack
   }) {
     const [draft, setDraft] = (0, import_react31.useState)({
@@ -16488,6 +16537,38 @@ ${xrefAt}
     });
     const [error, setError] = (0, import_react31.useState)(null);
     const [kind, setKind] = (0, import_react31.useState)(null);
+    const [rd, setRd] = (0, import_react31.useState)({
+      company: (suggestions.company && suggestions.company[0]) || "Platinum",
+      region: "",
+      hub: "",
+      site: "",
+      facing: "",
+      civil: "",
+      siteType: SITE_TYPES[0],
+      sharing: SHARING_OPTIONS[0]
+    });
+    const setR = (key, value) => setRd((prev) => ({ ...prev, [key]: value }));
+    const submitRollout = () => {
+      if (!editable) {
+        setError("Only the owner of this page can add a rollout.");
+        return;
+      }
+      if (!rd.site.trim() || !rd.facing.trim()) {
+        setError("Site and Facing are required.");
+        return;
+      }
+      setError(null);
+      onCreateRollout({
+        company: rd.company,
+        region: rd.region,
+        hub: rd.hub.trim(),
+        site: rd.site.trim(),
+        facing: rd.facing.trim(),
+        civil: (rd.civil || "").trim(),
+        siteType: rd.siteType,
+        sharing: rd.sharing
+      });
+    };
     const set = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
     const allowed = actionsFor(draft.company);
     const actionList = allowed.length ? allowed : ACTION_TYPES;
@@ -16538,12 +16619,27 @@ ${xrefAt}
     }
     if (kind === "rollout") {
       return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "Rollout", sub: "Not set up yet" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "Rollout", sub: "Fill it once" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: () => setKind(null), children: "\u2190 Back" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "The fields for a Rollout will be decided next. Nothing is created yet." })
-          ] })
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-form-block", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Company", value: rd.company, options: companies && companies.length ? companies : COMPANIES_DEFAULT, set: (value) => setR("company", value) }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Region", value: rd.region, options: REGIONS, set: (value) => setR("region", value), placeholder: "Delta", allowEmpty: true }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Hub", value: rd.hub, onChange: (value) => setR("hub", value), placeholder: "Berket El Sabaa" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Site", value: rd.site, onChange: (value) => setR("site", value), placeholder: "D6410" }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Facing", value: rd.facing, onChange: (value) => setR("facing", value), placeholder: "D6356" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-form-block", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Civil company", value: rd.civil, options: CIVIL_COMPANIES, set: (value) => setR("civil", value), placeholder: "Civil company", allowEmpty: true }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Site type", value: rd.siteType, options: SITE_TYPES, set: (value) => setR("siteType", value) }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Sharing", value: rd.sharing, options: SHARING_OPTIONS, set: (value) => setR("sharing", value) })
+            ] })
+          ] }),
+          error ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-error", children: error }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-actions", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ne2, { variant: "primary", onClick: submitRollout, disabled: !editable, children: "Create" }) })
         ] })
       ] });
     }
@@ -16591,6 +16687,8 @@ ${xrefAt}
     const linksEdits = (0, import_react31.useMemo)(() => listEdits("links"), []);
     const cellsEdits = (0, import_react31.useMemo)(() => listEdits("cells"), []);
     const companyConfig = useItems("companies");
+    const rawRollouts = useItems("rollouts");
+    const rolloutsEdits = (0, import_react31.useMemo)(() => listEdits("rollouts"), []);
     const companiesEdits = (0, import_react31.useMemo)(() => listEdits("companies"), []);
     const { ready, isOwnerUser } = Dt();
     const hosted = typeof window !== "undefined" && Boolean(window.instinctFile);
@@ -16708,6 +16806,10 @@ ${xrefAt}
       () => rawCells.map((item) => ({ ...item, id: String(item.id) })),
       [rawCells]
     );
+    const rollouts = (0, import_react31.useMemo)(
+      () => rawRollouts.map((item) => ({ ...item, id: String(item.id) })).reverse(),
+      [rawRollouts]
+    );
     const cellsOf = (0, import_react31.useMemo)(() => {
       const map = /* @__PURE__ */ new Map();
       for (const cell of cells) {
@@ -16785,6 +16887,20 @@ ${xrefAt}
       }
       openView({ name: "tracker", id: id2 });
     };
+    const createRollout = (values) => {
+      const id2 = rolloutsEdits.add({
+        company: values.company,
+        region: values.region,
+        hub: values.hub,
+        site: values.site,
+        facing: values.facing,
+        civil: values.civil,
+        siteType: values.siteType,
+        sharing: values.sharing,
+        createdAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      openView({ name: "rollout", id: id2 });
+    };
     if (view.name === "new") {
       return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
         NewLinkView,
@@ -16794,9 +16910,20 @@ ${xrefAt}
           actionsFor,
           editable,
           onCreate: create,
+          onCreateRollout: createRollout,
           onBack: goHome
         }
       );
+    }
+    if (view.name === "rollout") {
+      const item = rollouts.find((entry) => entry.id === view.id);
+      if (!item) {
+        return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "Rollout not found", sub: "It may still be saving" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-body", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: goHome, children: "\u2190 All links" }) })
+        ] });
+      }
+      return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(RolloutView, { rollout: item, onBack: goHome });
     }
     if (view.name === "tracker") {
       const link = links.find((entry) => entry.id === view.id);
@@ -16828,8 +16955,10 @@ ${xrefAt}
         catalog,
         companies,
         actionsFor,
+        rollouts,
         onSetActions: setCompanyAction,
         onOpen: (id2) => openView({ name: "tracker", id: id2 }),
+        onOpenRollout: (id2) => openView({ name: "rollout", id: id2 }),
         onNew: () => openView({ name: "new" })
       }
     );
