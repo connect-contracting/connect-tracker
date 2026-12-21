@@ -14372,15 +14372,25 @@ ${xrefAt}
   var CATALOG_GROUP = ["Extras", "Dismantle", "Transport"];
   function catalogLabel(item) {
     if (!item) return "Pick an item";
-    return item.unit ? `${item.code} - ${item.desc} \xB7 ${item.unit}` : `${item.code} - ${item.desc}`;
+    const head = item.desc ? `${item.code} - ${item.desc}` : String(item.code || "");
+    return item.unit ? `${head} \xB7 ${item.unit}` : head;
   }
   function catalogItems(catalog) {
     if (!catalog) return [];
     if (Array.isArray(catalog)) return catalog;
     return Array.isArray(catalog.items) ? catalog.items : [];
   }
+  var HARDWARE_GROUPS = ["OD", "ODU / RAU", "RF cables", "ID"];
+  function hardwareGroups(catalog) {
+    const raw = catalog && !Array.isArray(catalog) ? catalog.hardware : null;
+    const list = Array.isArray(raw) ? raw : [];
+    return HARDWARE_GROUPS.map((label) => ({ label, items: list.filter((entry) => entry.group === label) })).filter((group) => group.items.length);
+  }
+  function allItems(catalog) {
+    return catalogItems(catalog).concat(...hardwareGroups(catalog).map((group) => group.items));
+  }
   function lineTotals(lines, catalog, linkCost) {
-    const items = catalogItems(catalog);
+    const items = allItems(catalog);
     let income = 0;
     for (const line of lines || []) {
       const item = items.find((entry) => entry.code === line.code);
@@ -14415,7 +14425,8 @@ ${xrefAt}
     const [busy, setBusy] = (0, import_react30.useState)(false);
     const saved = Array.isArray(record && record.lines) ? record.lines : [];
     const lines = draft || saved;
-    const items = catalogItems(catalog);
+    const items = allItems(catalog);
+    const groups = hardwareGroups(catalog);
     const savedCost = record && record.cost !== undefined && record.cost !== null ? String(record.cost) : "";
     const [costDraft, setCostDraft] = (0, import_react30.useState)(null);
     const costValue = costDraft !== null ? costDraft : savedCost;
@@ -14449,7 +14460,8 @@ ${xrefAt}
               setDraft(lines.map((row, i) => i === index ? { ...row, code: event.target.value, price: next && next.price !== undefined ? String(next.price) : "" } : row));
             }, children: [
               (0, import_jsx_runtime27.jsx)("option", { value: "", children: "Pick an item" }),
-              items.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code))
+              (0, import_jsx_runtime27.jsx)("optgroup", { label: "Priced items", children: catalogItems(catalog).map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code)) }),
+              groups.map((group) => (0, import_jsx_runtime27.jsx)("optgroup", { label: group.label, children: group.items.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code)) }, group.label))
             ] })
           ] }),
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
@@ -14974,7 +14986,7 @@ ${xrefAt}
           if (linesRows.length) {
             lines.push({ text: "ITEMS", size: 9, bold: true, gap: 14 });
             for (const row of linesRows) {
-              const item = catalogItems(catalogRef.current).find((entry) => entry.code === row.code);
+              const item = allItems(catalogRef.current).find((entry) => entry.code === row.code);
               const qty = Number(row.qty) || 0;
               const label = item ? `${item.code} - ${item.desc}` : row.code;
               const unitPrice = row.price !== undefined && row.price !== "" ? Number(row.price) : Number(item && item.price) || 0;
@@ -15114,7 +15126,7 @@ ${xrefAt}
             rows.push({ cells: [{ v: "ITEMS", s: 5 }], height: 20, mergeTo: 8 });
             rows.push({ cells: ["Item", "Qty", "Unit", "Income"].map((v) => ({ v, s: 4 })), height: 22 });
             for (const row of linesRows) {
-              const item = catalogItems(catalogRef.current).find((entry) => entry.code === row.code);
+              const item = allItems(catalogRef.current).find((entry) => entry.code === row.code);
               const qty = Number(row.qty) || 0;
               const unitPrice = row.price !== undefined && row.price !== "" ? Number(row.price) : Number(item && item.price) || 0;
               rows.push({ cells: [
@@ -15473,7 +15485,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "55";
+  var BUILD_STAMP = "56";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
