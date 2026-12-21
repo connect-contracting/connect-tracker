@@ -14405,7 +14405,7 @@ ${xrefAt}
       return { item: raw, qty: String(count), source: `Magazine type ${raw}`, unknown: true };
     });
     if (rtn950) {
-      rows.push({ item: "CSHNUF", qty: String(rtn950 * 2), source: "Comes with the RTN950 (2 per card)", unknown: !known.has("CSHNUF") });
+      rows.push({ item: "CSHNU", qty: String(rtn950 * 2), source: "Comes with the RTN950 (2 per card)" });
       if (known.has("EM6")) rows.push({ item: "EM6", qty: String(rtn950), source: "Comes with the RTN950 (1 per card)" });
       else rows.push({ item: "EM6", qty: String(rtn950), source: "Comes with the RTN950 (1 per card) \xB7 not in our list", unknown: true });
     }
@@ -15944,7 +15944,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "79";
+  var BUILD_STAMP = "80";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
