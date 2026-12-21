@@ -13723,7 +13723,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       y += 34;
       ctx.fillStyle = ink;
       ctx.font = displayFont(700, 24);
-      ctx.fillText("Owner only", PAD, y);
+      ctx.fillText("Link details", PAD, y);
       y += 26;
       ctx.fillStyle = ink2;
       ctx.font = textFont(500, 16);
@@ -16096,7 +16096,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "95";
+  var BUILD_STAMP = "96";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
