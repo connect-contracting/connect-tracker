@@ -16123,7 +16123,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "121";
+  var BUILD_STAMP = "122";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16616,6 +16616,7 @@ ${xrefAt}
     const [missing, setMissing] = (0, import_react31.useState)([]);
     const [busy, setBusy] = (0, import_react31.useState)(false);
     const [savedAt, setSavedAt] = (0, import_react31.useState)("");
+    const [customRows, setCustomRows] = (0, import_react31.useState)({});
     const groups = hardwareGroups(catalog);
     const sig = JSON.stringify([receipt.date || "", receipt.from || "", receipt.by || "", items, radio]);
     (0, import_react31.useEffect)(() => {
@@ -16669,12 +16670,14 @@ ${xrefAt}
     };
     const itemField = (listKey, row, index, label) => {
       const known = groups.some((group) => group.items.some((entry) => entry.code === row.item));
-      const isCustom = Boolean(row.item) && !known;
+      const rowKey = `${listKey}-${index}`;
+      const isCustom = Boolean(customRows[rowKey]) || Boolean(row.item) && !known;
       return hs("div", { className: "lt-owner-item", children: [
         hs("label", { className: "lt-owner-field", children: [
           h("span", { children: label }),
           hs("select", { value: isCustom ? "__custom" : row.item || "", onChange: (event) => {
             const next = event.target.value;
+            setCustomRows((prev) => ({ ...prev, [rowKey]: next === "__custom" }));
             setRow(listKey, index, "item", next === "__custom" ? "" : next);
           }, children: [
             h("option", { value: "", children: "Pick material" }),
@@ -16688,7 +16691,7 @@ ${xrefAt}
           h("input", { type: "text", value: row.qty || "", onChange: (event) => setRow(listKey, index, "qty", event.target.value) })
         ] }),
         h("button", { type: "button", className: "lt-owner-del", onClick: () => removeRow(listKey, index), children: "\xD7" })
-      ] }, `${listKey}-${index}`);
+      ] }, rowKey);
     };
     const readBlock = (title, list, empty) => hs("div", { className: "hub-form-block", children: [
       h("span", { className: "file-control-label", children: title }),
