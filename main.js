@@ -16123,7 +16123,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "116";
+  var BUILD_STAMP = "117";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16140,7 +16140,22 @@ ${xrefAt}
     if (!raw) return "";
     return SITE_TYPE_ALIASES[raw] || SITE_TYPE_ALIASES[raw.toUpperCase()] || raw;
   }
-  var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
+  var SHARING_OPTIONS = ["Stand alone", "Share Orange", "Share Etisalat", "mobi tower"];
+  var SHARING_ALIASES = {
+    SA: "Stand alone",
+    "SHARE ET": "Share Etisalat",
+    "SHARE VF": "Share Orange",
+    "MOBI TOWER": "mobi tower",
+    "STAND ALONE": "Stand alone",
+    "SHARE ORANGE": "Share Orange",
+    "SHARE ETISALAT": "Share Etisalat"
+  };
+  function sharingLabel(value) {
+    if (!value) return "";
+    var raw = String(value).trim();
+    if (!raw) return "";
+    return SHARING_ALIASES[raw] || SHARING_ALIASES[raw.toUpperCase()] || raw;
+  }
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
   var TASK_OWNERS = ["Abdallah", "Nader", "Labib", "Omar", "Hamam", "Alaa"];
   var linkUrl = (_id) => PAGE_URL2;
@@ -16531,7 +16546,7 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: rolloutTitle(item) }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 ") }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, siteTypeLabel(item.siteType), item.sharing, item.taskOwner ? `Task owner ${item.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") })
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, siteTypeLabel(item.siteType), sharingLabel(item.sharing), item.taskOwner ? `Task owner ${item.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-status-pill", children: "Rollout" })
           ] }),
@@ -16798,7 +16813,7 @@ ${xrefAt}
       ["Facing", rollout.facing],
       ["Civil company", rollout.civil],
       ["Site type", siteTypeLabel(rollout.siteType)],
-      ["Sharing", rollout.sharing],
+      ["Sharing", sharingLabel(rollout.sharing)],
       ["Task owner", rollout.taskOwner]
     ];
     const title = rolloutTitle(rollout);
