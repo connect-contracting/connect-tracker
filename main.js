@@ -16523,7 +16523,7 @@ ${xrefAt}
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "New action", sub: "Pick one" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form nx-choice", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ne2, { variant: "primary", onClick: () => setKind("link"), children: "Link" }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "One link between two sites. The usual tracker." })

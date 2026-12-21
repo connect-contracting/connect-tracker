@@ -6496,3 +6496,8 @@ button.lt-cell-button:focus-visible {
 .lt-dates-row .lt-owner-field input { font-size: 12px; padding: 6px 6px; }
 .lt-dates-row .lt-date-hint { font-size: 9px; }
 @media (max-width: 520px) { .lt-dates-row { gap: 5px; } .lt-dates-row .lt-owner-field input { font-size: 11px; padding: 5px 4px; } .lt-dates-row .lt-owner-field span { font-size: 8.5px; } .lt-dates-row .lt-date-hint { display: none; } }
+
+/* Build 101: Link / Rollout choice on the New action screen */
+.nx-choice { display: flex; flex-direction: column; gap: 8px; max-width: 440px; }
+.nx-choice .file-button { width: 100%; justify-content: flex-start; padding: 14px 16px; font-size: 15px; }
+.nx-choice .lt-hint { margin: 0 0 10px; }
