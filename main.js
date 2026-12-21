@@ -14086,14 +14086,11 @@ ${xrefAt}
     na: "N/A",
     custom: "Written"
   };
-  var ACTION_TYPES = ["Rollout", "Link Swap", "New Link in FA", "Radio only"];
+  var ACTION_TYPES = ["Link swap", "Link Re route", "Indoor Upgrade", "Rollout HU", "Rollout ER"];
   var REGIONS = ["Delta", "ALX"];
   var COMPANIES_DEFAULT = ["Platinum", "Alkan"];
   var ACTION_HINT = {
-    Rollout: "Full site: a new link plus its radio.",
-    "Link Swap": "SIAE to Huawei, or Huawei to Huawei on another band.",
-    "New Link in FA": "A new link in the FA for a specific customer.",
-    "Radio only": "2600 + 5G, add a sector, and similar radio-only work."
+    "Link swap": "SIAE to Huawei, or Huawei to Huawei on another band."
   };
   function linkAction(link) {
     const type = link.actionType || "";
@@ -15523,7 +15520,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "60";
+  var BUILD_STAMP = "61";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
