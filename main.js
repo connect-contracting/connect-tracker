@@ -14406,7 +14406,10 @@ ${xrefAt}
     });
     const cableLength = (fields.cable || []).reduce((total, value) => total + (Number(value) || 0), 0);
     if (cableLength > 0) rows.push({ item: "CBL-IF", qty: String(cableLength), source: "Cable length (metres)" });
-    else missing.push("Cable length is empty in the SF6");
+    else {
+      rows.push({ item: "CBL-IF", qty: "300", source: "Standard 300 m (cable length empty in the SF6)" });
+      missing.push("Cable length was empty, so 300 m was added \u2014 change the quantity if the site is different");
+    }
     const seen = /* @__PURE__ */ new Set();
     rows.forEach((row) => seen.add(String(row.item || "").toUpperCase()));
     String(text || "").split(/\r?\n/).forEach((line) => {
@@ -15906,7 +15909,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "75";
+  var BUILD_STAMP = "76";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
