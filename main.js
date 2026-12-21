@@ -14240,15 +14240,61 @@ ${xrefAt}
     }
     return out;
   }
+  function parseSf6Text(text, catalog) {
+    const groups = hardwareGroups(catalog);
+    const known = /* @__PURE__ */ new Set();
+    groups.forEach((group) => group.items.forEach((entry) => known.add(String(entry.code).toUpperCase())));
+    const found = /* @__PURE__ */ new Map();
+    String(text || "").split(/\r?\n/).forEach((line) => {
+      const tokens = line.replace(/[|,;\t]+/g, " ").split(/\s+/).filter(Boolean);
+      for (let i = 0; i < tokens.length; i += 1) {
+        const code = tokens[i].toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
+        if (!code || !known.has(code)) continue;
+        let qty = "";
+        for (let j = i + 1; j < Math.min(tokens.length, i + 5); j += 1) {
+          const number = tokens[j].replace(/,/g, "");
+          if (/^\d+(\.\d+)?$/.test(number)) {
+            qty = number;
+            break;
+          }
+        }
+        const previous = found.get(code);
+        if (!previous) found.set(code, { item: code, qty });
+        else if (qty) previous.qty = String((Number(previous.qty) || 0) + (Number(qty) || 0));
+        break;
+      }
+    });
+    return Array.from(found.values());
+  }
   function OwnerReceipts({ record, catalog, onSave }) {
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const [busy, setBusy] = (0, import_react30.useState)(false);
     const [custom, setCustom] = (0, import_react30.useState)({});
+    const [importing, setImporting] = (0, import_react30.useState)(false);
+    const [rawText, setRawText] = (0, import_react30.useState)("");
+    const [parsed, setParsed] = (0, import_react30.useState)(null);
     const list = draft || receiptsOf(record);
     const blankReceipt = () => ({ date: "", from: "", by: "", items: [{ item: "", qty: "" }] });
     const setField = (index, key, value) => setDraft(list.map((r, i) => i === index ? { ...r, [key]: value } : r));
     const setItem = (index, itemIndex, key, value) => setDraft(list.map((r, i) => i !== index ? r : { ...r, items: (r.items || []).map((it, j) => j === itemIndex ? { ...it, [key]: value } : it) }));
     const addReceipt = () => setDraft([...list, blankReceipt()]);
+    const readSf6 = (text) => {
+      const found = parseSf6Text(text, catalog);
+      setParsed(found);
+      if (!draft) setDraft(list.length ? list : [blankReceipt()]);
+    };
+    const applyParsed = () => {
+      const lines = parsed || [];
+      if (!lines.length) return;
+      const base = draft || list || [];
+      const target = base.length ? base : [blankReceipt()];
+      const first = target[0] || blankReceipt();
+      const kept = (first.items || []).filter((it) => String(it.item || "").trim() !== "");
+      setDraft([{ ...first, items: kept.concat(lines.map((line) => ({ item: line.item, qty: line.qty || "" }))) }].concat(target.slice(1)));
+      setImporting(false);
+      setParsed(null);
+      setRawText("");
+    };
     const removeReceipt = (index) => setDraft(list.filter((r, i) => i !== index));
     const addItem = (index) => setDraft(list.map((r, i) => i !== index ? r : { ...r, items: [...(r.items || []), { item: "", qty: "" }] }));
     const removeItem = (index, itemIndex) => setDraft(list.map((r, i) => i !== index ? r : { ...r, items: (r.items || []).filter((it, j) => j !== itemIndex) }));
@@ -14295,6 +14341,42 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: list.length })
       ] }),
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 one receipt for the whole link: the date, where it came from and who received it, then the codes and quantities under it." }),
+      importing ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form lt-sf6", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Paste the SF6 lines here (from a PDF with real text, or copied cells from Excel). The tracker picks the codes it knows and the quantity next to each one." }),
+        (0, import_jsx_runtime27.jsx)("textarea", { rows: 6, className: "lt-sf6-text", value: rawText, onChange: (event) => { setRawText(event.target.value); setParsed(null); }, placeholder: "A11GD06   2\nA23GD1.2  40" }),
+        (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
+          (0, import_jsx_runtime27.jsx)("label", { className: "lt-sf6-file", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "or pick a CSV / text file" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "file", accept: ".csv,.txt,.tsv,text/plain,text/csv", onChange: (event) => {
+              const file = event.target.files && event.target.files[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                const text = String(reader.result || "");
+                setRawText(text);
+                readSf6(text);
+              };
+              reader.readAsText(file);
+            } })
+          ] }),
+          (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: () => readSf6(rawText), children: "Read the lines" }),
+          (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: () => { setImporting(false); setParsed(null); }, children: "Cancel" })
+        ] }),
+        parsed ? (0, import_jsx_runtime27.jsxs)("div", { children: [
+          (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: parsed.length ? `Found ${parsed.length} material line(s). Check them, then add them to the receipt and fix any quantity before saving.` : "No known Huawei code found in that text." }),
+          parsed.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: parsed.map((line, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-item", children: [
+            (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+              (0, import_jsx_runtime27.jsx)("span", { children: "Huawei material" }),
+              (0, import_jsx_runtime27.jsx)("input", { type: "text", value: line.item, readOnly: true, disabled: true })
+            ] }),
+            (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+              (0, import_jsx_runtime27.jsx)("span", { children: "Qty" }),
+              (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: line.qty, onChange: (event) => setParsed(parsed.map((row, i) => i === index ? { ...row, qty: event.target.value } : row)) })
+            ] })
+          ] }, line.item + index)) }) : null,
+          parsed.length ? (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: applyParsed, children: "Add to the receipt" }) }) : null
+        ] }) : null
+      ] }) : null,
       list.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: list.map((receipt, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
         (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Date" }),
@@ -14325,6 +14407,7 @@ ${xrefAt}
       ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
         (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: addReceipt, children: list.length ? "+ Add another receipt" : "+ Add receipt" }),
+        (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: () => { setImporting(!importing); setParsed(null); }, children: importing ? "Hide SF6 import" : "+ Import from SF6" }),
         draft ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save material" }) : null
       ] })
     ] });
@@ -15628,7 +15711,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "70";
+  var BUILD_STAMP = "71";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
