@@ -14103,8 +14103,6 @@ ${xrefAt}
     const out = [];
     const head = linkAction(link) || legacy[0] || "";
     if (head) out.push(head);
-    if (link.band) out.push(`Band ${link.band}`);
-    if (link.diameter) out.push(`Diameter ${link.diameter} m`);
     const sf6 = link.sf6 || legacy.find((chip) => /^sf6/i.test(chip)) || "";
     if (sf6) out.push(sf6);
     return out;
@@ -15514,7 +15512,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "63";
+  var BUILD_STAMP = "64";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
