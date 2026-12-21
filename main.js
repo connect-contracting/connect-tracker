@@ -14961,7 +14961,8 @@ ${xrefAt}
       }) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-cost-break", children: [
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Cost breakdown" }),
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 put the money in the four parts. They add up to the total cost of the link." }),
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 put the money in each part. They add up to the total cost of the link." }),
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Team, coordinators, insurance and phone lines are monthly: (salary + insurance + phone) \xF7 30 \xD7 the days the person appears in the plan." }),
         (0, import_jsx_runtime27.jsx)("div", { className: "lt-cost-grid", children: COST_PARTS.map((part) => (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: part.label }),
           (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: breakdown[part.key] || "", onChange: (event) => setCostDraft({ ...breakdown, [part.key]: event.target.value }) })
@@ -15971,7 +15972,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "83";
+  var BUILD_STAMP = "84";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
