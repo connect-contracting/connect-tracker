@@ -16123,7 +16123,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "119";
+  var BUILD_STAMP = "120";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16576,6 +16576,17 @@ ${xrefAt}
             ] }),
             editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => onArchive(item.kind, item.id, false), children: "Restore" }) : null
           ] }, `${item.kind}:${item.id}`))
+        ] }) : null,
+        editable && catalogItems(catalog).length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("details", { className: "hub-config", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("summary", { children: ["Price list ", /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: catalogItems(catalog).length })] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 the Connect price for each item, in the order it shows in the cost center." }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-owner-table", children: catalogItems(catalog).map((entry) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-owner-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-config-name", children: `${entry.code} \xB7 ${entry.desc}` }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: [entry.type, entry.unit].filter(Boolean).join(" \xB7 ") })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-config-name", children: `${Math.round(Number(entry.price) || 0).toLocaleString("en-US")} EGP` })
+          ] }, entry.code)) })
         ] }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(CompanyActions, { companies, actionsFor, onSetActions }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-build", children: [
