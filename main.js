@@ -16123,7 +16123,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "118";
+  var BUILD_STAMP = "119";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16932,7 +16932,7 @@ ${xrefAt}
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ne2, { variant: "secondary", onClick: () => setKind("rollout"), children: "Rollout" }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Site, civil company, site type and sharing." })
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Site, civil company, site type and site access." })
             ] })
           ] })
         ] })
