@@ -14978,6 +14978,43 @@ ${xrefAt}
       children
     ] });
   }
+  function publicExportData(link) {
+    const lines = [];
+    if (link.start || link.end || link.acceptance || link.fac) {
+      lines.push(`Action ${link.start || "-"} to ${link.end || "-"}  \xB7  Acceptance ${link.acceptance || "-"}  \xB7  FAC ${link.fac || "-"}`);
+    }
+    const material = [];
+    (Array.isArray(link.receipts) ? link.receipts : []).forEach((receipt) => {
+      (receipt.items || []).forEach((item) => material.push({ item: item.item || "", qty: item.qty || "", from: receipt.from || "", date: receipt.date || "", by: receipt.by || "" }));
+    });
+    const dismantle = Array.isArray(link.dismantle) ? link.dismantle : [];
+    return {
+      lines,
+      tables: [
+        {
+          title: "Material",
+          columns: [
+            { key: "item", label: "Item", width: 280 },
+            { key: "qty", label: "Qty", width: 60 },
+            { key: "from", label: "Received from", width: 170 },
+            { key: "date", label: "Date", width: 110 },
+            { key: "by", label: "Received by", width: 150 }
+          ],
+          rows: material
+        },
+        {
+          title: "Dismantle",
+          columns: [
+            { key: "item", label: "What was removed", width: 280 },
+            { key: "qty", label: "Qty", width: 60 },
+            { key: "toConnect", label: "Back to Connect WH", width: 150 },
+            { key: "toContractor", label: "Back to contractor WH", width: 170 }
+          ],
+          rows: dismantle
+        }
+      ]
+    };
+  }
   function LinkPublicInfo({ link }) {
     const dates = [
       ["Action start", link.start || "Not set"],
@@ -15445,7 +15482,7 @@ ${xrefAt}
           status,
           label: STATUS_LABEL[status]
         })),
-        owner: ownerData,
+        owner: ownerData || publicExportData(link),
         logoData: logoDataUrl
       }, format);
     }, [byRow, chips, facing, facingCount, hasCustom, link.hub, link.region, linkStatus, ownerData, savedLine, site, siteCount, title]);
@@ -15523,6 +15560,20 @@ ${xrefAt}
           if (dismantle.length) {
             lines.push({ text: "DISMANTLE", size: 9, bold: true, gap: 14 });
             for (const row of dismantle) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${pad(String(row.qty || ""), 8)}${pad(String(row.toConnect || ""), 18)}${row.toContractor || ""}`, size: 8.5, gap: 12 });
+          }
+        }
+        if (!editable) {
+          const shared = publicExportData(link);
+          for (const line of shared.lines) lines.push({ text: line, size: 9, gap: 14 });
+          const sharedMaterial = shared.tables[0].rows;
+          if (sharedMaterial.length) {
+            lines.push({ text: "MATERIAL", size: 9, bold: true, gap: 14 });
+            for (const row of sharedMaterial) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${pad(String(row.qty || ""), 8)}${pad(String(row.from || ""), 22)}${pad(String(row.date || ""), 14)}${row.by || ""}`, size: 8.5, gap: 12 });
+          }
+          const sharedDismantle = shared.tables[1].rows;
+          if (sharedDismantle.length) {
+            lines.push({ text: "DISMANTLE", size: 9, bold: true, gap: 14 });
+            for (const row of sharedDismantle) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${pad(String(row.qty || ""), 8)}${pad(String(row.toConnect || ""), 18)}${row.toContractor || ""}`, size: 8.5, gap: 12 });
           }
         }
         if (chips.length) lines.push({ text: chips.join("  |  "), size: 9, gap: 16 });
@@ -15669,6 +15720,22 @@ ${xrefAt}
             rows.push({ cells: [{ v: "DISMANTLE", s: 5 }], height: 20, mergeTo: 8 });
             rows.push({ cells: ["What was removed", "Qty", "Back to Connect WH", "Back to contractor WH"].map((v) => ({ v, s: 4 })), height: 22 });
             for (const row of dismantle) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }, { v: String(row.toConnect || ""), s: 6 }, { v: String(row.toContractor || ""), s: 6 }] });
+          }
+        }
+        if (!editable) {
+          const shared = publicExportData(link);
+          for (const line of shared.lines) rows.push({ cells: [{ v: line, s: 3 }], height: 18, mergeTo: 8 });
+          const sharedMaterial = shared.tables[0].rows;
+          if (sharedMaterial.length) {
+            rows.push({ cells: [{ v: "MATERIAL", s: 5 }], height: 20, mergeTo: 8 });
+            rows.push({ cells: ["Item", "Qty", "Received from", "Date", "Received by"].map((v) => ({ v, s: 4 })), height: 22 });
+            for (const row of sharedMaterial) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }, { v: String(row.from || ""), s: 6 }, { v: String(row.date || ""), s: 6 }, { v: String(row.by || ""), s: 6 }] });
+          }
+          const sharedDismantle = shared.tables[1].rows;
+          if (sharedDismantle.length) {
+            rows.push({ cells: [{ v: "DISMANTLE", s: 5 }], height: 20, mergeTo: 8 });
+            rows.push({ cells: ["What was removed", "Qty", "Back to Connect WH", "Back to contractor WH"].map((v) => ({ v, s: 4 })), height: 22 });
+            for (const row of sharedDismantle) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }, { v: String(row.toConnect || ""), s: 6 }, { v: String(row.toContractor || ""), s: 6 }] });
           }
         }
         rows.push({ cells: [{ v: `Link status: ${linkStatus}`, s: 2 }], height: 20, mergeTo: 8 });
@@ -16029,7 +16096,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "94";
+  var BUILD_STAMP = "95";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
