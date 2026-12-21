@@ -14906,7 +14906,8 @@ ${xrefAt}
     }, [enabled]);
     return catalog;
   }
-  function OwnerMoneyLines({ record, catalog, onSave }) {
+  function OwnerMoneyLines({ record, catalog, onSave, noun }) {
+    const word = noun || "link";
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const [busy, setBusy] = (0, import_react30.useState)(false);
     const saved = Array.isArray(record && record.lines) ? record.lines : [];
@@ -14933,7 +14934,7 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Cost center" }),
         (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: lines.length })
       ] }),
-      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 pick the item and the quantity. Income comes from the connect price and can be changed. Cost is one average number for the whole link, below the items." }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: `Owner only \xB7 pick the item and the quantity. Income comes from the connect price and can be changed. Cost is one average number for the whole ${word}, below the items.` }),
       lines.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: lines.map((line, index) => {
         const item = items.find((entry) => entry.code === line.code);
         const qty = Number(line.qty) || 0;
@@ -14965,7 +14966,7 @@ ${xrefAt}
         ] }, index);
       }) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
       (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-link-cost", children: [
-        (0, import_jsx_runtime27.jsx)("span", { children: "Average cost for the link (total spent)" }),
+        (0, import_jsx_runtime27.jsx)("span", { children: `Average cost for the ${word} (total spent)` }),
         (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: AVERAGE_COST_DEFAULT, value: costValue, onChange: (event) => setCostDraft(event.target.value) })
       ] }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-line-totals", children: [
@@ -14982,7 +14983,7 @@ ${xrefAt}
           (0, import_jsx_runtime27.jsx)("strong", { children: totals.known ? money(totals.profit) : "\u2014" })
         ] })
       ] }),
-      usingDefaultCost ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Using the default average of 5,000 EGP \u2014 type a number to change it for this link." }) : null,
+      usingDefaultCost ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: `Using the default average of 5,000 EGP \u2014 type a number to change it for this ${word}.` }) : null,
       totals.known ? null : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Profit is not calculated until the average cost has a number." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
         (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: add, children: "+ Add item" }),
@@ -16118,7 +16119,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "111";
+  var BUILD_STAMP = "112";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16791,7 +16792,7 @@ ${xrefAt}
           h("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
         ] }, pair[0])) }),
         h(RolloutMaterial, { rollout, editable, catalog, onSave }),
-        editable ? h(OwnerMoneyLines, { record: owner.record, catalog, onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: rollout.id, patch: { lines, cost } }).then(() => owner.load()) }) : null
+        editable ? h(OwnerMoneyLines, { record: owner.record, catalog, noun: "rollout", onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: rollout.id, patch: { lines, cost } }).then(() => owner.load()) }) : null
       ] })
     ] });
   }
