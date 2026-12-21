@@ -14397,12 +14397,22 @@ ${xrefAt}
       else rows.push({ item: oduType, qty: "1", source: `ODU type ${oduType}`, unknown: true });
       missing.push("No frequency in the SF6, so the sub band could not be worked out");
     }
+    let rtn950 = 0;
     push(fields.magazine, "Magazine type", (raw, count) => {
-      if (known.has(raw.toUpperCase())) return { item: raw.toUpperCase(), qty: String(count), source: `Magazine type ${raw}` };
+      const code = raw.toUpperCase();
+      if (code === "RTN950") rtn950 += count;
+      if (known.has(code)) return { item: code, qty: String(count), source: `Magazine type ${raw}` };
       return { item: raw, qty: String(count), source: `Magazine type ${raw}`, unknown: true };
     });
+    if (rtn950) {
+      rows.push({ item: "CSHNUF", qty: String(rtn950 * 2), source: "Comes with the RTN950 (2 per card)", unknown: !known.has("CSHNUF") });
+      if (known.has("EM6")) rows.push({ item: "EM6", qty: String(rtn950), source: "Comes with the RTN950 (1 per card)" });
+      else rows.push({ item: "EM6", qty: String(rtn950), source: "Comes with the RTN950 (1 per card) \xB7 not in our list", unknown: true });
+    }
     push(fields.mmu, "MMU type", (raw, count) => {
-      if (known.has(raw.toUpperCase())) return { item: raw.toUpperCase(), qty: String(count), source: `MMU type ${raw}` };
+      const code = raw.toUpperCase();
+      if (code === "ISM8") return { item: "ISM8", qty: "1", source: "MMU type ISM8 \xB7 one for the link (the RTN905 carries its own)" };
+      if (known.has(code)) return { item: code, qty: String(count), source: `MMU type ${raw}` };
       return { item: raw, qty: String(count), source: `MMU type ${raw}`, unknown: true };
     });
     const cableLength = (fields.cable || []).reduce((total, value) => total + (Number(value) || 0), 0);
@@ -15934,7 +15944,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "78";
+  var BUILD_STAMP = "79";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
