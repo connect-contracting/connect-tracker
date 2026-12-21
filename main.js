@@ -15514,7 +15514,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "62";
+  var BUILD_STAMP = "63";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -15849,7 +15849,7 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: row.link.title || "Link" }),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.region, row.link.hub, `${row.site.total} items`, row.link.band ? `Band ${row.link.band}` : "", row.link.diameter ? `\xF8 ${row.link.diameter} m` : ""].filter(Boolean).join(" \xB7 ") }),
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.region, row.link.hub, `${row.site.total} items`].filter(Boolean).join(" \xB7 ") }),
                 linkAction(row.link) ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: linkAction(row.link) }) : null
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: `hub-status-pill ${linkStatusClass(row.link.linkStatus)}`, children: linkStatusLabel(row.link.linkStatus) })
