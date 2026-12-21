@@ -16100,7 +16100,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "106";
+  var BUILD_STAMP = "107";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16495,7 +16495,224 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Jo, { children: editable ? "Tap a link to open its tracker. Everything saves as you go." : "Open any link to see its current status. This page is view only." })
     ] });
   }
-  function RolloutView({ rollout, onBack }) {
+  function RolloutMaterial({ rollout, editable, catalog, onSave }) {
+    const h = import_jsx_runtime28.jsx;
+    const hs = import_jsx_runtime28.jsxs;
+    const receipt = rollout.receipt || {};
+    const items = Array.isArray(rollout.linkItems) ? rollout.linkItems : [];
+    const radio = Array.isArray(rollout.radioItems) ? rollout.radioItems : [];
+    const [editing, setEditing] = (0, import_react31.useState)(false);
+    const [draft, setDraft] = (0, import_react31.useState)(null);
+    const [customFrom, setCustomFrom] = (0, import_react31.useState)(false);
+    const [customBy, setCustomBy] = (0, import_react31.useState)(false);
+    const [importing, setImporting] = (0, import_react31.useState)(false);
+    const [rawText, setRawText] = (0, import_react31.useState)("");
+    const [parsed, setParsed] = (0, import_react31.useState)(null);
+    const [pdfBusy, setPdfBusy] = (0, import_react31.useState)(false);
+    const [pdfNote, setPdfNote] = (0, import_react31.useState)("");
+    const [missing, setMissing] = (0, import_react31.useState)([]);
+    const [busy, setBusy] = (0, import_react31.useState)(false);
+    const groups = hardwareGroups(catalog);
+    const start = () => {
+      setDraft({ date: receipt.date || "", from: receipt.from || "", by: receipt.by || "", items: items.map((row) => ({ item: row.item || "", qty: row.qty || "" })) });
+      setCustomFrom(Boolean(receipt.from) && RECEIPT_FROM.indexOf(receipt.from) < 0);
+      setCustomBy(Boolean(receipt.by) && RECEIPT_BY.indexOf(receipt.by) < 0);
+      setEditing(true);
+    };
+    const cancel = () => {
+      setEditing(false);
+      setDraft(null);
+      setImporting(false);
+      setParsed(null);
+      setRawText("");
+      setPdfNote("");
+      setMissing([]);
+    };
+    const setField = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
+    const setItem = (index, key, value) => setDraft((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, [key]: value } : row) }));
+    const addRow = () => setDraft((prev) => ({ ...prev, items: [...prev.items, { item: "", qty: "" }] }));
+    const removeRow = (index) => setDraft((prev) => ({ ...prev, items: prev.items.filter((row, i) => i !== index) }));
+    const readSf6 = (text) => {
+      const answer = parseSf6Material(text, catalog);
+      setParsed(answer.rows || []);
+      setMissing(answer.missing || []);
+    };
+    const applyParsed = () => {
+      const lines = parsed || [];
+      if (!lines.length) return;
+      setDraft((prev) => {
+        const kept = (prev.items || []).filter((row) => String(row.item || "").trim() !== "");
+        return { ...prev, items: kept.concat(lines.map((line) => ({ item: line.item, qty: line.qty || "" }))) };
+      });
+      setImporting(false);
+      setParsed(null);
+      setRawText("");
+      setPdfNote("");
+      setMissing([]);
+    };
+    const save = async () => {
+      setBusy(true);
+      await onSave({
+        receipt: { date: draft.date || "", from: draft.from || "", by: draft.by || "" },
+        linkItems: (draft.items || []).filter((row) => String(row.item || "").trim() !== "").map((row) => ({ item: row.item, qty: String(row.qty || "").trim() }))
+      });
+      setBusy(false);
+      cancel();
+    };
+    const itemField = (row, index) => {
+      const known = groups.some((group) => group.items.some((entry) => entry.code === row.item));
+      const isCustom = Boolean(row.item) && !known;
+      return hs("div", { className: "lt-owner-item", children: [
+        hs("label", { className: "lt-owner-field", children: [
+          h("span", { children: "Huawei material" }),
+          hs("select", { value: isCustom ? "__custom" : row.item || "", onChange: (event) => {
+            const next = event.target.value;
+            setItem(index, "item", next === "__custom" ? "" : next);
+          }, children: [
+            h("option", { value: "", children: "Pick Huawei material" }),
+            groups.map((group) => h("optgroup", { label: `Huawei material \xB7 ${group.label}`, children: group.items.map((entry) => h("option", { value: entry.code, children: entry.unit === "Meter" ? `${entry.code} \xB7 ${entry.unit}` : entry.code }, entry.code)) }, group.label)),
+            h("option", { value: "__custom", children: "Write your own\u2026" })
+          ] }),
+          isCustom ? h("input", { type: "text", placeholder: "Type the material", value: row.item || "", onChange: (event) => setItem(index, "item", event.target.value) }) : null
+        ] }),
+        h("label", { className: "lt-owner-field", children: [
+          h("span", { children: "Qty" }),
+          h("input", { type: "text", value: row.qty || "", onChange: (event) => setItem(index, "qty", event.target.value) })
+        ] }),
+        h("button", { type: "button", className: "lt-owner-del", onClick: () => removeRow(index), children: "\xD7" })
+      ] }, index);
+    };
+    const readBlock = (title, list, empty) => hs("div", { className: "hub-form-block", children: [
+      h("span", { className: "file-control-label", children: title }),
+      list.length ? h("div", { className: "lt-owner-table", children: list.map((row, index) => hs("div", { className: "lt-owner-item", children: [
+        hs("label", { className: "lt-owner-field", children: [
+          h("span", { children: "Huawei material" }),
+          h("input", { type: "text", value: row.item || "", readOnly: true, disabled: true })
+        ] }),
+        hs("label", { className: "lt-owner-field", children: [
+          h("span", { children: "Qty" }),
+          h("input", { type: "text", value: row.qty || "", readOnly: true, disabled: true })
+        ] })
+      ] }, index)) }) : h("p", { className: "lt-hint", children: empty })
+    ] });
+    const rows = items.filter((row) => String(row.item || "").trim() !== "");
+    const facts = h("dl", { className: "lt-facts", children: [["Date", receipt.date || "Not set"], ["Received from", receipt.from || "Not set"], ["Received by", receipt.by || "Not set"]].map(([label, value]) => hs("div", { children: [
+      h("dt", { children: label }),
+      h("dd", { children: value })
+    ] }, label)) });
+    const importPanel = hs("div", { className: "hub-form lt-sf6", children: [
+      h("p", { className: "lt-hint", children: "Upload the SF6 PDF (or paste the lines, or pick a CSV). Nothing is saved until you press Save material." }),
+      pdfBusy ? h("p", { className: "lt-hint", children: "Reading the PDF\u2026" }) : null,
+      pdfNote === "scan" ? h("p", { className: "lt-sf6-warn", children: "This PDF has no text inside it \u2014 it looks like a scan or a photo. Nothing was guessed." }) : null,
+      pdfNote === "failed" ? h("p", { className: "lt-sf6-warn", children: "That PDF could not be read." }) : null,
+      h("textarea", { rows: 6, className: "lt-sf6-text", value: rawText, onChange: (event) => { setRawText(event.target.value); setParsed(null); }, placeholder: "A11GD06   2" }),
+      hs("div", { className: "hub-actions", children: [
+        h("label", { className: "lt-sf6-file", children: [
+          h("span", { children: "or pick a CSV / text file" }),
+          h("input", { type: "file", accept: ".pdf,.csv,.txt,.tsv,application/pdf,text/plain,text/csv", onChange: async (event) => {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            setPdfNote("");
+            const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+            if (isPdf) {
+              setPdfBusy(true);
+              try {
+                const answer = await pdfTextOf(file);
+                const clean = answer.text.replace(/\s+/g, " ").trim();
+                if (clean.length < 20) {
+                  setParsed(null);
+                  setRawText("");
+                  setPdfNote("scan");
+                } else {
+                  setRawText(answer.text);
+                  readSf6(answer.text);
+                }
+              } catch (error2) {
+                setParsed(null);
+                setPdfNote("failed");
+              }
+              setPdfBusy(false);
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const text = String(reader.result || "");
+              setRawText(text);
+              readSf6(text);
+            };
+            reader.readAsText(file);
+          } })
+        ] }),
+        h(ne2, { variant: "secondary", onClick: () => readSf6(rawText), children: "Read the lines" }),
+        h(ne2, { variant: "secondary", onClick: () => { setImporting(false); setParsed(null); }, children: "Cancel" })
+      ] }),
+      parsed ? hs("div", { children: [
+        h("p", { className: "lt-hint", children: parsed.length ? `Found ${parsed.length} material line(s).` : "No material line was found in that file." }),
+        missing.length ? h("p", { className: "lt-sf6-warn", children: missing.join(" \xB7 ") }) : null,
+        parsed.length ? h("div", { className: "lt-owner-table", children: parsed.map((line, index) => h("p", { className: "lt-hint", children: [line.item || "\u2014", line.qty ? ` \xD7 ${line.qty}` : "", line.source ? ` \xB7 ${line.source}` : ""].join("") }, index)) }) : null,
+        parsed.length ? h(ne2, { variant: "primary", onClick: applyParsed, children: "Add to material" }) : null
+      ] }) : null
+    ] });
+    const editor = hs("div", { className: "hub-form", children: [
+      hs("div", { className: "hub-form-row", children: [
+        hs("label", { className: "lt-owner-field", children: [
+          h("span", { children: "Date received" }),
+          h("input", { type: "date", value: draft.date || "", onChange: (event) => setField("date", event.target.value) })
+        ] }),
+        hs("label", { className: "lt-owner-field", children: [
+          h("span", { children: "Received from" }),
+          hs("select", { value: customFrom ? "__custom" : draft.from || "", onChange: (event) => {
+            const next = event.target.value;
+            if (next === "__custom") {
+              setCustomFrom(true);
+              setField("from", "");
+            } else {
+              setCustomFrom(false);
+              setField("from", next);
+            }
+          }, children: [h("option", { value: "", children: "Pick" })].concat(RECEIPT_FROM.map((option) => h("option", { value: option, children: option }, option))).concat([h("option", { value: "__custom", children: "Write your own\u2026" })]) }),
+          customFrom ? h("input", { type: "text", placeholder: "Type where it came from", value: draft.from || "", onChange: (event) => setField("from", event.target.value) }) : null
+        ] }),
+        hs("label", { className: "lt-owner-field", children: [
+          h("span", { children: "Received by" }),
+          hs("select", { value: customBy ? "__custom" : draft.by || "", onChange: (event) => {
+            const next = event.target.value;
+            if (next === "__custom") {
+              setCustomBy(true);
+              setField("by", "");
+            } else {
+              setCustomBy(false);
+              setField("by", next);
+            }
+          }, children: [h("option", { value: "", children: "Pick" })].concat(RECEIPT_BY.map((option) => h("option", { value: option, children: option }, option))).concat([h("option", { value: "__custom", children: "Write your own\u2026" })]) }),
+          customBy ? h("input", { type: "text", placeholder: "Type who received it", value: draft.by || "", onChange: (event) => setField("by", event.target.value) }) : null
+        ] })
+      ] }),
+      h("span", { className: "file-control-label", children: "Link material" }),
+      h("div", { className: "lt-owner-table", children: (draft.items || []).map((row, index) => itemField(row, index)) }),
+      hs("div", { className: "hub-actions", children: [
+        h(ne2, { variant: "secondary", onClick: addRow, children: "+ Add material" }),
+        h(ne2, { variant: "secondary", onClick: () => { setImporting(!importing); setParsed(null); }, children: importing ? "Hide SF6 import" : "+ Import from SF6" }),
+        h(ne2, { variant: "primary", onClick: save, disabled: busy, children: "Save material" })
+      ] }),
+      importing ? importPanel : null
+    ] });
+    return h("section", { className: "lt-details lt-owner-list", children: [
+      hs("div", { className: "lt-details-head", children: [
+        h("p", { className: "lt-details-title", children: "Material" }),
+        editable ? h("button", { type: "button", className: "lt-details-edit", onClick: editing ? cancel : start, children: editing ? "Cancel" : "Edit" }) : null
+      ] }),
+      h("p", { className: "lt-hint", children: "Everyone can see this \xB7 the receipt header, then the Link material. Radio comes next." }),
+      editing && draft ? editor : hs("div", { className: "hub-form", children: [
+        facts,
+        readBlock("Link material", rows, "Nothing recorded yet."),
+        readBlock("Radio material", radio, "Nothing recorded yet. The Radio fields come next.")
+      ] })
+    ] });
+  }
+  function RolloutView({ rollout, editable, catalog, onSave, onBack }) {
+    const h = import_jsx_runtime28.jsx;
+    const hs = import_jsx_runtime28.jsxs;
     const facts = [
       ["Company", rollout.company],
       ["Region", rollout.region],
@@ -16508,14 +16725,15 @@ ${xrefAt}
       ["Sharing", rollout.sharing]
     ];
     const title = [rollout.site, rollout.facing].filter(Boolean).join("-") || "Rollout";
-    return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title, sub: "Rollout" }),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-form", children: facts.map((pair) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "file-control-label", children: pair[0] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
-        ] }, pair[0])) })
+    return hs(cu, { children: [
+      h(Band, { title, sub: "Rollout" }),
+      hs("div", { className: "lt-body", children: [
+        h("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
+        h("div", { className: "hub-form", children: facts.map((pair) => hs("div", { className: "hub-form-block", children: [
+          h("span", { className: "file-control-label", children: pair[0] }),
+          h("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
+        ] }, pair[0])) }),
+        h(RolloutMaterial, { rollout, editable, catalog, onSave })
       ] })
     ] });
   }
@@ -16936,7 +17154,7 @@ ${xrefAt}
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-body", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: goHome, children: "\u2190 All links" }) })
         ] });
       }
-      return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(RolloutView, { rollout: item, onBack: goHome });
+      return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(RolloutView, { rollout: item, editable, catalog, onSave: (patch) => rolloutsEdits.update(item.id, patch), onBack: goHome });
     }
     if (view.name === "tracker") {
       const link = links.find((entry) => entry.id === view.id);
