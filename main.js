@@ -16123,7 +16123,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "120";
+  var BUILD_STAMP = "121";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16603,8 +16603,9 @@ ${xrefAt}
     const receipt = rollout.receipt || {};
     const items = Array.isArray(rollout.linkItems) ? rollout.linkItems : [];
     const radio = Array.isArray(rollout.radioItems) ? rollout.radioItems : [];
-    const [editing, setEditing] = (0, import_react31.useState)(false);
-    const [draft, setDraft] = (0, import_react31.useState)(null);
+    const clean = (list) => list.filter((row) => String(row.item || "").trim() !== "").map((row) => ({ item: row.item || "", qty: row.qty || "" }));
+    const build = () => ({ date: receipt.date || "", from: receipt.from || "", by: receipt.by || "", items: clean(items), radio: clean(radio) });
+    const [draft, setDraft] = (0, import_react31.useState)(editable ? build() : null);
     const [customFrom, setCustomFrom] = (0, import_react31.useState)(false);
     const [customBy, setCustomBy] = (0, import_react31.useState)(false);
     const [importing, setImporting] = (0, import_react31.useState)(false);
@@ -16614,26 +16615,28 @@ ${xrefAt}
     const [pdfNote, setPdfNote] = (0, import_react31.useState)("");
     const [missing, setMissing] = (0, import_react31.useState)([]);
     const [busy, setBusy] = (0, import_react31.useState)(false);
+    const [savedAt, setSavedAt] = (0, import_react31.useState)("");
     const groups = hardwareGroups(catalog);
-    const start = () => {
-      setDraft({ date: receipt.date || "", from: receipt.from || "", by: receipt.by || "", items: items.map((row) => ({ item: row.item || "", qty: row.qty || "" })) });
+    const sig = JSON.stringify([receipt.date || "", receipt.from || "", receipt.by || "", items, radio]);
+    (0, import_react31.useEffect)(() => {
+      if (!editable) return;
+      setDraft(build());
       setCustomFrom(Boolean(receipt.from) && RECEIPT_FROM.indexOf(receipt.from) < 0);
       setCustomBy(Boolean(receipt.by) && RECEIPT_BY.indexOf(receipt.by) < 0);
-      setEditing(true);
-    };
-    const cancel = () => {
-      setEditing(false);
-      setDraft(null);
+    }, [sig]);
+    const setField = (key, value) => setDraft((prev) => prev ? { ...prev, [key]: value } : prev);
+    const setRow = (listKey, index, key, value) => setDraft((prev) => prev ? { ...prev, [listKey]: prev[listKey].map((row, i) => i === index ? { ...row, [key]: value } : row) } : prev);
+    const addRow = (listKey) => setDraft((prev) => prev ? { ...prev, [listKey]: prev[listKey].concat([{ item: "", qty: "" }]) } : prev);
+    const removeRow = (listKey, index) => setDraft((prev) => prev ? { ...prev, [listKey]: prev[listKey].filter((row, i) => i !== index) } : prev);
+    const undo = () => {
+      setDraft(build());
       setImporting(false);
       setParsed(null);
       setRawText("");
       setPdfNote("");
       setMissing([]);
+      setSavedAt("");
     };
-    const setField = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
-    const setItem = (index, key, value) => setDraft((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, [key]: value } : row) }));
-    const addRow = () => setDraft((prev) => ({ ...prev, items: [...prev.items, { item: "", qty: "" }] }));
-    const removeRow = (index) => setDraft((prev) => ({ ...prev, items: prev.items.filter((row, i) => i !== index) }));
     const readSf6 = (text) => {
       const answer = parseSf6Material(text, catalog);
       setParsed(answer.rows || []);
@@ -16643,6 +16646,7 @@ ${xrefAt}
       const lines = parsed || [];
       if (!lines.length) return;
       setDraft((prev) => {
+        if (!prev) return prev;
         const kept = (prev.items || []).filter((row) => String(row.item || "").trim() !== "");
         return { ...prev, items: mergeMaterialRows(kept.concat(lines.map((line) => ({ item: line.item, qty: line.qty || "" })))) };
       });
@@ -16653,49 +16657,42 @@ ${xrefAt}
       setMissing([]);
     };
     const save = async () => {
+      if (!draft) return;
       setBusy(true);
       await onSave({
         receipt: { date: draft.date || "", from: draft.from || "", by: draft.by || "" },
-        linkItems: mergeMaterialRows(draft.items || [])
+        linkItems: mergeMaterialRows(clean(draft.items || [])),
+        radioItems: mergeMaterialRows(clean(draft.radio || []))
       });
       setBusy(false);
-      cancel();
+      setSavedAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
     };
-    const itemField = (row, index) => {
+    const itemField = (listKey, row, index, label) => {
       const known = groups.some((group) => group.items.some((entry) => entry.code === row.item));
       const isCustom = Boolean(row.item) && !known;
       return hs("div", { className: "lt-owner-item", children: [
         hs("label", { className: "lt-owner-field", children: [
-          h("span", { children: "Huawei material" }),
+          h("span", { children: label }),
           hs("select", { value: isCustom ? "__custom" : row.item || "", onChange: (event) => {
             const next = event.target.value;
-            setItem(index, "item", next === "__custom" ? "" : next);
+            setRow(listKey, index, "item", next === "__custom" ? "" : next);
           }, children: [
-            h("option", { value: "", children: "Pick Huawei material" }),
+            h("option", { value: "", children: "Pick material" }),
             groups.map((group) => h("optgroup", { label: `Huawei material \xB7 ${group.label}`, children: group.items.map((entry) => h("option", { value: entry.code, children: entry.unit === "Meter" ? `${entry.code} \xB7 ${entry.unit}` : entry.code }, entry.code)) }, group.label)),
             h("option", { value: "__custom", children: "Write your own\u2026" })
           ] }),
-          isCustom ? h("input", { type: "text", placeholder: "Type the material", value: row.item || "", onChange: (event) => setItem(index, "item", event.target.value) }) : null
+          isCustom ? h("input", { type: "text", placeholder: "Type the material", value: row.item || "", onChange: (event) => setRow(listKey, index, "item", event.target.value) }) : null
         ] }),
         h("label", { className: "lt-owner-field", children: [
           h("span", { children: "Qty" }),
-          h("input", { type: "text", value: row.qty || "", onChange: (event) => setItem(index, "qty", event.target.value) })
+          h("input", { type: "text", value: row.qty || "", onChange: (event) => setRow(listKey, index, "qty", event.target.value) })
         ] }),
-        h("button", { type: "button", className: "lt-owner-del", onClick: () => removeRow(index), children: "\xD7" })
-      ] }, index);
+        h("button", { type: "button", className: "lt-owner-del", onClick: () => removeRow(listKey, index), children: "\xD7" })
+      ] }, `${listKey}-${index}`);
     };
     const readBlock = (title, list, empty) => hs("div", { className: "hub-form-block", children: [
       h("span", { className: "file-control-label", children: title }),
-      list.length ? h("div", { className: "lt-owner-table", children: list.map((row, index) => hs("div", { className: "lt-owner-item", children: [
-        hs("label", { className: "lt-owner-field", children: [
-          h("span", { children: "Huawei material" }),
-          h("input", { type: "text", value: row.item || "", readOnly: true, disabled: true })
-        ] }),
-        hs("label", { className: "lt-owner-field", children: [
-          h("span", { children: "Qty" }),
-          h("input", { type: "text", value: row.qty || "", readOnly: true, disabled: true })
-        ] })
-      ] }, index)) }) : h("p", { className: "lt-hint", children: empty })
+      list.length ? h("div", { className: "lt-owner-table", children: list.map((row, index) => hs("p", { className: "lt-fact-value", children: [row.item || "\u2014", row.qty ? ` \xD7 ${row.qty}` : ""].join("") }, index)) }) : h("p", { className: "lt-hint", children: empty })
     ] });
     const rows = items.filter((row) => String(row.item || "").trim() !== "");
     const facts = h("div", { className: "lt-fact-grid", children: [["Date received", receipt.date || "Not set"], ["Received from", receipt.from || "Not set"], ["Received by", receipt.by || "Not set"]].map(([label, value]) => hs("div", { className: "lt-fact", children: [
@@ -16720,8 +16717,8 @@ ${xrefAt}
               setPdfBusy(true);
               try {
                 const answer = await pdfTextOf(file);
-                const clean = answer.text.replace(/\s+/g, " ").trim();
-                if (clean.length < 20) {
+                const clean2 = answer.text.replace(/\s+/g, " ").trim();
+                if (clean2.length < 20) {
                   setParsed(null);
                   setRawText("");
                   setPdfNote("scan");
@@ -16791,24 +16788,33 @@ ${xrefAt}
         ] })
       ] }),
       h("span", { className: "file-control-label", children: "Link material" }),
-      h("div", { className: "lt-owner-table", children: (draft.items || []).map((row, index) => itemField(row, index)) }),
+      h("div", { className: "lt-owner-table", children: (draft.items || []).length ? (draft.items || []).map((row, index) => itemField("items", row, index, "Huawei material")) : h("p", { className: "lt-hint", children: "No link material yet \u2014 add a line below." }) }),
       hs("div", { className: "hub-actions", children: [
-        h(ne2, { variant: "secondary", onClick: addRow, children: "+ Add material" }),
-        h(ne2, { variant: "secondary", onClick: () => { setImporting(!importing); setParsed(null); }, children: importing ? "Hide SF6 import" : "+ Import from SF6" }),
-        h(ne2, { variant: "primary", onClick: save, disabled: busy, children: "Save material" })
+        h(ne2, { variant: "secondary", onClick: () => addRow("items"), children: "+ Add link material" }),
+        h(ne2, { variant: "secondary", onClick: () => { setImporting(!importing); setParsed(null); }, children: importing ? "Hide SF6 import" : "+ Import from SF6" })
       ] }),
-      importing ? importPanel : null
+      importing ? importPanel : null,
+      h("span", { className: "file-control-label", children: "Radio material" }),
+      h("div", { className: "lt-owner-table", children: (draft.radio || []).length ? (draft.radio || []).map((row, index) => itemField("radio", row, index, "Radio material")) : h("p", { className: "lt-hint", children: "No radio material yet \u2014 add a line below." }) }),
+      hs("div", { className: "hub-actions", children: [
+        h(ne2, { variant: "secondary", onClick: () => addRow("radio"), children: "+ Add radio material" })
+      ] }),
+      hs("div", { className: "hub-actions", children: [
+        h(ne2, { variant: "primary", onClick: save, disabled: busy, children: busy ? "Saving\u2026" : "Save material" }),
+        h(ne2, { variant: "secondary", onClick: undo, children: "Undo changes" }),
+        savedAt ? h("span", { className: "lt-hint", children: `Saved ${savedAt}` }) : null
+      ] })
     ] });
     return h("section", { className: "lt-details lt-owner-list", children: [
       hs("div", { className: "lt-details-head", children: [
         h("p", { className: "lt-details-title", children: "Material" }),
-        editable ? h("button", { type: "button", className: "lt-details-edit", onClick: editing ? cancel : start, children: editing ? "Cancel" : "Edit" }) : null
+        editable ? h("span", { className: "lt-hint", children: "Type and press Save material" }) : null
       ] }),
-      h("p", { className: "lt-hint", children: "Everyone can see this \xB7 the receipt header, then the Link material. Radio comes next." }),
-      editing && draft ? editor() : hs("div", { className: "hub-form", children: [
+      h("p", { className: "lt-hint", children: "Everyone can see this \xB7 the receipt header, then the Link material and the Radio material." }),
+      editable && draft ? editor() : hs("div", { className: "hub-form", children: [
         facts,
         readBlock("Link material", rows, "Nothing recorded yet."),
-        readBlock("Radio material", radio, "Nothing recorded yet. The Radio fields come next.")
+        readBlock("Radio material", radio, "Nothing recorded yet.")
       ] })
     ] });
   }
