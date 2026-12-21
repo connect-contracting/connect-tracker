@@ -14302,7 +14302,7 @@ ${xrefAt}
       mmu: grab(/MMU Type\(For TN\) (\S+) (\S+)/),
       cable: grab(/Cable Length ([\d.]*) ?([\d.]*) ?Magazine Quantity/),
       subBand: grab(/SUB-BAND ([A-Z])/),
-      band: grab(/Band Active (\d+)/),
+      band: grab(/Band Active (\d+) (\d+)/),
       size: grab(/Primary Anttena \(Dish\) Model \S+ \S+ Gain \S+ \S+ Height \S+ \S+ Size ([\d.]+) ([\d.]+)/)
     };
   }
@@ -14322,12 +14322,13 @@ ${xrefAt}
       });
       counts.forEach((count, raw) => rows.push(resolve(raw, count)));
     };
-    const band = (fields.band && fields.band[0]) || ((fields.tx || []).map((value) => (value.match(/_(\d+)G_/) || [])[1]).find(Boolean)) || "";
+    const band = ((fields.tx || []).map((value) => (value.match(/_(\d+)G_/) || [])[1]).find(Boolean)) || (fields.band && fields.band[1]) || (fields.band && fields.band[0]) || "";
     const subBand = (fields.subBand && fields.subBand[0]) || "";
     const antennaSize = (fields.size && fields.size[0]) || "";
     push(fields.antenna, "Primary antenna", (raw, count) => {
       const match = /^A(\d+)D(\d+)/i.exec(raw);
-      const sizeDigits = antennaSize ? String(Math.round(Number(antennaSize) * 100)).padStart(2, "0") : match ? match[2] : "";
+      const sizeNumber = Number(antennaSize) || 0;
+      const sizeDigits = sizeNumber ? sizeNumber < 1 ? `0${String(Math.round(sizeNumber * 10))}` : String(sizeNumber) : match ? match[2] : "";
       const candidates = [];
       if (match) {
         const candidate = `A${match[1]}GD${sizeDigits}`;
@@ -15861,7 +15862,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "73";
+  var BUILD_STAMP = "74";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
