@@ -14750,7 +14750,7 @@ ${xrefAt}
     const amount = Number(String(r.amount || "").replace(/[^0-9.]/g, "")) || 0;
     const state = MONEY_STATES.indexOf(r.moneyState) >= 0 ? r.moneyState : "due";
     const due = dueOf(r.fac || "");
-    return { amount, state, due, late: state === "paid" ? 0 : daysLate(due), start: r.start || "", end: r.end || "", fac: r.fac || "" };
+    return { amount, state, due, late: state === "paid" ? 0 : daysLate(due), start: r.start || "", end: r.end || "", acceptance: r.acceptance || "", fac: r.fac || "" };
   }
   function DateField({ label, value, onChange }) {
     return (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
@@ -14765,12 +14765,12 @@ ${xrefAt}
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const [busy, setBusy] = (0, import_react30.useState)(false);
     const current = moneyOf(record);
-    const view = draft || { start: current.start, end: current.end, fac: current.fac, amount: record && record.amount ? String(record.amount) : "", state: current.state };
+    const view = draft || { start: current.start, end: current.end, acceptance: current.acceptance, fac: current.fac, amount: record && record.amount ? String(record.amount) : "", state: current.state };
     const set = (key, value) => setDraft({ ...view, [key]: value });
     const due = dueOf(view.fac);
     const save = async () => {
       setBusy(true);
-      await onSave({ start: view.start, end: view.end, fac: view.fac, amount: view.amount.trim(), moneyState: view.state });
+      await onSave({ start: view.start, end: view.end, acceptance: view.acceptance, fac: view.fac, amount: view.amount.trim(), moneyState: view.state });
       setBusy(false);
       setDraft(null);
     };
@@ -14781,6 +14781,7 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
           (0, import_jsx_runtime27.jsx)(DateField, { label: "Action start", value: view.start, onChange: (value) => set("start", value) }),
           (0, import_jsx_runtime27.jsx)(DateField, { label: "Action end", value: view.end, onChange: (value) => set("end", value) }),
+          (0, import_jsx_runtime27.jsx)(DateField, { label: "Acceptance & clearance", value: view.acceptance, onChange: (value) => set("acceptance", value) }),
           (0, import_jsx_runtime27.jsx)(DateField, { label: "FAC", value: view.fac, onChange: (value) => set("fac", value) }),
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: "Due (FAC + 60)" }),
@@ -15948,7 +15949,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "89";
+  var BUILD_STAMP = "90";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
