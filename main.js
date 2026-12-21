@@ -14107,6 +14107,10 @@ ${xrefAt}
     if (head) out.push(head);
     return out;
   }
+  function rolloutTitle(item) {
+    const head = [item && item.site, item && item.facing].filter(Boolean).join("-");
+    return head ? `${head} RO` : "Rollout";
+  }
   function Choice({ label, value, options, set, placeholder, allowEmpty }) {
     const known = value === "" ? Boolean(allowEmpty) : options.indexOf(value) >= 0;
     const [typing, setTyping] = (0, import_react30.useState)(false);
@@ -16119,7 +16123,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "114";
+  var BUILD_STAMP = "115";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16171,7 +16175,7 @@ ${xrefAt}
     const archived = (0, import_react31.useMemo)(() => {
       const out = [];
       for (const link of links) if (link.archivedAt) out.push({ kind: "link", id: link.id, title: link.title || "Link", meta: [link.company, link.region, link.hub].filter(Boolean).join(" \xB7 "), at: link.archivedAt });
-      for (const item of rollouts) if (item.archivedAt) out.push({ kind: "rollout", id: item.id, title: `${item.site || "SITE"}-${item.facing || "FACING"}`, meta: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 "), at: item.archivedAt });
+      for (const item of rollouts) if (item.archivedAt) out.push({ kind: "rollout", id: item.id, title: rolloutTitle(item), meta: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 "), at: item.archivedAt });
       return out.sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
     }, [links, rollouts]);
     const [query, setQuery] = (0, import_react31.useState)("");
@@ -16510,7 +16514,7 @@ ${xrefAt}
         activeRollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: activeRollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: `${item.site || "SITE"}-${item.facing || "FACING"}` }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: rolloutTitle(item) }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 ") }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, item.siteType, item.sharing, item.taskOwner ? `Task owner ${item.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") })
             ] }),
@@ -16782,7 +16786,7 @@ ${xrefAt}
       ["Sharing", rollout.sharing],
       ["Task owner", rollout.taskOwner]
     ];
-    const title = [rollout.site, rollout.facing].filter(Boolean).join("-") || "Rollout";
+    const title = rolloutTitle(rollout);
     return hs(cu, { children: [
       h(Band, { title, sub: "Rollout" }),
       hs("div", { className: "lt-body", children: [
