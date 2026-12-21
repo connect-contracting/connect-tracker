@@ -14445,6 +14445,25 @@ ${xrefAt}
       rows.push({ item: "CBL-IF", qty: "300", source: "Standard 300 m (cable length empty in the SF6)" });
       missing.push("Cable length was empty, so 300 m was added \u2014 change the quantity if the site is different");
     }
+    const looksLikeCode = (value) => {
+      const text2 = String(value || "").trim();
+      if (!text2) return false;
+      if (known.has(text2.toUpperCase())) return true;
+      if (text2.length > 24) return false;
+      if (!/\d/.test(text2)) return false;
+      return /^[A-Za-z0-9][A-Za-z0-9 .\-\/_]*$/.test(text2);
+    };
+    const keptRows = [];
+    rows.forEach((row) => {
+      if (looksLikeCode(row.item)) {
+        keptRows.push(row);
+        return;
+      }
+      const label = String(row.item || "").trim();
+      if (label) missing.push(`Skipped "${label}" \u2014 not a material code`);
+    });
+    rows.length = 0;
+    keptRows.forEach((row) => rows.push(row));
     const seen = /* @__PURE__ */ new Set();
     rows.forEach((row) => seen.add(String(row.item || "").toUpperCase()));
     String(text || "").split(/\r?\n/).forEach((line) => {
@@ -16123,7 +16142,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "122";
+  var BUILD_STAMP = "123";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
