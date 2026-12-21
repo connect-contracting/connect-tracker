@@ -14177,28 +14177,32 @@ ${xrefAt}
     }, [load]);
     return { record, ready, load };
   }
-  function OwnerTeam({ owner, onSave }) {
+  function OwnerTeam({ owner, link, editable, onSave }) {
     const [editing, setEditing] = (0, import_react30.useState)(false);
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const record = (owner && owner.record) || {};
+    const current = {
+      coordinator: (link && link.coordinator) || record.coordinator || "",
+      siteEng: (link && link.siteEng) || record.siteEng || ""
+    };
     const rows = [
-      ["Coordinator", record.coordinator || "Not set"],
-      ["Site Eng", record.siteEng || "Not set"]
+      ["Coordinator", current.coordinator || "Not set"],
+      ["Site Eng", current.siteEng || "Not set"]
     ];
     const start = () => {
-      setDraft({ coordinator: record.coordinator || "", siteEng: record.siteEng || "" });
+      setDraft({ coordinator: current.coordinator, siteEng: current.siteEng });
       setEditing(true);
     };
     const set = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
     const save = () => {
-      onSave({ coordinator: draft.coordinator.trim(), siteEng: draft.siteEng.trim() });
+      onSave({ coordinator: (draft.coordinator || "").trim(), siteEng: (draft.siteEng || "").trim() });
       setEditing(false);
       setDraft(null);
     };
     return (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner", children: [
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Owner only \xB7 team" }),
-        (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-details-edit", onClick: editing ? () => { setEditing(false); setDraft(null); } : start, children: editing ? "Cancel" : "Edit" })
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Team" }),
+        editable ? (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-details-edit", onClick: editing ? () => { setEditing(false); setDraft(null); } : start, children: editing ? "Cancel" : "Edit" }) : null
       ] }),
       editing && draft ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form", children: [
         (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
@@ -14209,23 +14213,10 @@ ${xrefAt}
       ] }) : (0, import_jsx_runtime27.jsx)("dl", { className: "lt-facts", children: rows.map(([label, value]) => (0, import_jsx_runtime27.jsxs)("div", { children: [
         (0, import_jsx_runtime27.jsx)("dt", { children: label }),
         (0, import_jsx_runtime27.jsx)("dd", { children: value })
-      ] }, label)) }),
-      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Names stay on the owner page only. The contractor link never loads this." })
+      ] }, label)) })
     ] });
   }
-  var MATERIAL_COLUMNS = [
-    { key: "item", label: "Huawei material", type: "material" },
-    { key: "qty", label: "Qty", type: "text" },
-    { key: "from", label: "Received from", type: "select", options: ["Connect WH", "General contractor", "On site"] },
-    { key: "date", label: "Date", type: "date" },
-    { key: "by", label: "Received by", type: "text" }
-  ];
-  var DISMANTLE_COLUMNS = [
-    { key: "item", label: "What was removed", type: "text" },
-    { key: "qty", label: "Qty", type: "text" },
-    { key: "toConnect", label: "Back to Connect WH", type: "date" },
-    { key: "toContractor", label: "Back to contractor WH", type: "date" }
-  ];
+
   function OwnerList({ title, hint, columns, rows, addLabel, onSave, catalog }) {
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const [busy, setBusy] = (0, import_react30.useState)(false);
@@ -14584,7 +14575,7 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)("dt", { children: label }),
         (0, import_jsx_runtime27.jsx)("dd", { children: value })
       ] }, label)) }),
-      editable ? (0, import_jsx_runtime27.jsx)(OwnerTeam, { owner, onSave: onSaveOwner }) : null
+      (0, import_jsx_runtime27.jsx)(OwnerTeam, { owner, link, editable, onSave: onSaveOwner })
     ] });
   }
   var PAGE_URL = "https://www.connect-cont.com/connect-tracker/";
@@ -15346,7 +15337,7 @@ ${xrefAt}
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); }, onSave: (props) => linkEdits.update(link.id, props) }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); linkEdits.update(link.id, { coordinator: patch.coordinator || "", siteEng: patch.siteEng || "" }); }, onSave: (props) => linkEdits.update(link.id, props) }),
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Material", hint: "Owner only \xB7 what arrived on the link, from which store, when and who received it.", columns: MATERIAL_COLUMNS, rows: (owner.record && owner.record.material) || [], addLabel: "+ Add material", catalog, onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { material: rows } }).then(() => owner.load()) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoneyLines, { record: owner.record, catalog, onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { lines, cost } }).then(() => owner.load()) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoney, { record: owner.record, onSave: (patch) => window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()) }) : null,
@@ -15512,7 +15503,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "67";
+  var BUILD_STAMP = "68";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
