@@ -16096,7 +16096,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "96";
+  var BUILD_STAMP = "97";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -16292,14 +16292,14 @@ ${xrefAt}
         ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-section", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("h2", { children: [
-            "Link trackers ",
+            "Actions ",
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: rows.length })
           ] }),
-          editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-new", onClick: onNew, children: "+ New link" }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-viewonly", children: "View only" })
+          editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-new", onClick: onNew, children: "+ New action" }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-viewonly", children: "View only" })
         ] }),
         links.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-empty", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-title", children: "No links yet" }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-text", children: editable ? "Tap New link to set up your first tracker." : "No trackers have been shared on this page yet." })
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-text", children: editable ? "Tap New action to set up the first one." : "Nothing has been shared on this page yet." })
         ] }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
           overdue.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "hub-overdue", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-overdue-head", children: [
@@ -16534,7 +16534,7 @@ ${xrefAt}
       )) })
     ] });
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "New link", sub: "Fill it once, get a tracker" }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "New action", sub: "Fill it once, get the tracker" }),
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form", children: [
@@ -16562,7 +16562,7 @@ ${xrefAt}
   function CompanyActions({ companies, actionsFor, onSetActions }) {
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("details", { className: "hub-config", children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("summary", { children: "Company actions" }),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Tap an action to allow or block it for a company. New link only offers the allowed ones." }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Tap an action to allow or block it for a company. New action only offers the allowed ones." }),
       companies.map((name) => {
         const allowed = actionsFor(name);
         return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-config-row", children: [
