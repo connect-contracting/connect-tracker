@@ -16149,7 +16149,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "130";
+  var BUILD_STAMP = "131";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -16948,7 +16948,7 @@ ${xrefAt}
       h("div", { className: "dash-track", children: h("span", { style: { width: `${done * 100 / ROLLOUT_STAGES.length}%` } }) }),
       h("div", { className: "lt-owner-table", children: ROLLOUT_STAGES.map((stage, index) => hs("div", { className: "lt-owner-row", children: [
         h("div", { children: h("p", { className: "hub-config-name", children: `${index + 1}. ${stage.label}` }) }),
-        editable ? h("select", { value: valueOf(stage.id), onChange: (event) => setStage(stage.id, event.target.value), children: STAGE_STATUS.map((option) => h("option", { value: option, children: STAGE_LABEL[option] }, option)) }) : h("span", { className: "hub-status-pill", children: STAGE_LABEL[valueOf(stage.id)] })
+        editable ? h("select", { value: valueOf(stage.id), style: { width: "180px" }, onChange: (event) => setStage(stage.id, event.target.value), children: STAGE_STATUS.map((option) => h("option", { value: option, children: STAGE_LABEL[option] }, option)) }) : h("span", { className: "hub-status-pill", children: STAGE_LABEL[valueOf(stage.id)] })
       ] }, stage.id)) })
     ] });
   }
