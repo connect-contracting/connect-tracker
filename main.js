@@ -14286,16 +14286,89 @@ ${xrefAt}
     }
     return { text: lines.join("\n"), pages: doc.numPages };
   }
-  function parseSf6Text(text, catalog) {
+  function sf6Fields(text) {
+    const flat = String(text || "").replace(/\s+/g, " ");
+    const grab = (re) => {
+      const m = flat.match(re);
+      return m ? m.slice(1).map((value) => String(value || "").trim()) : null;
+    };
+    return {
+      flat,
+      siteIds: grab(/Site Id (\S+) (\S+)/),
+      antenna: grab(/Primary Anttena \(Dish\) Model (\S+) (\S+)/),
+      odu: grab(/ODU Type (\S+) (\S+)/),
+      tx: grab(/TX Type (\S+) (\S+)/),
+      magazine: grab(/Magazine Type (\S+) (\S+)/),
+      mmu: grab(/MMU Type\(For TN\) (\S+) (\S+)/),
+      cable: grab(/Cable Length ([\d.]*) ?([\d.]*) ?Magazine Quantity/),
+      subBand: grab(/SUB-BAND ([A-Z])/),
+      band: grab(/Band Active (\d+)/),
+      size: grab(/Primary Anttena \(Dish\) Model \S+ \S+ Gain \S+ \S+ Height \S+ \S+ Size ([\d.]+) ([\d.]+)/)
+    };
+  }
+  function parseSf6Material(text, catalog) {
     const groups = hardwareGroups(catalog);
-    const known = /* @__PURE__ */ new Set();
-    groups.forEach((group) => group.items.forEach((entry) => known.add(String(entry.code).toUpperCase())));
-    const found = /* @__PURE__ */ new Map();
+    const known = /* @__PURE__ */ new Map();
+    groups.forEach((group) => group.items.forEach((entry) => known.set(String(entry.code).toUpperCase(), entry)));
+    const fields = sf6Fields(text);
+    const rows = [];
+    const missing = [];
+    const push = (values, source, resolve) => {
+      const counts = /* @__PURE__ */ new Map();
+      (values || []).forEach((value) => {
+        const clean = String(value || "").trim();
+        if (!clean || clean === "\u2014") return;
+        counts.set(clean, (counts.get(clean) || 0) + 1);
+      });
+      counts.forEach((count, raw) => rows.push(resolve(raw, count)));
+    };
+    const band = (fields.band && fields.band[0]) || ((fields.tx || []).map((value) => (value.match(/_(\d+)G_/) || [])[1]).find(Boolean)) || "";
+    const subBand = (fields.subBand && fields.subBand[0]) || "";
+    const antennaSize = (fields.size && fields.size[0]) || "";
+    push(fields.antenna, "Primary antenna", (raw, count) => {
+      const match = /^A(\d+)D(\d+)/i.exec(raw);
+      const sizeDigits = antennaSize ? String(Math.round(Number(antennaSize) * 100)).padStart(2, "0") : match ? match[2] : "";
+      const candidates = [];
+      if (match) {
+        const candidate = `A${match[1]}GD${sizeDigits}`;
+        if (known.has(candidate.toUpperCase())) candidates.push(candidate);
+        const alt = `A${match[1]}GS${sizeDigits}`;
+        if (known.has(alt.toUpperCase())) candidates.push(alt);
+      }
+      if (candidates.length === 1) return { item: candidates[0], qty: String(count), source: `Primary antenna ${raw}` };
+      return { item: candidates.length ? candidates[0] : raw, qty: String(count), source: `Primary antenna ${raw}`, candidates: candidates.length ? candidates : null, unknown: !candidates.length };
+    });
+    push(fields.odu, "ODU type", (raw, count) => {
+      const isE = /^XMC3E$/i.test(raw);
+      const family = isE ? "XMC-3E-" : "XMC-3 ";
+      const suffix = subBand === "L" ? "LO" : subBand === "H" ? "HI" : "";
+      const prefix = `${family}${band}G-${suffix}`.toUpperCase();
+      const candidates = Array.from(known.keys()).filter((code) => code.indexOf(prefix) === 0);
+      if (candidates.length === 1) return { item: candidates[0], qty: String(count), source: `ODU type ${raw} \xB7 band ${band}G${suffix ? ` \xB7 sub-band ${subBand}` : ""}` };
+      if (candidates.length > 1) return { item: candidates[0], qty: String(count), source: `ODU type ${raw} \xB7 band ${band}G${suffix ? ` \xB7 sub-band ${subBand}` : ""}`, candidates };
+      const loose = Array.from(known.keys()).filter((code) => code.indexOf(`${band}G-`) > -1 && code.indexOf(isE ? "XMC-3E" : "XMC-3 ") === 0);
+      if (loose.length) return { item: loose[0], qty: String(count), source: `ODU type ${raw} \xB7 band ${band}G`, candidates: loose };
+      return { item: raw, qty: String(count), source: `ODU type ${raw}`, unknown: true };
+    });
+    push(fields.magazine, "Magazine type", (raw, count) => {
+      if (known.has(raw.toUpperCase())) return { item: raw.toUpperCase(), qty: String(count), source: `Magazine type ${raw}` };
+      return { item: raw, qty: String(count), source: `Magazine type ${raw}`, unknown: true };
+    });
+    push(fields.mmu, "MMU type", (raw, count) => {
+      if (known.has(raw.toUpperCase())) return { item: raw.toUpperCase(), qty: String(count), source: `MMU type ${raw}` };
+      return { item: raw, qty: String(count), source: `MMU type ${raw}`, unknown: true };
+    });
+    const cableLength = (fields.cable || []).reduce((total, value) => total + (Number(value) || 0), 0);
+    if (cableLength > 0) rows.push({ item: "CBL-IF", qty: String(cableLength), source: "Cable length (metres)" });
+    else missing.push("Cable length is empty in the SF6");
+    if (!(fields.antenna || []).some(Boolean)) missing.push("Primary antenna model is empty");
+    const seen = /* @__PURE__ */ new Set();
+    rows.forEach((row) => seen.add(String(row.item || "").toUpperCase()));
     String(text || "").split(/\r?\n/).forEach((line) => {
       const tokens = line.replace(/[|,;\t]+/g, " ").split(/\s+/).filter(Boolean);
       for (let i = 0; i < tokens.length; i += 1) {
         const code = tokens[i].toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
-        if (!code || !known.has(code)) continue;
+        if (!code || !known.has(code) || seen.has(code)) continue;
         let qty = "";
         for (let j = i + 1; j < Math.min(tokens.length, i + 5); j += 1) {
           const number = tokens[j].replace(/,/g, "");
@@ -14304,14 +14377,14 @@ ${xrefAt}
             break;
           }
         }
-        const previous = found.get(code);
-        if (!previous) found.set(code, { item: code, qty });
-        else if (qty) previous.qty = String((Number(previous.qty) || 0) + (Number(qty) || 0));
+        seen.add(code);
+        rows.push({ item: code, qty, source: "Listed in the SF6" });
         break;
       }
     });
-    return Array.from(found.values());
+    return { rows, missing };
   }
+
   function OwnerReceipts({ record, catalog, onSave }) {
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const [busy, setBusy] = (0, import_react30.useState)(false);
@@ -14321,14 +14394,16 @@ ${xrefAt}
     const [parsed, setParsed] = (0, import_react30.useState)(null);
     const [pdfBusy, setPdfBusy] = (0, import_react30.useState)(false);
     const [pdfNote, setPdfNote] = (0, import_react30.useState)("");
+    const [missing, setMissing] = (0, import_react30.useState)([]);
     const list = draft || receiptsOf(record);
     const blankReceipt = () => ({ date: "", from: "", by: "", items: [{ item: "", qty: "" }] });
     const setField = (index, key, value) => setDraft(list.map((r, i) => i === index ? { ...r, [key]: value } : r));
     const setItem = (index, itemIndex, key, value) => setDraft(list.map((r, i) => i !== index ? r : { ...r, items: (r.items || []).map((it, j) => j === itemIndex ? { ...it, [key]: value } : it) }));
     const addReceipt = () => setDraft([...list, blankReceipt()]);
     const readSf6 = (text) => {
-      const found = parseSf6Text(text, catalog);
-      setParsed(found);
+      const answer = parseSf6Material(text, catalog);
+      setParsed(answer.rows);
+      setMissing(answer.missing || []);
       if (!draft) setDraft(list.length ? list : [blankReceipt()]);
     };
     const applyParsed = () => {
@@ -14439,14 +14514,16 @@ ${xrefAt}
           (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: parsed.length ? `Found ${parsed.length} material line(s). Check them, then add them to the receipt and fix any quantity before saving.` : "No known Huawei code found in that text." }),
           parsed.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: parsed.map((line, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-item", children: [
             (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-              (0, import_jsx_runtime27.jsx)("span", { children: "Huawei material" }),
-              (0, import_jsx_runtime27.jsx)("input", { type: "text", value: line.item, readOnly: true, disabled: true })
+              (0, import_jsx_runtime27.jsx)("span", { children: line.unknown ? `${line.source} \xB7 not in our list` : line.source }),
+              line.candidates && line.candidates.length ? (0, import_jsx_runtime27.jsx)("select", { value: line.item, onChange: (event) => setParsed(parsed.map((row, i) => i === index ? { ...row, item: event.target.value } : row)), children: line.candidates.map((code) => (0, import_jsx_runtime27.jsx)("option", { value: code, children: code }, code)) }) : (0, import_jsx_runtime27.jsx)("input", { type: "text", value: line.item, placeholder: "type the code", readOnly: !line.unknown, className: line.unknown ? "lt-sf6-unknown" : "", onChange: (event) => setParsed(parsed.map((row, i) => i === index ? { ...row, item: event.target.value } : row)) })
             ] }),
             (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
               (0, import_jsx_runtime27.jsx)("span", { children: "Qty" }),
               (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: line.qty, onChange: (event) => setParsed(parsed.map((row, i) => i === index ? { ...row, qty: event.target.value } : row)) })
-            ] })
+            ] }),
+            (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => setParsed(parsed.filter((row, i) => i !== index)), children: "Remove" })
           ] }, line.item + index)) }) : null,
+          missing.length ? (0, import_jsx_runtime27.jsx)("div", { children: missing.map((note) => (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: `\u26A0 ${note}` }, note)) }) : null,
           parsed.length ? (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: applyParsed, children: "Add to the receipt" }) }) : null
         ] }) : null
       ] }) : null,
@@ -15784,7 +15861,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "72";
+  var BUILD_STAMP = "73";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;

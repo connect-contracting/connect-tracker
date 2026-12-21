@@ -6444,6 +6444,7 @@ button.lt-cell-button:focus-visible {
 .lt-owner-field { display: flex; flex-direction: column; gap: 3px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-ink-3, rgba(77,53,51,.5)); }
 .lt-owner-field input, .lt-owner-field select { font: inherit; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ds-ink, #4d3533); background: #fff; border: 1px solid rgba(77,53,51,.18); border-radius: 8px; padding: 7px 9px; }
 .lt-sf6 { gap: 10px; margin: 10px 0 14px; padding: 12px; border: 1px dashed var(--dash-border, rgba(77,53,51,.2)); border-radius: 12px; }
+.lt-sf6-unknown { border-color: rgba(211,120,80,.6) !important; background: rgba(211,120,80,.08) !important; }
 .lt-sf6-warn { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: #8a3b2a; background: rgba(211,120,80,.12); border: 1px solid rgba(211,120,80,.35); border-radius: 10px; padding: 9px 11px; }
 .lt-sf6-text { width: 100%; font: inherit; font-size: 14px; padding: 10px; border-radius: 10px; border: 1px solid rgba(77,53,51,.18); background: #fff; color: var(--ds-ink, #4d3533); resize: vertical; }
 .lt-sf6-file { display: flex; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-ink-3, rgba(77,53,51,.5)); }
