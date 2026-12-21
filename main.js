@@ -14147,10 +14147,6 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)(Choice, { label: "Region", value: draft.region, options: REGIONS, set: (value) => set("region", value), placeholder: "Delta", allowEmpty: true }),
         (0, import_jsx_runtime27.jsx)(Kc, { label: "Hub", value: draft.hub, onChange: (value) => set("hub", value), placeholder: "Berket El Sabaa" })
       ] }),
-      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
-        (0, import_jsx_runtime27.jsx)(Choice, { label: "Band", value: draft.band, options: BAND_OPTIONS, set: (value) => set("band", value), placeholder: "32G" }),
-        (0, import_jsx_runtime27.jsx)(Choice, { label: "Diameter", value: draft.diameter, options: DIAMETER_OPTIONS, set: (value) => set("diameter", value), placeholder: "3.0" })
-      ] })
     ] });
   }
   function useOwnerRecord(linkId, enabled) {
@@ -14546,9 +14542,7 @@ ${xrefAt}
       ["Action", linkAction(link) || "Not set"],
       ["Region", link.region || "Not set"],
       ["Company", link.company || "Not set"],
-      ["Hub", link.hub || "Not set"],
-      ["Band", link.band ? `Band ${link.band}` : "Not set"],
-      ["Diameter", link.diameter ? `${link.diameter} m` : "Not set"]
+      ["Hub", link.hub || "Not set"]
     ];
     const start = () => {
       setDraft({
@@ -15520,7 +15514,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "61";
+  var BUILD_STAMP = "62";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
