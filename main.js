@@ -15858,10 +15858,16 @@ ${xrefAt}
           role: "tab",
           "aria-selected": groupTab === group,
           className: groupTab === group ? "lt-group-tab is-active" : "lt-group-tab",
-          onClick: () => setGroupTab(group),
+          onClick: () => {
+            setGroupTab(group);
+            setTimeout(() => {
+              const heading = Array.from(document.querySelectorAll(".file-group-heading")).find((node) => node.textContent.trim() === group);
+              if (heading) heading.scrollIntoView({ block: "start", behavior: "smooth" });
+            }, 0);
+          },
           children: group
         }, group)) }),
-        GROUPS.filter((group) => group === groupTab).map((group) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Vo, { label: group, heading: true, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-table", children: [
+        GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Vo, { label: group, heading: true, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-table", children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-col-heads", "aria-hidden": "true", children: [
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lt-col-head-spacer" }),
             /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "lt-col-head", children: [
@@ -15958,7 +15964,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "91";
+  var BUILD_STAMP = "92";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
