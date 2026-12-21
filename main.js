@@ -16096,7 +16096,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "99";
+  var BUILD_STAMP = "100";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -16484,7 +16484,7 @@ ${xrefAt}
       region: "",
       band: BAND_OPTIONS[0],
       diameter: DIAMETER_OPTIONS[0],
-      sf6: "SF6 Type U03"
+      sf6: ""
     });
     const [error, setError] = (0, import_react31.useState)(null);
     const set = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
@@ -16517,22 +16517,6 @@ ${xrefAt}
       setError(null);
       onCreate(clean);
     };
-    const suggestionsFor = (label, items, value, onPick) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-suggest", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "hub-suggest-label", children: [
-        label,
-        " used before"
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-suggest-row", children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
-        "button",
-        {
-          type: "button",
-          className: `hub-chip${item === value ? " hub-chip-on" : ""}`,
-          onClick: () => onPick(item),
-          children: item
-        },
-        item
-      )) })
-    ] });
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "New action", sub: "Fill it once, get the tracker" }),
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
@@ -16544,10 +16528,6 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Facing", value: draft.facing, onChange: (value) => set("facing", value), placeholder: "D6356" })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(LinkFields, { draft: { ...draft, actionType: actionValue }, set, companies, actions: actionList }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "SF6 type", value: draft.sf6, onChange: (value) => set("sf6", value), placeholder: "SF6 Type U03" }),
-            suggestionsFor("SF6 type", suggestions.sf6, draft.sf6, (value) => set("sf6", value))
-          ] }),
           allowed.length ? null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-error", children: "No action is allowed for this company yet. Open Company actions on the home page and tick one." })
         ] }),
         error ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-error", children: error }) : null,
