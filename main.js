@@ -14217,7 +14217,7 @@ ${xrefAt}
     ] });
   }
 
-  var RECEIPT_FROM = ["Connect WH", "General contractor", "On site"];
+  var RECEIPT_FROM = ["Platinum WH", "ACS WH", "Delivered on site"];
   function receiptsOf(record) {
     const r = record || {};
     if (Array.isArray(r.receipts) && r.receipts.length) return r.receipts;
@@ -14437,6 +14437,7 @@ ${xrefAt}
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const [busy, setBusy] = (0, import_react30.useState)(false);
     const [custom, setCustom] = (0, import_react30.useState)({});
+    const [customFrom, setCustomFrom] = (0, import_react30.useState)({});
     const [importing, setImporting] = (0, import_react30.useState)(false);
     const [rawText, setRawText] = (0, import_react30.useState)("");
     const [parsed, setParsed] = (0, import_react30.useState)(null);
@@ -14582,9 +14583,19 @@ ${xrefAt}
         ] }),
         (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Received from" }),
-          (0, import_jsx_runtime27.jsxs)("select", { value: receipt.from || "", onChange: (event) => setField(index, "from", event.target.value), children: [
+          (0, import_jsx_runtime27.jsxs)("select", { value: customFrom[index] || RECEIPT_FROM.indexOf(receipt.from) > -1 ? receipt.from || "" : receipt.from ? "__custom" : "", onChange: (event) => {
+            const next = event.target.value;
+            if (next === "__custom") {
+              setCustomFrom((prev) => ({ ...prev, [index]: true }));
+              setField(index, "from", "");
+            } else {
+              setCustomFrom((prev) => ({ ...prev, [index]: false }));
+              setField(index, "from", next);
+            }
+          }, children: [
             (0, import_jsx_runtime27.jsx)("option", { value: "", children: "\u2014" })
-          ].concat(RECEIPT_FROM.map((option) => (0, import_jsx_runtime27.jsx)("option", { value: option, children: option }, option))) })
+          ].concat(RECEIPT_FROM.map((option) => (0, import_jsx_runtime27.jsx)("option", { value: option, children: option }, option))).concat([(0, import_jsx_runtime27.jsx)("option", { value: "__custom", children: "Write your own\u2026" })]) }),
+          customFrom[index] ? (0, import_jsx_runtime27.jsx)("input", { type: "text", placeholder: "Where it came from", value: receipt.from || "", onChange: (event) => setField(index, "from", event.target.value) }) : null
         ] }),
         (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Received by" }),
@@ -15909,7 +15920,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "76";
+  var BUILD_STAMP = "77";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
