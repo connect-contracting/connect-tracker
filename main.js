@@ -14251,7 +14251,7 @@ ${xrefAt}
       const isCustom = customRows[index] || (!!row[column.key] && !known);
       const chosen = groups.reduce((acc, group) => acc.concat(group.items), []).find((entry) => entry.code === row[column.key]);
       return (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-owner-material", children: [
-        (0, import_jsx_runtime27.jsx)("span", { children: chosen && chosen.unit ? `${column.label} \xB7 ${chosen.unit}` : column.label }),
+        (0, import_jsx_runtime27.jsx)("span", { children: chosen && chosen.unit === "Meter" ? `${column.label} \xB7 ${chosen.unit}` : column.label }),
         (0, import_jsx_runtime27.jsxs)("select", { value: isCustom ? "__custom" : row[column.key] || "", onChange: (event) => {
           if (event.target.value === "__custom") {
             setCustomRows((prev) => ({ ...prev, [index]: true }));
@@ -14262,7 +14262,7 @@ ${xrefAt}
           }
         }, children: [
           (0, import_jsx_runtime27.jsx)("option", { value: "", children: "Pick Huawei material" }),
-          groups.map((group) => (0, import_jsx_runtime27.jsx)("optgroup", { label: `Huawei material \xB7 ${group.label}`, children: group.items.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: catalogLabel(entry) }, entry.code)) }, group.label)),
+          groups.map((group) => (0, import_jsx_runtime27.jsx)("optgroup", { label: `Huawei material \xB7 ${group.label}`, children: group.items.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: hardwareLabel(entry) }, entry.code)) }, group.label)),
           (0, import_jsx_runtime27.jsx)("option", { value: "__custom", children: "Write your own\u2026" })
         ] }),
         isCustom ? (0, import_jsx_runtime27.jsx)("input", { type: "text", placeholder: "Type the material", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) }) : null
@@ -14398,6 +14398,11 @@ ${xrefAt}
     if (!item) return "Pick an item";
     const head = item.desc ? `${item.code} - ${item.desc}` : String(item.code || "");
     return item.unit ? `${head} \xB7 ${item.unit}` : head;
+  }
+  function hardwareLabel(item) {
+    if (!item) return "Pick Huawei material";
+    const head = item.desc ? `${item.code} - ${item.desc}` : String(item.code || "");
+    return item.unit === "Meter" ? `${head} \xB7 ${item.unit}` : head;
   }
   function catalogItems(catalog) {
     if (!catalog) return [];
@@ -15507,7 +15512,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "58";
+  var BUILD_STAMP = "59";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
