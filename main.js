@@ -14223,7 +14223,7 @@ ${xrefAt}
     { key: "finishing", label: "Finishing material" },
     { key: "delivery", label: "Delivery car \xB7 store to store to site" },
     { key: "coordinator", label: "Coordinators \xB7 2 salaries" },
-    { key: "insurance", label: "Insurance \xB7 monthly, per person" },
+    { key: "insurance", label: "Insurance \xB7 820 / person / month", placeholder: "820" },
     { key: "phones", label: "Phone lines \xB7 per person" }
   ];
   var RECEIPT_FROM = ["Platinum WH", "ACS WH", "Delivered on site"];
@@ -14965,7 +14965,7 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Team, coordinators, insurance and phone lines are monthly: (salary + insurance + phone) \xF7 30 \xD7 the days the person appears in the plan." }),
         (0, import_jsx_runtime27.jsx)("div", { className: "lt-cost-grid", children: COST_PARTS.map((part) => (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: part.label }),
-          (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: breakdown[part.key] || "", onChange: (event) => setCostDraft({ ...breakdown, [part.key]: event.target.value }) })
+          (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: part.placeholder || "0", value: breakdown[part.key] || "", onChange: (event) => setCostDraft({ ...breakdown, [part.key]: event.target.value }) })
         ] }, part.key)) })
       ] }),
       (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-link-cost", children: [
@@ -15972,7 +15972,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "84";
+  var BUILD_STAMP = "85";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
