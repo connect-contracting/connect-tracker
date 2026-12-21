@@ -14896,8 +14896,13 @@ ${xrefAt}
     const list = Array.isArray(raw) ? raw : [];
     return HARDWARE_GROUPS.map((label) => ({ label, items: list.filter((entry) => entry.group === label) })).filter((group) => group.items.length);
   }
+  function radioOptions(catalog) {
+    const raw = catalog && !Array.isArray(catalog) ? catalog.radio : null;
+    const list = Array.isArray(raw) ? raw : [];
+    return list.map((entry) => typeof entry === "string" ? { code: entry } : entry).filter((entry) => entry && entry.code);
+  }
   function allItems(catalog) {
-    return catalogItems(catalog).concat(...hardwareGroups(catalog).map((group) => group.items));
+    return catalogItems(catalog).concat(...hardwareGroups(catalog).map((group) => group.items)).concat(radioOptions(catalog));
   }
   function lineTotals(lines, catalog, linkCost) {
     const items = catalogItems(catalog);
@@ -16143,7 +16148,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "126";
+  var BUILD_STAMP = "127";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16597,6 +16602,13 @@ ${xrefAt}
             editable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => onArchive(item.kind, item.id, false), children: "Restore" }) : null
           ] }, `${item.kind}:${item.id}`))
         ] }) : null,
+        editable && radioOptions(catalog).length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("details", { className: "hub-config", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("summary", { children: ["Radio material list ", /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: radioOptions(catalog).length })] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 the names that show in the Radio material picker, in this order." }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-owner-table", children: radioOptions(catalog).map((entry) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-owner-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-config-name", children: entry.code })
+          ] }, entry.code)) })
+        ] }) : null,
         editable && catalogItems(catalog).length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("details", { className: "hub-config", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("summary", { children: ["Price list ", /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: catalogItems(catalog).length })] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 the Connect price for each item, in the order it shows in the cost center." }),
@@ -16634,7 +16646,22 @@ ${xrefAt}
       if (!/^[A-Za-z]{1,5}[-\/]?\d{2,}[A-Za-z0-9\-\/]*$/.test(text2)) return "";
       return upper;
     };
+    const radioNames = radioOptions(catalog).map((entry) => String(entry.code)).sort((a, b) => b.length - a.length);
     String(text || "").split(/\r?\n/).forEach((line) => {
+      const flatLine = line.replace(/\s+/g, " ").trim();
+      const lower = flatLine.toLowerCase();
+      for (const name of radioNames) {
+        const at = lower.indexOf(name.toLowerCase());
+        if (at < 0) continue;
+        const rest = flatLine.slice(at + name.length);
+        const number = (rest.match(/\d{1,5}/) || [])[0] || "";
+        if (!number) break;
+        if (!seen.has(name)) {
+          seen.add(name);
+          rows.push({ item: name, qty: number, source: "Read from the PSF6" });
+        }
+        return;
+      }
       const tokens = line.replace(/[|,;\t]+/g, " ").split(/\s+/).filter(Boolean);
       for (let i = 0; i < tokens.length; i += 1) {
         const code = codeOf(tokens[i]);
@@ -16714,8 +16741,10 @@ ${xrefAt}
       setBusy(false);
       setSavedAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
     };
+    const radioList = radioOptions(catalog);
     const itemField = (listKey, row, index, label) => {
-      const known = groups.some((group) => group.items.some((entry) => entry.code === row.item));
+      const isRadio = listKey === "radio";
+      const known = isRadio ? radioList.some((entry) => entry.code === row.item) : groups.some((group) => group.items.some((entry) => entry.code === row.item));
       const rowKey = `${listKey}-${index}`;
       const isCustom = Boolean(customRows[rowKey]) || Boolean(row.item) && !known;
       return hs("div", { className: "lt-owner-item", children: [
@@ -16726,8 +16755,8 @@ ${xrefAt}
             setCustomRows((prev) => ({ ...prev, [rowKey]: next === "__custom" }));
             setRow(listKey, index, "item", next === "__custom" ? "" : next);
           }, children: [
-            h("option", { value: "", children: "Pick material" }),
-            groups.map((group) => h("optgroup", { label: `Huawei material \xB7 ${group.label}`, children: group.items.map((entry) => h("option", { value: entry.code, children: entry.unit === "Meter" ? `${entry.code} \xB7 ${entry.unit}` : entry.code }, entry.code)) }, group.label)),
+            h("option", { value: "", children: isRadio ? "Pick radio material" : "Pick material" }),
+            isRadio ? radioList.map((entry) => h("option", { value: entry.code, children: entry.code }, entry.code)) : groups.map((group) => h("optgroup", { label: `Huawei material \xB7 ${group.label}`, children: group.items.map((entry) => h("option", { value: entry.code, children: entry.unit === "Meter" ? `${entry.code} \xB7 ${entry.unit}` : entry.code }, entry.code)) }, group.label)),
             h("option", { value: "__custom", children: "Write your own\u2026" })
           ] }),
           isCustom ? h("input", { type: "text", placeholder: "Type the material", value: row.item || "", onChange: (event) => setRow(listKey, index, "item", event.target.value) }) : null
