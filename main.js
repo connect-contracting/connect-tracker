@@ -14323,8 +14323,8 @@ ${xrefAt}
       antenna: grab(/Primary Anttena \(Dish\) Model (\S+) (\S+)/),
       odu: grab(/ODU Type (\S+) (\S+)/),
       tx: grab(/TX Type (\S+) (\S+)/),
-      magazine: grab(/Magazine Type (\S+) (\S+)/),
-      mmu: grab(/MMU Type\(For TN\) (\S+) (\S+)/),
+      magazine: grab(/Magazine Type (\S+)/),
+      mmu: grab(/MMU Type\(For TN\) (\S+)/),
       cable: grab(/Cable Length ([\d.]*) ?([\d.]*) ?Magazine Quantity/),
       subBand: grab(/SUB-BAND ([A-Z])/),
       band: grab(/Band Active (\d+) (\d+)/),
@@ -14450,6 +14450,7 @@ ${xrefAt}
       if (!text2) return false;
       if (known.has(text2.toUpperCase())) return true;
       if (text2.length > 24) return false;
+      if (!/[A-Za-z]/.test(text2)) return false;
       if (!/\d/.test(text2)) return false;
       return /^[A-Za-z0-9][A-Za-z0-9 .\-\/_]*$/.test(text2);
     };
@@ -16142,7 +16143,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "123";
+  var BUILD_STAMP = "124";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
