@@ -16149,7 +16149,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "129";
+  var BUILD_STAMP = "130";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -16924,7 +16924,9 @@ ${xrefAt}
   function RolloutStages({ rollout, editable, onSave }) {
     const h = import_jsx_runtime28.jsx;
     const hs = import_jsx_runtime28.jsxs;
-    const stages = rollout.stages && typeof rollout.stages === "object" && !Array.isArray(rollout.stages) ? rollout.stages : {};
+    const serverStages = rollout.stages && typeof rollout.stages === "object" && !Array.isArray(rollout.stages) ? rollout.stages : {};
+    const [local, setLocal] = (0, import_react31.useState)(null);
+    const stages = local || serverStages;
     const valueOf = (id) => STAGE_STATUS.indexOf(stages[id]) >= 0 ? stages[id] : "pending";
     const done = ROLLOUT_STAGES.filter((stage) => {
       const value = valueOf(stage.id);
@@ -16934,7 +16936,9 @@ ${xrefAt}
       const next = { ...stages };
       if (value === "pending") delete next[id];
       else next[id] = value;
-      onSave({ stages: Object.keys(next).length ? next : null });
+      setLocal(next);
+      const api = window.instinctFile;
+      if (api && api.request) void api.request("live.write", { op: { actor: "owner", op: "update", id: rollout.id, props: { stages: Object.keys(next).length ? next : null } } });
     };
     return h("section", { className: "lt-details", children: [
       hs("div", { className: "lt-details-head", children: [
