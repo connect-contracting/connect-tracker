@@ -16100,7 +16100,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "107";
+  var BUILD_STAMP = "108";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16653,7 +16653,7 @@ ${xrefAt}
         parsed.length ? h(ne2, { variant: "primary", onClick: applyParsed, children: "Add to material" }) : null
       ] }) : null
     ] });
-    const editor = hs("div", { className: "hub-form", children: [
+    const editor = () => hs("div", { className: "hub-form", children: [
       hs("div", { className: "hub-form-row", children: [
         hs("label", { className: "lt-owner-field", children: [
           h("span", { children: "Date received" }),
@@ -16703,7 +16703,7 @@ ${xrefAt}
         editable ? h("button", { type: "button", className: "lt-details-edit", onClick: editing ? cancel : start, children: editing ? "Cancel" : "Edit" }) : null
       ] }),
       h("p", { className: "lt-hint", children: "Everyone can see this \xB7 the receipt header, then the Link material. Radio comes next." }),
-      editing && draft ? editor : hs("div", { className: "hub-form", children: [
+      editing && draft ? editor() : hs("div", { className: "hub-form", children: [
         facts,
         readBlock("Link material", rows, "Nothing recorded yet."),
         readBlock("Radio material", radio, "Nothing recorded yet. The Radio fields come next.")
