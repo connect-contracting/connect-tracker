@@ -16123,7 +16123,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "117";
+  var BUILD_STAMP = "118";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16813,7 +16813,7 @@ ${xrefAt}
       ["Facing", rollout.facing],
       ["Civil company", rollout.civil],
       ["Site type", siteTypeLabel(rollout.siteType)],
-      ["Sharing", sharingLabel(rollout.sharing)],
+      ["Site access", sharingLabel(rollout.sharing)],
       ["Task owner", rollout.taskOwner]
     ];
     const title = rolloutTitle(rollout);
@@ -16957,7 +16957,7 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-form-block", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Task owner", value: rd.taskOwner || "", options: TASK_OWNERS, set: (value) => setR("taskOwner", value), placeholder: "Abdallah", allowEmpty: true }) }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-row", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Site type", value: rd.siteType, options: SITE_TYPES, set: (value) => setR("siteType", value) }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Sharing", value: rd.sharing, options: SHARING_OPTIONS, set: (value) => setR("sharing", value) })
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Site access", value: rd.sharing, options: SHARING_OPTIONS, set: (value) => setR("sharing", value) })
             ] })
           ] }),
           error ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-error", children: error }) : null,
