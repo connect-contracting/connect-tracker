@@ -14088,6 +14088,7 @@ ${xrefAt}
   };
   var ACTION_TYPES = ["Link swap", "Link Re route", "Indoor Upgrade", "Rollout HU", "Rollout ER"];
   var REGIONS = ["Delta", "ALX"];
+  var COORDINATORS = ["Magid", "Abdelgalil"];
   var COMPANIES_DEFAULT = ["Platinum", "Alkan"];
   var ACTION_HINT = {
     "Link swap": "SIAE to Huawei, or Huawei to Huawei on another band."
@@ -14200,7 +14201,7 @@ ${xrefAt}
       ] }),
       editing && draft ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form", children: [
         (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
-          (0, import_jsx_runtime27.jsx)(Kc, { label: "Coordinator", value: draft.coordinator, onChange: (value) => set("coordinator", value), placeholder: "Name" }),
+          (0, import_jsx_runtime27.jsx)(Choice, { label: "Coordinator", value: draft.coordinator, options: COORDINATORS, set: (value) => set("coordinator", value), placeholder: "Name", allowEmpty: true }),
           (0, import_jsx_runtime27.jsx)(Kc, { label: "Site Eng", value: draft.siteEng, onChange: (value) => set("siteEng", value), placeholder: "Name" })
         ] }),
         (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: save, children: "Save team" }) })
@@ -15510,7 +15511,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "65";
+  var BUILD_STAMP = "66";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
