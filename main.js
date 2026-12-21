@@ -14778,7 +14778,7 @@ ${xrefAt}
       (0, import_jsx_runtime27.jsx)("div", { className: "lt-details-head", children: (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Dates & money" }) }),
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 the due date is FAC + 60 days, worked out here." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-table", children: [
-        (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
+        (0, import_jsx_runtime27.jsxs)("div", { className: "lt-dates-row", children: [
           (0, import_jsx_runtime27.jsx)(DateField, { label: "Action start", value: view.start, onChange: (value) => set("start", value) }),
           (0, import_jsx_runtime27.jsx)(DateField, { label: "Action end", value: view.end, onChange: (value) => set("end", value) }),
           (0, import_jsx_runtime27.jsx)(DateField, { label: "Acceptance & clearance", value: view.acceptance, onChange: (value) => set("acceptance", value) }),
@@ -14786,7 +14786,9 @@ ${xrefAt}
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: "Due (FAC + 60)" }),
             (0, import_jsx_runtime27.jsx)("input", { type: "text", value: due || "\u2014", readOnly: true, disabled: true })
-          ] }),
+          ] })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: "Amount (EGP)" }),
             (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: view.amount, onChange: (event) => set("amount", event.target.value) })
@@ -15964,7 +15966,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "92";
+  var BUILD_STAMP = "93";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
