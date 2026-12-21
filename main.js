@@ -14217,6 +14217,26 @@ ${xrefAt}
     ] });
   }
 
+  var COST_ROLES = ["Coordinator", "Team leader", "Rigger", "Driver", "Private car"];
+  var INSURANCE_DEFAULT = "820";
+  var PHONE_DEFAULT = "200";
+  function costNumber(value) {
+    return Number(String(value === undefined || value === null ? "" : value).replace(/[^0-9.]/g, "")) || 0;
+  }
+  function costPeopleOf(record) {
+    const list = record && Array.isArray(record.costPeople) ? record.costPeople : [];
+    return list.map((person) => ({
+      name: person.name || "",
+      role: person.role || "",
+      salary: person.salary || "",
+      insurance: person.insurance === undefined || person.insurance === "" ? INSURANCE_DEFAULT : String(person.insurance),
+      phone: person.phone === undefined || person.phone === "" ? PHONE_DEFAULT : String(person.phone),
+      days: person.days === undefined || person.days === "" ? "" : String(person.days)
+    }));
+  }
+  function costPersonTotal(person) {
+    return (costNumber(person.salary) + costNumber(person.insurance) + costNumber(person.phone)) / 30 * costNumber(person.days);
+  }
   var COST_PARTS = [
     { key: "car", label: "Private car \xB7 fuel, oil, tyres" },
     { key: "people", label: "Team \xB7 leader / rigger / driver" },
@@ -14899,13 +14919,30 @@ ${xrefAt}
     const lines = draft || saved;
     const items = catalogItems(catalog);
     const savedCost = record && record.cost !== undefined && record.cost !== null ? String(record.cost) : "";
-    const savedBreakdown = (record && record.costBreakdown) || {};
-    const [costDraft, setCostDraft] = (0, import_react30.useState)(null);
-    const breakdown = costDraft || savedBreakdown;
-    const parts = COST_PARTS.map((part) => Number(String(breakdown[part.key] || "").replace(/[^0-9.]/g, "")) || 0);
-    const breakdownKnown = COST_PARTS.some((part) => String(breakdown[part.key] || "").trim() !== "");
-    const breakdownTotal = parts.reduce((total, value) => total + value, 0);
-    const costValue = breakdownKnown ? String(breakdownTotal) : savedCost;
+    const [peopleDraft, setPeopleDraft] = (0, import_react30.useState)(null);
+    const people = peopleDraft || costPeopleOf(record);
+    const savedDelivery = (record && record.costDelivery) || {};
+    const [deliveryDraft, setDeliveryDraft] = (0, import_react30.useState)(null);
+    const delivery = deliveryDraft || { price: savedDelivery.price || "", links: savedDelivery.links || "" };
+    const [finishingDraft, setFinishingDraft] = (0, import_react30.useState)(null);
+    const finishing = finishingDraft !== null ? finishingDraft : String((record && record.costFinishing) || "");
+    const deliveryCost = costNumber(delivery.price) / Math.max(1, costNumber(delivery.links) || 1);
+    const peopleTotal = people.reduce((total, person) => total + costPersonTotal(person), 0);
+    const breakdownKnown = people.length > 0 || String(finishing).trim() !== "" || String(delivery.price || "").trim() !== "";
+    const breakdownTotal = peopleTotal + costNumber(finishing) + deliveryCost;
+    const costValue = breakdownKnown ? String(Math.round(breakdownTotal * 100) / 100) : savedCost;
+    const daysFromDates = () => {
+      const start = record && record.start;
+      const end = record && record.end;
+      if (!start || !end) return "";
+      const from = new Date(`${start}T00:00:00Z`);
+      const to = new Date(`${end}T00:00:00Z`);
+      if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return "";
+      return String(Math.max(1, Math.round((to.getTime() - from.getTime()) / 864e5) + 1));
+    };
+    const setPerson = (index, key, value) => setPeopleDraft(people.map((person, i) => i === index ? { ...person, [key]: value } : person));
+    const addPerson = () => setPeopleDraft([...people, { name: "", role: "", salary: "", insurance: INSURANCE_DEFAULT, phone: PHONE_DEFAULT, days: daysFromDates() }]);
+    const removePerson = (index) => setPeopleDraft(people.filter((person, i) => i !== index));
     const totals = lineTotals(lines, catalog, costValue);
     const money = (value) => `${Math.round(value).toLocaleString("en-US")} EGP`;
     const update = (index, key, value) => setDraft(lines.map((line, i) => i === index ? { ...line, [key]: value } : line));
@@ -14913,15 +14950,26 @@ ${xrefAt}
     const remove = (index) => setDraft(lines.filter((line, i) => i !== index));
     const save = async () => {
       setBusy(true);
-      const cleanBreakdown = {};
-      COST_PARTS.forEach((part) => {
-        const raw = String(breakdown[part.key] || "").trim();
-        if (raw !== "") cleanBreakdown[part.key] = raw;
+      const cleanPeople = people.filter((person) => String(person.name || "").trim() !== "" || String(person.role || "").trim() !== "" || String(person.salary || "").trim() !== "").map((person) => ({
+        name: String(person.name || "").trim(),
+        role: person.role || "",
+        salary: String(person.salary || "").trim(),
+        insurance: String(person.insurance || "").trim(),
+        phone: String(person.phone || "").trim(),
+        days: String(person.days || "").trim()
+      }));
+      await onSave({
+        lines: lines.filter((line) => line.code).map((line) => ({ code: line.code, qty: line.qty, price: line.price })),
+        cost: breakdownKnown ? String(Math.round(breakdownTotal * 100) / 100) : costValue,
+        costPeople: cleanPeople,
+        costDelivery: { price: String(delivery.price || "").trim(), links: String(delivery.links || "").trim() },
+        costFinishing: String(finishing || "").trim()
       });
-      await onSave({ lines: lines.filter((line) => line.code).map((line) => ({ code: line.code, qty: line.qty, price: line.price })), cost: breakdownKnown ? String(breakdownTotal) : costValue, costBreakdown: cleanBreakdown });
       setBusy(false);
       setDraft(null);
-      setCostDraft(null);
+      setPeopleDraft(null);
+      setDeliveryDraft(null);
+      setFinishingDraft(null);
     };
     return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
@@ -14961,16 +15009,60 @@ ${xrefAt}
       }) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-cost-break", children: [
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Cost breakdown" }),
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 put the money in each part. They add up to the total cost of the link." }),
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Team, coordinators, insurance and phone lines are monthly: (salary + insurance + phone) \xF7 30 \xD7 the days the person appears in the plan." }),
-        (0, import_jsx_runtime27.jsx)("div", { className: "lt-cost-grid", children: COST_PARTS.map((part) => (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-          (0, import_jsx_runtime27.jsx)("span", { children: part.label }),
-          (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: part.placeholder || "0", value: breakdown[part.key] || "", onChange: (event) => setCostDraft({ ...breakdown, [part.key]: event.target.value }) })
-        ] }, part.key)) })
-      ] }),
-      (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-link-cost", children: [
-        (0, import_jsx_runtime27.jsx)("span", { children: breakdownKnown ? "Total cost (the four parts added up)" : "Total cost (no breakdown yet)" }),
-        (0, import_jsx_runtime27.jsx)("input", { type: "text", value: costValue === "" ? "\u2014" : money(Number(costValue) || 0), readOnly: true, disabled: true })
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 the people on the link, the delivery trip and the finishing material. They add up to the total cost." }),
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Each person: (salary + insurance + phone) \xF7 30 \xD7 the days on the link. Insurance 820 and phone 200 are filled in for every new person." }),
+        people.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: people.map((person, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Name" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", value: person.name, onChange: (event) => setPerson(index, "name", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Role" }),
+            (0, import_jsx_runtime27.jsxs)("select", { value: person.role || "", onChange: (event) => setPerson(index, "role", event.target.value), children: [
+              (0, import_jsx_runtime27.jsx)("option", { value: "", children: "\u2014" })
+            ].concat(COST_ROLES.map((role) => (0, import_jsx_runtime27.jsx)("option", { value: role, children: role }, role))) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Salary / month" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: person.salary, onChange: (event) => setPerson(index, "salary", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Insurance / month" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: person.insurance, onChange: (event) => setPerson(index, "insurance", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Phone / month" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: person.phone, onChange: (event) => setPerson(index, "phone", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Days on the link" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: person.days, onChange: (event) => setPerson(index, "days", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-field lt-line-sum", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Cost" }),
+            (0, import_jsx_runtime27.jsx)("p", { children: money(costPersonTotal(person)) })
+          ] }),
+          (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => removePerson(index), children: "Remove" })
+        ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "No one on this link yet." }),
+        (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: addPerson, children: "+ Add person" }) }),
+        (0, import_jsx_runtime27.jsx)("div", { className: "lt-cost-grid", children: [
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Delivery trip price" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: delivery.price, onChange: (event) => setDeliveryDraft({ ...delivery, price: event.target.value }) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Links on that trip" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "1", value: delivery.links, onChange: (event) => setDeliveryDraft({ ...delivery, links: event.target.value }) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-field lt-line-sum", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Delivery for this link" }),
+            (0, import_jsx_runtime27.jsx)("p", { children: money(deliveryCost) })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Finishing material" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: finishing, onChange: (event) => setFinishingDraft(event.target.value) })
+          ] })
+        ] })
       ] }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-line-totals", children: [
         (0, import_jsx_runtime27.jsxs)("div", { children: [
@@ -14989,7 +15081,7 @@ ${xrefAt}
       totals.known ? null : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Profit is not calculated until the cost breakdown (or the old total) has a number." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
         (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: add, children: "+ Add item" }),
-        draft || costDraft !== null ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save items" }) : null
+        draft || peopleDraft || deliveryDraft || finishingDraft !== null ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save items & cost" }) : null
       ] })
     ] });
   }
@@ -15972,7 +16064,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "85";
+  var BUILD_STAMP = "86";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
