@@ -16096,7 +16096,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "100";
+  var BUILD_STAMP = "101";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -16487,6 +16487,7 @@ ${xrefAt}
       sf6: ""
     });
     const [error, setError] = (0, import_react31.useState)(null);
+    const [kind, setKind] = (0, import_react31.useState)(null);
     const set = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
     const allowed = actionsFor(draft.company);
     const actionList = allowed.length ? allowed : ACTION_TYPES;
@@ -16517,6 +16518,35 @@ ${xrefAt}
       setError(null);
       onCreate(clean);
     };
+    if (kind === null) {
+      return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "New action", sub: "Pick one" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ne2, { variant: "primary", onClick: () => setKind("link"), children: "Link" }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "One link between two sites. The usual tracker." })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ne2, { variant: "secondary", onClick: () => setKind("rollout"), children: "Rollout" }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Fields will be decided next." })
+            ] })
+          ] })
+        ] })
+      ] });
+    }
+    if (kind === "rollout") {
+      return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "Rollout", sub: "Not set up yet" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: () => setKind(null), children: "\u2190 Back" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "The fields for a Rollout will be decided next. Nothing is created yet." })
+          ] })
+        ] })
+      ] });
+    }
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "New action", sub: "Fill it once, get the tracker" }),
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
