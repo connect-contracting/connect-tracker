@@ -15927,7 +15927,7 @@ ${xrefAt}
         chips.length ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("ul", { className: "lt-chips", children: chips.map((chip) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("li", { className: "lt-chip", children: chip }, chip)) }) : null
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-body", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All actions" }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); linkEdits.update(link.id, { coordinator: patch.coordinator || "", siteEng: patch.siteEng || "" }); }, onSave: (props) => linkEdits.update(link.id, props) }),
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerReceipts, { record: owner.record, catalog, onSave: (patch) => {
           linkEdits.update(link.id, { receipts: patch.receipts || [] });
@@ -16118,7 +16118,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "109";
+  var BUILD_STAMP = "110";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16783,7 +16783,7 @@ ${xrefAt}
     return hs(cu, { children: [
       h(Band, { title, sub: "Rollout" }),
       hs("div", { className: "lt-body", children: [
-        h("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
+        h("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All actions" }),
         h("div", { className: "hub-form", children: facts.map((pair) => hs("div", { className: "hub-form-block", children: [
           h("span", { className: "file-control-label", children: pair[0] }),
           h("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
@@ -16886,7 +16886,7 @@ ${xrefAt}
       return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "New action", sub: "Pick one" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All actions" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form nx-choice", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ne2, { variant: "primary", onClick: () => setKind("link"), children: "Link" }),
@@ -16930,7 +16930,7 @@ ${xrefAt}
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "New action", sub: "Fill it once, get the tracker" }),
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "lt-body", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All actions" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Link ID", value: draft.title, onChange: (value) => set("title", value), placeholder: "D6410-D6356-MW-004" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-row", children: [
@@ -17206,7 +17206,7 @@ ${xrefAt}
       if (!item) {
         return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "Rollout not found", sub: "It may still be saving" }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-body", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: goHome, children: "\u2190 All links" }) })
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-body", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: goHome, children: "\u2190 All actions" }) })
         ] });
       }
       return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(RolloutView, { rollout: item, editable, catalog, onSave: (patch) => rolloutsEdits.update(item.id, patch), onBack: goHome });
@@ -17216,7 +17216,7 @@ ${xrefAt}
       if (!link) {
         return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Band, { title: "Link not found", sub: "It may still be saving" }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-body", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: goHome, children: "\u2190 All links" }) })
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-body", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: goHome, children: "\u2190 All actions" }) })
         ] });
       }
       return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
