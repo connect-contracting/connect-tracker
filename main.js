@@ -16123,8 +16123,23 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "115";
-  var SITE_TYPES = ["GF", "RT", "PT", "COW"];
+  var BUILD_STAMP = "116";
+  var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
+  var SITE_TYPE_ALIASES = {
+    GF: "Green field",
+    RT: "Roof top",
+    PT: "Palm tree",
+    COW: "COW",
+    "GREEN FIELD": "Green field",
+    "ROOF TOP": "Roof top",
+    "PALM TREE": "Palm tree"
+  };
+  function siteTypeLabel(value) {
+    if (!value) return "";
+    var raw = String(value).trim();
+    if (!raw) return "";
+    return SITE_TYPE_ALIASES[raw] || SITE_TYPE_ALIASES[raw.toUpperCase()] || raw;
+  }
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
   var TASK_OWNERS = ["Abdallah", "Nader", "Labib", "Omar", "Hamam", "Alaa"];
@@ -16516,7 +16531,7 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: rolloutTitle(item) }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 ") }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, item.siteType, item.sharing, item.taskOwner ? `Task owner ${item.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") })
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, siteTypeLabel(item.siteType), item.sharing, item.taskOwner ? `Task owner ${item.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-status-pill", children: "Rollout" })
           ] }),
@@ -16782,7 +16797,7 @@ ${xrefAt}
       ["Site", rollout.site],
       ["Facing", rollout.facing],
       ["Civil company", rollout.civil],
-      ["Site type", rollout.siteType],
+      ["Site type", siteTypeLabel(rollout.siteType)],
       ["Sharing", rollout.sharing],
       ["Task owner", rollout.taskOwner]
     ];
