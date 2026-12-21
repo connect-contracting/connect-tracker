@@ -14223,7 +14223,8 @@ ${xrefAt}
     { key: "finishing", label: "Finishing material" },
     { key: "delivery", label: "Delivery car \xB7 store to store to site" },
     { key: "coordinator", label: "Coordinators \xB7 2 salaries" },
-    { key: "insurance", label: "Insurance \xB7 monthly, per person" }
+    { key: "insurance", label: "Insurance \xB7 monthly, per person" },
+    { key: "phones", label: "Phone lines \xB7 per person" }
   ];
   var RECEIPT_FROM = ["Platinum WH", "ACS WH", "Delivered on site"];
   var RECEIPT_BY = ["\u0639\u0645 \u0645\u0635\u0637\u0641\u064a \u0628\u0644\u062a\u0627\u062c\u064a", "\u0639\u0631\u0628\u064a\u0627\u062a \u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644", "\u062a\u064a\u0645 \u0627\u0644\u0641\u064a\u0644\u062f"];
@@ -15970,7 +15971,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "82";
+  var BUILD_STAMP = "83";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
