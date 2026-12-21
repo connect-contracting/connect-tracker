@@ -15506,7 +15506,7 @@ ${xrefAt}
           image: image.dataUrl,
           blob,
           filename,
-          note: "DBG " + JSON.stringify(publicExportData(link)).slice(0, 260) + " || " + "The picture is made here and saved on your own device. Nothing is sent to anyone unless you share it.",
+          note: "The picture is made here and saved on your own device. Nothing is sent to anyone unless you share it.",
           label: "Send the picture to my chat",
           payload: {
             type: "export.file",
@@ -16096,7 +16096,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "98";
+  var BUILD_STAMP = "99";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
