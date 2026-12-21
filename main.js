@@ -14525,7 +14525,7 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Material" }),
         (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: list.length })
       ] }),
-      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 one receipt for the whole link: the date, where it came from and who received it, then the codes and quantities under it." }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Everyone can see this \xB7 one receipt for the whole link: the date, where it came from and who received it, then the codes and quantities under it." }),
       importing ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form lt-sf6", children: [
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Upload the SF6 PDF (or paste the lines, or pick a CSV). The tracker reads the text inside the file, matches the codes it knows and takes the quantity next to each one. Nothing is saved until you press Save material." }),
         pdfBusy ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Reading the PDF\u2026" }) : null,
@@ -14776,7 +14776,7 @@ ${xrefAt}
     };
     return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
       (0, import_jsx_runtime27.jsx)("div", { className: "lt-details-head", children: (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Dates & money" }) }),
-      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 the due date is FAC + 60 days, worked out here." }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "The dates are visible to everyone. The money fields and the due date are owner only." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-table", children: [
         (0, import_jsx_runtime27.jsxs)("div", { className: "lt-dates-row", children: [
           (0, import_jsx_runtime27.jsx)(DateField, { label: "Action start", value: view.start, onChange: (value) => set("start", value) }),
@@ -14972,6 +14972,59 @@ ${xrefAt}
     ] });
   }
 
+  function ReadOnlySection({ title, children }) {
+    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: title }),
+      children
+    ] });
+  }
+  function LinkPublicInfo({ link }) {
+    const dates = [
+      ["Action start", link.start || "Not set"],
+      ["Action end", link.end || "Not set"],
+      ["Acceptance & clearance", link.acceptance || "Not set"],
+      ["FAC", link.fac || "Not set"]
+    ];
+    const receipts = Array.isArray(link.receipts) ? link.receipts : [];
+    const dismantle = Array.isArray(link.dismantle) ? link.dismantle : [];
+    return (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+      (0, import_jsx_runtime27.jsx)(ReadOnlySection, { title: "Dates", children: (0, import_jsx_runtime27.jsx)("dl", { className: "lt-facts", children: dates.map(([label, value]) => (0, import_jsx_runtime27.jsxs)("div", { children: [
+        (0, import_jsx_runtime27.jsx)("dt", { children: label }),
+        (0, import_jsx_runtime27.jsx)("dd", { children: value })
+      ] }, label)) }) }),
+      (0, import_jsx_runtime27.jsx)(ReadOnlySection, { title: "Material", children: receipts.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: receipts.map((receipt, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: [receipt.date || "No date", receipt.from ? ` \xB7 from ${receipt.from}` : "", receipt.by ? ` \xB7 received by ${receipt.by}` : ""].join("") }),
+        (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-items", children: (receipt.items || []).map((item, itemIndex) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-item", children: [
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Huawei material" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", value: item.item || "", readOnly: true, disabled: true })
+          ] }),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Qty" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", value: item.qty || "", readOnly: true, disabled: true })
+          ] })
+        ] }, itemIndex)) })
+      ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing recorded yet." }) }),
+      (0, import_jsx_runtime27.jsx)(ReadOnlySection, { title: "Dismantle", children: dismantle.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: dismantle.map((row, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
+        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "What was removed" }),
+          (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row.item || "", readOnly: true, disabled: true })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Qty" }),
+          (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row.qty || "", readOnly: true, disabled: true })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Back to Connect WH" }),
+          (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row.toConnect || "", readOnly: true, disabled: true })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Back to contractor WH" }),
+          (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row.toContractor || "", readOnly: true, disabled: true })
+        ] })
+      ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing recorded yet." }) })
+    ] });
+  }
   function LinkDetails({ link, editable, onSave, owner, onSaveOwner }) {
     const [editing, setEditing] = (0, import_react30.useState)(false);
     const [draft, setDraft] = (0, import_react30.useState)(null);
@@ -15787,10 +15840,20 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); linkEdits.update(link.id, { coordinator: patch.coordinator || "", siteEng: patch.siteEng || "" }); }, onSave: (props) => linkEdits.update(link.id, props) }),
-        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerReceipts, { record: owner.record, catalog, onSave: (patch) => window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()) }) : null,
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerReceipts, { record: owner.record, catalog, onSave: (patch) => {
+          linkEdits.update(link.id, { receipts: patch.receipts || [] });
+          return window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load());
+        } }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoneyLines, { record: owner.record, catalog, onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { lines, cost } }).then(() => owner.load()) }) : null,
-        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoney, { record: owner.record, onSave: (patch) => window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()) }) : null,
-        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Dismantle", hint: "Owner only \xB7 what came off the site and when it reached each store.", columns: DISMANTLE_COLUMNS, rows: (owner.record && owner.record.dismantle) || [], addLabel: "+ Add dismantled item", onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { dismantle: rows } }).then(() => owner.load()) }) : null,
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoney, { record: owner.record, onSave: (patch) => {
+          linkEdits.update(link.id, { start: patch.start || "", end: patch.end || "", acceptance: patch.acceptance || "", fac: patch.fac || "" });
+          return window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load());
+        } }) : null,
+        editable ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkPublicInfo, { link }),
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Dismantle", hint: "Everyone can see this \xB7 what came off the site and when it reached each store.", columns: DISMANTLE_COLUMNS, rows: (owner.record && owner.record.dismantle) || [], addLabel: "+ Add dismantled item", onSave: (rows) => {
+          linkEdits.update(link.id, { dismantle: rows });
+          return window.instinctFile.request("owner.patch", { linkId: link.id, patch: { dismantle: rows } }).then(() => owner.load());
+        } }) : null,
         editable ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-viewonly", children: "View only \xB7 this link was shared with you. You can open the trackers and export them, but only the owner can change a status or a note." }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-progress", children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ProgressCard, { head: "Site", name: site, count: siteCount }),
@@ -15966,7 +16029,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "93";
+  var BUILD_STAMP = "94";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
