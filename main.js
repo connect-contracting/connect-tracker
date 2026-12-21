@@ -15394,6 +15394,7 @@ ${xrefAt}
         logoData: logoDataUrl
       }, format);
     }, [byRow, chips, facing, facingCount, hasCustom, link.hub, link.region, linkStatus, ownerData, savedLine, site, siteCount, title]);
+    const [groupTab, setGroupTab] = (0, import_react30.useState)(GROUPS[0]);
     const doPng = (0, import_react30.useCallback)(async () => {
       setBusy("png");
       setExportKind("png");
@@ -15852,7 +15853,15 @@ ${xrefAt}
           STATUS_LABEL[status]
         ] }, status)) }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: editable ? 'Pick a status from any list. Choose "Write your own\u2026" to type anything you like. Every change saves on its own, so the tracker opens the same on any device.' : "Only the owner of this page can change a status." }),
-        GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Vo, { label: group, heading: true, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-table", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lt-group-tabs", role: "tablist", children: GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", {
+          type: "button",
+          role: "tab",
+          "aria-selected": groupTab === group,
+          className: groupTab === group ? "lt-group-tab is-active" : "lt-group-tab",
+          onClick: () => setGroupTab(group),
+          children: group
+        }, group)) }),
+        GROUPS.filter((group) => group === groupTab).map((group) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Vo, { label: group, heading: true, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-table", children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-col-heads", "aria-hidden": "true", children: [
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lt-col-head-spacer" }),
             /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "lt-col-head", children: [
@@ -15949,7 +15958,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "90";
+  var BUILD_STAMP = "91";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
