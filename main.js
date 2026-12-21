@@ -16096,7 +16096,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "104";
+  var BUILD_STAMP = "105";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16611,7 +16611,7 @@ ${xrefAt}
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-block", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ne2, { variant: "secondary", onClick: () => setKind("rollout"), children: "Rollout" }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Fields will be decided next." })
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Site, civil company, site type and sharing." })
             ] })
           ] })
         ] })
