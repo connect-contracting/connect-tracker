@@ -14145,6 +14145,7 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)(Choice, { label: "Region", value: draft.region, options: REGIONS, set: (value) => set("region", value), placeholder: "Delta", allowEmpty: true }),
         (0, import_jsx_runtime27.jsx)(Kc, { label: "Hub", value: draft.hub, onChange: (value) => set("hub", value), placeholder: "Berket El Sabaa" })
       ] }),
+      (0, import_jsx_runtime27.jsx)("div", { className: "hub-form-block", children: (0, import_jsx_runtime27.jsx)(Choice, { label: "Task owner", value: draft.taskOwner || "", options: TASK_OWNERS, set: (value) => set("taskOwner", value), placeholder: "Abdallah", allowEmpty: true }) }),
     ] });
   }
   function useOwnerRecord(linkId, enabled) {
@@ -15069,7 +15070,8 @@ ${xrefAt}
       ["Action", linkAction(link) || "Not set"],
       ["Region", link.region || "Not set"],
       ["Company", link.company || "Not set"],
-      ["Hub", link.hub || "Not set"]
+      ["Hub", link.hub || "Not set"],
+      ["Task owner", link.taskOwner || "Not set"]
     ];
     const start = () => {
       setDraft({
@@ -15078,6 +15080,7 @@ ${xrefAt}
         actionDetail: link.actionDetail || "",
         region: link.region || "",
         hub: link.hub || "",
+        taskOwner: link.taskOwner || "",
         coordinator: link.coordinator || "",
         siteEng: link.siteEng || "",
         band: link.band || "",
@@ -15093,6 +15096,7 @@ ${xrefAt}
         actionDetail: draft.actionDetail.trim(),
         region: draft.region,
         hub: draft.hub.trim(),
+        taskOwner: draft.taskOwner || "",
         band: draft.band.trim(),
         diameter: draft.diameter.trim()
       };
@@ -15374,7 +15378,7 @@ ${xrefAt}
     catalogRef.current = catalog;
     const teamLine = editable && owner.record ? [owner.record.coordinator ? `Coordinator ${owner.record.coordinator}` : "", owner.record.siteEng ? `Site Eng ${owner.record.siteEng}` : ""].filter(Boolean).join("  |  ") : "";
     const chips = linkChips(link);
-    const actionLine = [linkAction(link) || "", link.region || "", link.coordinator ? `Coordinator ${link.coordinator}` : "", link.siteEng ? `Site Eng ${link.siteEng}` : ""].filter(Boolean).join("  |  ");
+    const actionLine = [linkAction(link) || "", link.region || "", link.taskOwner ? `Task owner ${link.taskOwner}` : "", link.coordinator ? `Coordinator ${link.coordinator}` : "", link.siteEng ? `Site Eng ${link.siteEng}` : ""].filter(Boolean).join("  |  ");
     const site = link.site || "SITE";
     const facing = link.facing || "FACING";
     const title = link.title || "Link";
@@ -16096,10 +16100,11 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "105";
+  var BUILD_STAMP = "106";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
+  var TASK_OWNERS = ["Abdallah", "Nader", "Labib", "Omar", "Hamam", "Alaa"];
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -16439,7 +16444,7 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: row.link.title || "Link" }),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.region, row.link.hub, `${row.site.total} items`].filter(Boolean).join(" \xB7 ") }),
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [row.link.company, row.link.region, row.link.hub, `${row.site.total} items`, row.link.taskOwner ? `Task owner ${row.link.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") }),
                 linkAction(row.link) ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: linkAction(row.link) }) : null
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: `hub-status-pill ${linkStatusClass(row.link.linkStatus)}`, children: linkStatusLabel(row.link.linkStatus) })
@@ -16469,7 +16474,7 @@ ${xrefAt}
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: `${item.site || "SITE"}-${item.facing || "FACING"}` }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 ") }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, item.siteType, item.sharing].filter(Boolean).join(" \xB7 ") })
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, item.siteType, item.sharing, item.taskOwner ? `Task owner ${item.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-status-pill", children: "Rollout" })
           ] }),
@@ -16498,6 +16503,7 @@ ${xrefAt}
       ["Site", rollout.site],
       ["Facing", rollout.facing],
       ["Civil company", rollout.civil],
+      ["Task owner", rollout.taskOwner],
       ["Site type", rollout.siteType],
       ["Sharing", rollout.sharing]
     ];
@@ -16531,6 +16537,7 @@ ${xrefAt}
       actionType: ACTION_TYPES[0],
       actionDetail: "",
       region: "",
+      taskOwner: "",
       band: BAND_OPTIONS[0],
       diameter: DIAMETER_OPTIONS[0],
       sf6: ""
@@ -16544,6 +16551,7 @@ ${xrefAt}
       site: "",
       facing: "",
       civil: "",
+      taskOwner: "",
       siteType: SITE_TYPES[0],
       sharing: SHARING_OPTIONS[0]
     });
@@ -16565,6 +16573,7 @@ ${xrefAt}
         site: rd.site.trim(),
         facing: rd.facing.trim(),
         civil: (rd.civil || "").trim(),
+        taskOwner: rd.taskOwner || "",
         siteType: rd.siteType,
         sharing: rd.sharing
       });
@@ -16587,6 +16596,7 @@ ${xrefAt}
         actionType: actionValue,
         actionDetail: draft.actionDetail.trim(),
         region: draft.region,
+        taskOwner: draft.taskOwner || "",
         band: draft.band.trim(),
         diameter: draft.diameter.trim(),
         sf6: draft.sf6.trim()
@@ -16633,6 +16643,7 @@ ${xrefAt}
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Kc, { label: "Facing", value: rd.facing, onChange: (value) => setR("facing", value), placeholder: "D6356" })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-form-block", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Civil company", value: rd.civil, options: CIVIL_COMPANIES, set: (value) => setR("civil", value), placeholder: "Civil company", allowEmpty: true }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "hub-form-block", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Task owner", value: rd.taskOwner || "", options: TASK_OWNERS, set: (value) => setR("taskOwner", value), placeholder: "Abdallah", allowEmpty: true }) }),
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-form-row", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Site type", value: rd.siteType, options: SITE_TYPES, set: (value) => setR("siteType", value) }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Choice, { label: "Sharing", value: rd.sharing, options: SHARING_OPTIONS, set: (value) => setR("sharing", value) })
@@ -16876,6 +16887,7 @@ ${xrefAt}
         actionType: values.actionType,
         actionDetail: values.actionDetail,
         region: values.region,
+        taskOwner: values.taskOwner || "",
         band: values.band,
         diameter: values.diameter,
         sf6: values.sf6,
@@ -16895,6 +16907,7 @@ ${xrefAt}
         site: values.site,
         facing: values.facing,
         civil: values.civil,
+        taskOwner: values.taskOwner || "",
         siteType: values.siteType,
         sharing: values.sharing,
         createdAt: (/* @__PURE__ */ new Date()).toISOString()
