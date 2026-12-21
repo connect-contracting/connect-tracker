@@ -14219,6 +14219,8 @@ ${xrefAt}
 
   var COST_ROLES = ["Coordinator", "Team leader", "Rigger", "Driver", "Private car"];
   var INSURANCE_DEFAULT = "820";
+  var DELIVERY_DEFAULT = "2500";
+  var FINISHING_DEFAULT = "1000";
   var PHONE_DEFAULT = "200";
   function costNumber(value) {
     return Number(String(value === undefined || value === null ? "" : value).replace(/[^0-9.]/g, "")) || 0;
@@ -14926,10 +14928,12 @@ ${xrefAt}
     const delivery = deliveryDraft || { price: savedDelivery.price || "", links: savedDelivery.links || "" };
     const [finishingDraft, setFinishingDraft] = (0, import_react30.useState)(null);
     const finishing = finishingDraft !== null ? finishingDraft : String((record && record.costFinishing) || "");
-    const deliveryCost = costNumber(delivery.price) / Math.max(1, costNumber(delivery.links) || 1);
+    const deliveryPrice = String(delivery.price || "").trim() === "" ? DELIVERY_DEFAULT : delivery.price;
+    const deliveryCost = costNumber(deliveryPrice) / Math.max(1, costNumber(delivery.links) || 1);
+    const finishingValue = String(finishing || "").trim() === "" ? FINISHING_DEFAULT : finishing;
     const peopleTotal = people.reduce((total, person) => total + costPersonTotal(person), 0);
-    const breakdownKnown = people.length > 0 || String(finishing).trim() !== "" || String(delivery.price || "").trim() !== "";
-    const breakdownTotal = peopleTotal + costNumber(finishing) + deliveryCost;
+    const breakdownKnown = true;
+    const breakdownTotal = peopleTotal + costNumber(finishingValue) + deliveryCost;
     const costValue = breakdownKnown ? String(Math.round(breakdownTotal * 100) / 100) : savedCost;
     const daysFromDates = () => {
       const start = record && record.start;
@@ -15047,8 +15051,8 @@ ${xrefAt}
         (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: addPerson, children: "+ Add person" }) }),
         (0, import_jsx_runtime27.jsx)("div", { className: "lt-cost-grid", children: [
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-            (0, import_jsx_runtime27.jsx)("span", { children: "Delivery trip price" }),
-            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: delivery.price, onChange: (event) => setDeliveryDraft({ ...delivery, price: event.target.value }) })
+            (0, import_jsx_runtime27.jsx)("span", { children: "Delivery trip price \xB7 default 2,500" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: DELIVERY_DEFAULT, value: delivery.price, onChange: (event) => setDeliveryDraft({ ...delivery, price: event.target.value }) })
           ] }),
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: "Links on that trip" }),
@@ -15059,8 +15063,8 @@ ${xrefAt}
             (0, import_jsx_runtime27.jsx)("p", { children: money(deliveryCost) })
           ] }),
           (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-            (0, import_jsx_runtime27.jsx)("span", { children: "Finishing material" }),
-            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: "0", value: finishing, onChange: (event) => setFinishingDraft(event.target.value) })
+            (0, import_jsx_runtime27.jsx)("span", { children: "Finishing material \xB7 default 1,000" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", placeholder: FINISHING_DEFAULT, value: finishing, onChange: (event) => setFinishingDraft(event.target.value) })
           ] })
         ] })
       ] }),
@@ -15078,7 +15082,7 @@ ${xrefAt}
           (0, import_jsx_runtime27.jsx)("strong", { children: totals.known ? money(totals.profit) : "\u2014" })
         ] })
       ] }),
-      totals.known ? null : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Profit is not calculated until the cost breakdown (or the old total) has a number." }),
+      totals.known ? null : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Delivery and finishing use their defaults when the boxes are left empty; type a number to change them for this link." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
         (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: add, children: "+ Add item" }),
         draft || peopleDraft || deliveryDraft || finishingDraft !== null ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save items & cost" }) : null
@@ -16064,7 +16068,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "86";
+  var BUILD_STAMP = "87";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
