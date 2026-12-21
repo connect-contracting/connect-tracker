@@ -16096,7 +16096,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "103";
+  var BUILD_STAMP = "104";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16467,7 +16467,7 @@ ${xrefAt}
         rollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: rollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: [item.site || "SITE", "-", item.facing || "FACING"].join("-") }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: `${item.site || "SITE"}-${item.facing || "FACING"}` }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 ") }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, item.siteType, item.sharing].filter(Boolean).join(" \xB7 ") })
             ] }),
