@@ -16119,7 +16119,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "112";
+  var BUILD_STAMP = "113";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16778,19 +16778,19 @@ ${xrefAt}
       ["Site", rollout.site],
       ["Facing", rollout.facing],
       ["Civil company", rollout.civil],
-      ["Task owner", rollout.taskOwner],
       ["Site type", rollout.siteType],
-      ["Sharing", rollout.sharing]
+      ["Sharing", rollout.sharing],
+      ["Task owner", rollout.taskOwner]
     ];
     const title = [rollout.site, rollout.facing].filter(Boolean).join("-") || "Rollout";
     return hs(cu, { children: [
       h(Band, { title, sub: "Rollout" }),
       hs("div", { className: "lt-body", children: [
         h("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All actions" }),
-        h("div", { className: "hub-form", children: facts.map((pair) => hs("div", { className: "hub-form-block", children: [
-          h("span", { className: "file-control-label", children: pair[0] }),
+        h("section", { className: "lt-details", children: h("div", { className: "lt-fact-grid", children: facts.map((pair) => hs("div", { className: "lt-fact", children: [
+          h("span", { className: "lt-fact-label", children: pair[0] }),
           h("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
-        ] }, pair[0])) }),
+        ] }, pair[0])) }) }),
         h(RolloutMaterial, { rollout, editable, catalog, onSave }),
         editable ? h(OwnerMoneyLines, { record: owner.record, catalog, noun: "rollout", onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: rollout.id, patch: { lines, cost } }).then(() => owner.load()) }) : null
       ] })

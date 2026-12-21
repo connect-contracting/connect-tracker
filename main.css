@@ -6512,3 +6512,11 @@ button.lt-cell-button:focus-visible {
 .dash-archive-yes { background: #8a2f2f; border-color: #8a2f2f; color: #fff; }
 .dash-archive-yes:hover { background: #7a2828; border-color: #7a2828; }
 .dash-archive-ask { font-size: 12.5px; color: var(--ds-ink-2, #4d3533); }
+
+/* Build 113: rollout details grid */
+.lt-fact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 22px; }
+.lt-fact { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.lt-fact-label { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-ink-3, rgba(77,53,51,.55)); }
+.lt-fact-value { font-size: 15px; font-weight: 600; color: var(--ds-ink, #14202b); overflow-wrap: anywhere; }
+@media (max-width: 760px) { .lt-fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 430px) { .lt-fact-grid { grid-template-columns: minmax(0, 1fr); } }
