@@ -14217,6 +14217,19 @@ ${xrefAt}
     ] });
   }
 
+  var MATERIAL_COLUMNS = [
+    { key: "item", label: "Huawei material", type: "material" },
+    { key: "qty", label: "Qty", type: "text" },
+    { key: "from", label: "Received from", type: "select", options: ["Connect WH", "General contractor", "On site"] },
+    { key: "date", label: "Date", type: "date" },
+    { key: "by", label: "Received by", type: "text" }
+  ];
+  var DISMANTLE_COLUMNS = [
+    { key: "item", label: "What was removed", type: "text" },
+    { key: "qty", label: "Qty", type: "text" },
+    { key: "toConnect", label: "Back to Connect WH", type: "date" },
+    { key: "toContractor", label: "Back to contractor WH", type: "date" }
+  ];
   function OwnerList({ title, hint, columns, rows, addLabel, onSave, catalog }) {
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const [busy, setBusy] = (0, import_react30.useState)(false);
@@ -15503,7 +15516,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "68";
+  var BUILD_STAMP = "69";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
