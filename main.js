@@ -14240,6 +14240,52 @@ ${xrefAt}
     }
     return out;
   }
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!window.__pdfJsLoading) {
+      window.__pdfJsLoading = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "./assets/pdf.min.js";
+        script.onload = () => {
+          const lib = window.pdfjsLib;
+          if (!lib) {
+            reject(new Error("pdf.js did not load"));
+            return;
+          }
+          lib.GlobalWorkerOptions.workerSrc = "./assets/pdf.worker.min.js";
+          resolve(lib);
+        };
+        script.onerror = () => reject(new Error("pdf.js did not load"));
+        document.head.appendChild(script);
+      });
+    }
+    return window.__pdfJsLoading;
+  }
+  async function pdfTextOf(file) {
+    const lib = await loadPdfJs();
+    const data = new Uint8Array(await file.arrayBuffer());
+    const doc = await lib.getDocument({ data }).promise;
+    const lines = [];
+    for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
+      const page = await doc.getPage(pageNumber);
+      const content = await page.getTextContent();
+      let currentY = null;
+      let current = [];
+      (content.items || []).forEach((item) => {
+        if (typeof item.str !== "string") return;
+        const y = Math.round((item.transform && item.transform[5]) || 0);
+        if (currentY === null) currentY = y;
+        if (Math.abs(y - currentY) > 3) {
+          lines.push(current.join(" "));
+          current = [];
+          currentY = y;
+        }
+        current.push(item.str);
+      });
+      if (current.length) lines.push(current.join(" "));
+    }
+    return { text: lines.join("\n"), pages: doc.numPages };
+  }
   function parseSf6Text(text, catalog) {
     const groups = hardwareGroups(catalog);
     const known = /* @__PURE__ */ new Set();
@@ -14273,6 +14319,8 @@ ${xrefAt}
     const [importing, setImporting] = (0, import_react30.useState)(false);
     const [rawText, setRawText] = (0, import_react30.useState)("");
     const [parsed, setParsed] = (0, import_react30.useState)(null);
+    const [pdfBusy, setPdfBusy] = (0, import_react30.useState)(false);
+    const [pdfNote, setPdfNote] = (0, import_react30.useState)("");
     const list = draft || receiptsOf(record);
     const blankReceipt = () => ({ date: "", from: "", by: "", items: [{ item: "", qty: "" }] });
     const setField = (index, key, value) => setDraft(list.map((r, i) => i === index ? { ...r, [key]: value } : r));
@@ -14342,14 +14390,39 @@ ${xrefAt}
       ] }),
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 one receipt for the whole link: the date, where it came from and who received it, then the codes and quantities under it." }),
       importing ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form lt-sf6", children: [
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Paste the SF6 lines here (from a PDF with real text, or copied cells from Excel). The tracker picks the codes it knows and the quantity next to each one." }),
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Upload the SF6 PDF (or paste the lines, or pick a CSV). The tracker reads the text inside the file, matches the codes it knows and takes the quantity next to each one. Nothing is saved until you press Save material." }),
+        pdfBusy ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Reading the PDF\u2026" }) : null,
+        pdfNote === "scan" ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-sf6-warn", children: "This PDF has no text inside it \u2014 it looks like a scan or a photo. Nothing was guessed and nothing was added. Send the file in the chat and the lines will be typed in for you." }) : null,
+        pdfNote === "failed" ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-sf6-warn", children: "That PDF could not be read. Send the file in the chat and the lines will be typed in for you." }) : null,
         (0, import_jsx_runtime27.jsx)("textarea", { rows: 6, className: "lt-sf6-text", value: rawText, onChange: (event) => { setRawText(event.target.value); setParsed(null); }, placeholder: "A11GD06   2\nA23GD1.2  40" }),
         (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
           (0, import_jsx_runtime27.jsx)("label", { className: "lt-sf6-file", children: [
             (0, import_jsx_runtime27.jsx)("span", { children: "or pick a CSV / text file" }),
-            (0, import_jsx_runtime27.jsx)("input", { type: "file", accept: ".csv,.txt,.tsv,text/plain,text/csv", onChange: (event) => {
+            (0, import_jsx_runtime27.jsx)("input", { type: "file", accept: ".pdf,.csv,.txt,.tsv,application/pdf,text/plain,text/csv", onChange: async (event) => {
               const file = event.target.files && event.target.files[0];
               if (!file) return;
+              setPdfNote("");
+              const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+              if (isPdf) {
+                setPdfBusy(true);
+                try {
+                  const answer = await pdfTextOf(file);
+                  const clean = answer.text.replace(/\s+/g, " ").trim();
+                  if (clean.length < 20) {
+                    setParsed(null);
+                    setRawText("");
+                    setPdfNote("scan");
+                  } else {
+                    setRawText(answer.text);
+                    readSf6(answer.text);
+                  }
+                } catch (error2) {
+                  setParsed(null);
+                  setPdfNote("failed");
+                }
+                setPdfBusy(false);
+                return;
+              }
               const reader = new FileReader();
               reader.onload = () => {
                 const text = String(reader.result || "");
@@ -15711,7 +15784,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "71";
+  var BUILD_STAMP = "72";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
