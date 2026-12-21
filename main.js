@@ -16149,7 +16149,21 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "128";
+  var BUILD_STAMP = "129";
+  var ROLLOUT_STAGES = [
+    { id: "material", label: "Material received" },
+    { id: "install", label: "Installation" },
+    { id: "align", label: "Link alignment & XPD" },
+    { id: "mgmt", label: "Link mgmt" },
+    { id: "second", label: "Link adding with 2nd line" },
+    { id: "ac", label: "AC source" },
+    { id: "integration", label: "Integration" },
+    { id: "pkg", label: "PKG" },
+    { id: "audit", label: "Link audit" },
+    { id: "status", label: "Site status" }
+  ];
+  var STAGE_STATUS = ["pending", "progress", "done", "na"];
+  var STAGE_LABEL = { pending: "Pending", progress: "In progress", done: "Done", na: "N/A" };
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16907,6 +16921,33 @@ ${xrefAt}
       ] })
     ] });
   }
+  function RolloutStages({ rollout, editable, onSave }) {
+    const h = import_jsx_runtime28.jsx;
+    const hs = import_jsx_runtime28.jsxs;
+    const stages = rollout.stages && typeof rollout.stages === "object" && !Array.isArray(rollout.stages) ? rollout.stages : {};
+    const valueOf = (id) => STAGE_STATUS.indexOf(stages[id]) >= 0 ? stages[id] : "pending";
+    const done = ROLLOUT_STAGES.filter((stage) => {
+      const value = valueOf(stage.id);
+      return value === "done" || value === "na";
+    }).length;
+    const setStage = (id, value) => {
+      const next = { ...stages };
+      if (value === "pending") delete next[id];
+      else next[id] = value;
+      onSave({ stages: Object.keys(next).length ? next : null });
+    };
+    return h("section", { className: "lt-details", children: [
+      hs("div", { className: "lt-details-head", children: [
+        h("p", { className: "lt-details-title", children: "Stages" }),
+        h("span", { className: "lt-hint", children: `${done} of ${ROLLOUT_STAGES.length} done` })
+      ] }),
+      h("div", { className: "dash-track", children: h("span", { style: { width: `${done * 100 / ROLLOUT_STAGES.length}%` } }) }),
+      h("div", { className: "lt-owner-table", children: ROLLOUT_STAGES.map((stage, index) => hs("div", { className: "lt-owner-row", children: [
+        h("div", { children: h("p", { className: "hub-config-name", children: `${index + 1}. ${stage.label}` }) }),
+        editable ? h("select", { value: valueOf(stage.id), onChange: (event) => setStage(stage.id, event.target.value), children: STAGE_STATUS.map((option) => h("option", { value: option, children: STAGE_LABEL[option] }, option)) }) : h("span", { className: "hub-status-pill", children: STAGE_LABEL[valueOf(stage.id)] })
+      ] }, stage.id)) })
+    ] });
+  }
   function RolloutView({ rollout, editable, catalog, onSave, onBack }) {
     const h = import_jsx_runtime28.jsx;
     const hs = import_jsx_runtime28.jsxs;
@@ -16931,6 +16972,7 @@ ${xrefAt}
           h("span", { className: "lt-fact-label", children: pair[0] }),
           h("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
         ] }, pair[0])) }) }),
+        h(RolloutStages, { rollout, editable, onSave }),
         h(RolloutMaterial, { rollout, editable, catalog, onSave }),
         editable ? h(OwnerMoneyLines, { record: owner.record, catalog, noun: "rollout", onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: rollout.id, patch: { lines, cost } }).then(() => owner.load()) }) : null
       ] })
