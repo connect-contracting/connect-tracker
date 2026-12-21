@@ -16143,7 +16143,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "125";
+  var BUILD_STAMP = "126";
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -16617,6 +16617,50 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Jo, { children: editable ? "Tap a link to open its tracker. Everything saves as you go." : "Open any link to see its current status. This page is view only." })
     ] });
   }
+  function parsePsf6Material(text, catalog) {
+    const groups = hardwareGroups(catalog);
+    const known = /* @__PURE__ */ new Map();
+    groups.forEach((group) => group.items.forEach((entry) => known.set(String(entry.code).toUpperCase(), entry)));
+    catalogItems(catalog).forEach((entry) => known.set(String(entry.code).toUpperCase(), entry));
+    const rows = [];
+    const missing = [];
+    const seen = /* @__PURE__ */ new Set();
+    const codeOf = (token) => {
+      const text2 = String(token || "").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
+      if (!text2 || text2.length > 24) return "";
+      const upper = text2.toUpperCase();
+      if (known.has(upper)) return upper;
+      if (!/[A-Za-z]/.test(text2) || !/\d/.test(text2)) return "";
+      if (!/^[A-Za-z]{1,5}[-\/]?\d{2,}[A-Za-z0-9\-\/]*$/.test(text2)) return "";
+      return upper;
+    };
+    String(text || "").split(/\r?\n/).forEach((line) => {
+      const tokens = line.replace(/[|,;\t]+/g, " ").split(/\s+/).filter(Boolean);
+      for (let i = 0; i < tokens.length; i += 1) {
+        const code = codeOf(tokens[i]);
+        if (!code) continue;
+        let qty = "";
+        for (let j = i + 1; j < Math.min(tokens.length, i + 6); j += 1) {
+          const number = tokens[j].replace(/,/g, "");
+          if (/^\d{1,5}$/.test(number)) {
+            qty = number;
+            break;
+          }
+        }
+        if (!qty) {
+          if (!seen.has(code)) missing.push(`Skipped "${code}" \u2014 no quantity on the line`);
+          continue;
+        }
+        if (seen.has(code)) continue;
+        seen.add(code);
+        rows.push({ item: code, qty, source: "Read from the PSF6" });
+        break;
+      }
+    });
+    if (!rows.length) missing.push("No material line was found in the PSF6 \u2014 the codes and quantities were not readable");
+    return { rows, missing: Array.from(new Set(missing)) };
+  }
+
   function RolloutMaterial({ rollout, editable, catalog, onSave }) {
     const h = import_jsx_runtime28.jsx;
     const hs = import_jsx_runtime28.jsxs;
@@ -16628,12 +16672,7 @@ ${xrefAt}
     const [draft, setDraft] = (0, import_react31.useState)(editable ? build() : null);
     const [customFrom, setCustomFrom] = (0, import_react31.useState)(false);
     const [customBy, setCustomBy] = (0, import_react31.useState)(false);
-    const [importing, setImporting] = (0, import_react31.useState)(false);
-    const [rawText, setRawText] = (0, import_react31.useState)("");
-    const [parsed, setParsed] = (0, import_react31.useState)(null);
-    const [pdfBusy, setPdfBusy] = (0, import_react31.useState)(false);
-    const [pdfNote, setPdfNote] = (0, import_react31.useState)("");
-    const [missing, setMissing] = (0, import_react31.useState)([]);
+    const [imp, setImp] = (0, import_react31.useState)({});
     const [busy, setBusy] = (0, import_react31.useState)(false);
     const [savedAt, setSavedAt] = (0, import_react31.useState)("");
     const [customRows, setCustomRows] = (0, import_react31.useState)({});
@@ -16645,37 +16684,24 @@ ${xrefAt}
       setCustomFrom(Boolean(receipt.from) && RECEIPT_FROM.indexOf(receipt.from) < 0);
       setCustomBy(Boolean(receipt.by) && RECEIPT_BY.indexOf(receipt.by) < 0);
     }, [sig]);
+    const impOf = (kind) => imp[kind] || { open: false, raw: "", parsed: null, missing: [], busy: false, note: "" };
+    const setImpField = (kind, patch) => setImp((prev) => ({ ...prev, [kind]: { ...(prev[kind] || { open: false, raw: "", parsed: null, missing: [], busy: false, note: "" }), ...patch } }));
     const setField = (key, value) => setDraft((prev) => prev ? { ...prev, [key]: value } : prev);
     const setRow = (listKey, index, key, value) => setDraft((prev) => prev ? { ...prev, [listKey]: prev[listKey].map((row, i) => i === index ? { ...row, [key]: value } : row) } : prev);
     const addRow = (listKey) => setDraft((prev) => prev ? { ...prev, [listKey]: prev[listKey].concat([{ item: "", qty: "" }]) } : prev);
     const removeRow = (listKey, index) => setDraft((prev) => prev ? { ...prev, [listKey]: prev[listKey].filter((row, i) => i !== index) } : prev);
     const undo = () => {
       setDraft(build());
-      setImporting(false);
-      setParsed(null);
-      setRawText("");
-      setPdfNote("");
-      setMissing([]);
+      setImp({});
       setSavedAt("");
     };
-    const readSf6 = (text) => {
-      const answer = parseSf6Material(text, catalog);
-      setParsed(answer.rows || []);
-      setMissing(answer.missing || []);
-    };
-    const applyParsed = () => {
-      const lines = parsed || [];
-      if (!lines.length) return;
+    const applyRows = (listKey, rows2) => {
+      if (!rows2.length) return;
       setDraft((prev) => {
         if (!prev) return prev;
-        const kept = (prev.items || []).filter((row) => String(row.item || "").trim() !== "");
-        return { ...prev, items: mergeMaterialRows(kept.concat(lines.map((line) => ({ item: line.item, qty: line.qty || "" })))) };
+        const kept = (prev[listKey] || []).filter((row) => String(row.item || "").trim() !== "");
+        return { ...prev, [listKey]: mergeMaterialRows(kept.concat(rows2.map((line) => ({ item: line.item, qty: line.qty || "" })))) };
       });
-      setImporting(false);
-      setParsed(null);
-      setRawText("");
-      setPdfNote("");
-      setMissing([]);
     };
     const save = async () => {
       if (!draft) return;
@@ -16722,59 +16748,62 @@ ${xrefAt}
       h("span", { className: "lt-fact-label", children: label }),
       h("span", { className: "lt-fact-value", children: value })
     ] }, label)) });
-    const importPanel = hs("div", { className: "hub-form lt-sf6", children: [
-      h("p", { className: "lt-hint", children: "Upload the SF6 PDF (or paste the lines, or pick a CSV). Nothing is saved until you press Save material." }),
-      pdfBusy ? h("p", { className: "lt-hint", children: "Reading the PDF\u2026" }) : null,
-      pdfNote === "scan" ? h("p", { className: "lt-sf6-warn", children: "This PDF has no text inside it \u2014 it looks like a scan or a photo. Nothing was guessed." }) : null,
-      pdfNote === "failed" ? h("p", { className: "lt-sf6-warn", children: "That PDF could not be read." }) : null,
-      h("textarea", { rows: 6, className: "lt-sf6-text", value: rawText, onChange: (event) => { setRawText(event.target.value); setParsed(null); }, placeholder: "A11GD06   2" }),
-      hs("div", { className: "hub-actions", children: [
-        h("label", { className: "lt-sf6-file", children: [
-          h("span", { children: "or pick a CSV / text file" }),
-          h("input", { type: "file", accept: ".pdf,.csv,.txt,.tsv,application/pdf,text/plain,text/csv", onChange: async (event) => {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            setPdfNote("");
-            const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
-            if (isPdf) {
-              setPdfBusy(true);
-              try {
-                const answer = await pdfTextOf(file);
-                const clean2 = answer.text.replace(/\s+/g, " ").trim();
-                if (clean2.length < 20) {
-                  setParsed(null);
-                  setRawText("");
-                  setPdfNote("scan");
-                } else {
-                  setRawText(answer.text);
-                  readSf6(answer.text);
+    const importPanel = (kind, listKey, label, parser) => {
+      const state = impOf(kind);
+      const read = (text) => {
+        const answer = parser(text, catalog);
+        setImpField(kind, { parsed: answer.rows || [], missing: answer.missing || [] });
+      };
+      return hs("div", { className: "hub-form lt-sf6", children: [
+        h("p", { className: "lt-hint", children: `Upload the ${label} PDF (or paste the lines, or pick a CSV). Nothing is saved until you press Save material.` }),
+        state.busy ? h("p", { className: "lt-hint", children: "Reading the PDF\u2026" }) : null,
+        state.note === "scan" ? h("p", { className: "lt-sf6-warn", children: "This PDF has no text inside it \u2014 it looks like a scan or a photo. Nothing was guessed." }) : null,
+        state.note === "failed" ? h("p", { className: "lt-sf6-warn", children: "That PDF could not be read." }) : null,
+        h("textarea", { rows: 6, className: "lt-sf6-text", value: state.raw || "", onChange: (event) => { setImpField(kind, { raw: event.target.value, parsed: null }); }, placeholder: label === "PSF6" ? "RRU3253   2" : "A11GD06   2" }),
+        hs("div", { className: "hub-actions", children: [
+          h("label", { className: "lt-sf6-file", children: [
+            h("span", { children: "or pick a CSV / text file" }),
+            h("input", { type: "file", accept: ".pdf,.csv,.txt,.tsv,application/pdf,text/plain,text/csv", onChange: async (event) => {
+              const file = event.target.files && event.target.files[0];
+              if (!file) return;
+              setImpField(kind, { note: "" });
+              const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+              if (isPdf) {
+                setImpField(kind, { busy: true });
+                try {
+                  const answer = await pdfTextOf(file);
+                  const flat = answer.text.replace(/\s+/g, " ").trim();
+                  if (flat.length < 20) {
+                    setImpField(kind, { parsed: null, raw: "", note: "scan", busy: false });
+                  } else {
+                    const read2 = parser(answer.text, catalog);
+                    setImpField(kind, { raw: answer.text, parsed: read2.rows || [], missing: read2.missing || [], busy: false });
+                  }
+                } catch (error2) {
+                  setImpField(kind, { parsed: null, note: "failed", busy: false });
                 }
-              } catch (error2) {
-                setParsed(null);
-                setPdfNote("failed");
+                return;
               }
-              setPdfBusy(false);
-              return;
-            }
-            const reader = new FileReader();
-            reader.onload = () => {
-              const text = String(reader.result || "");
-              setRawText(text);
-              readSf6(text);
-            };
-            reader.readAsText(file);
-          } })
+              const reader = new FileReader();
+              reader.onload = () => {
+                const text = String(reader.result || "");
+                const read2 = parser(text, catalog);
+                setImpField(kind, { raw: text, parsed: read2.rows || [], missing: read2.missing || [] });
+              };
+              reader.readAsText(file);
+            } })
+          ] }),
+          h(ne2, { variant: "secondary", onClick: () => read(state.raw || ""), children: "Read the lines" }),
+          h(ne2, { variant: "secondary", onClick: () => setImpField(kind, { open: false, parsed: null }), children: "Cancel" })
         ] }),
-        h(ne2, { variant: "secondary", onClick: () => readSf6(rawText), children: "Read the lines" }),
-        h(ne2, { variant: "secondary", onClick: () => { setImporting(false); setParsed(null); }, children: "Cancel" })
-      ] }),
-      parsed ? hs("div", { children: [
-        h("p", { className: "lt-hint", children: parsed.length ? `Found ${parsed.length} material line(s).` : "No material line was found in that file." }),
-        missing.length ? h("p", { className: "lt-sf6-warn", children: missing.join(" \xB7 ") }) : null,
-        parsed.length ? h("div", { className: "lt-owner-table", children: parsed.map((line, index) => h("p", { className: "lt-hint", children: [line.item || "\u2014", line.qty ? ` \xD7 ${line.qty}` : "", line.source ? ` \xB7 ${line.source}` : ""].join("") }, index)) }) : null,
-        parsed.length ? h(ne2, { variant: "primary", onClick: applyParsed, children: "Add to material" }) : null
-      ] }) : null
-    ] });
+        state.parsed ? hs("div", { children: [
+          h("p", { className: "lt-hint", children: state.parsed.length ? `Found ${state.parsed.length} material line(s).` : "No material line was found in that file." }),
+          state.missing.length ? h("p", { className: "lt-sf6-warn", children: state.missing.join(" \xB7 ") }) : null,
+          state.parsed.length ? h("div", { className: "lt-owner-table", children: state.parsed.map((line, index) => h("p", { className: "lt-hint", children: [line.item || "\u2014", line.qty ? ` \xD7 ${line.qty}` : "", line.source ? ` \xB7 ${line.source}` : ""].join("") }, index)) }) : null,
+          state.parsed.length ? h(ne2, { variant: "primary", onClick: () => { applyRows(listKey, state.parsed || []); setImpField(kind, { open: false, parsed: null, raw: "" }); }, children: "Add to material" }) : null
+        ] }) : null
+      ] });
+    };
     const editor = () => hs("div", { className: "hub-form", children: [
       hs("div", { className: "hub-form-row", children: [
         hs("label", { className: "lt-owner-field", children: [
@@ -16814,14 +16843,16 @@ ${xrefAt}
       h("div", { className: "lt-owner-table", children: (draft.items || []).length ? (draft.items || []).map((row, index) => itemField("items", row, index, "Huawei material")) : h("p", { className: "lt-hint", children: "No link material yet \u2014 add a line below." }) }),
       hs("div", { className: "hub-actions", children: [
         h(ne2, { variant: "secondary", onClick: () => addRow("items"), children: "+ Add link material" }),
-        h(ne2, { variant: "secondary", onClick: () => { setImporting(!importing); setParsed(null); }, children: importing ? "Hide SF6 import" : "+ Import from SF6" })
+        h(ne2, { variant: "secondary", onClick: () => setImpField("sf6", { open: !impOf("sf6").open, parsed: null }), children: impOf("sf6").open ? "Hide SF6 import" : "+ Import from SF6" })
       ] }),
-      importing ? importPanel : null,
+      impOf("sf6").open ? importPanel("sf6", "items", "SF6", parseSf6Material) : null,
       h("span", { className: "file-control-label", children: "Radio material" }),
       h("div", { className: "lt-owner-table", children: (draft.radio || []).length ? (draft.radio || []).map((row, index) => itemField("radio", row, index, "Radio material")) : h("p", { className: "lt-hint", children: "No radio material yet \u2014 add a line below." }) }),
       hs("div", { className: "hub-actions", children: [
-        h(ne2, { variant: "secondary", onClick: () => addRow("radio"), children: "+ Add radio material" })
+        h(ne2, { variant: "secondary", onClick: () => addRow("radio"), children: "+ Add radio material" }),
+        h(ne2, { variant: "secondary", onClick: () => setImpField("psf6", { open: !impOf("psf6").open, parsed: null }), children: impOf("psf6").open ? "Hide PSF6 import" : "+ Import from PSF6" })
       ] }),
+      impOf("psf6").open ? importPanel("psf6", "radio", "PSF6", parsePsf6Material) : null,
       hs("div", { className: "hub-actions", children: [
         h(ne2, { variant: "primary", onClick: save, disabled: busy, children: busy ? "Saving\u2026" : "Save material" }),
         h(ne2, { variant: "secondary", onClick: undo, children: "Undo changes" }),
