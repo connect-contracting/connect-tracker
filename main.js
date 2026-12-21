@@ -16118,7 +16118,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "110";
+  var BUILD_STAMP = "111";
   var SITE_TYPES = ["GF", "RT", "PT", "COW"];
   var SHARING_OPTIONS = ["SA", "Share ET", "Share VF", "mobi tower"];
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
@@ -16238,9 +16238,8 @@ ${xrefAt}
     const money = (0, import_react31.useMemo)(() => {
       const out = { outstanding: 0, overdueCount: 0, overdueAmount: 0, maxLate: 0, cost: 0, costKnown: true, income: 0, profit: null };
       if (!ownerLinks) return out;
-      for (const row of rows) {
-        const record = ownerLinks[row.link.id];
-        if (!record) continue;
+      const add = (record) => {
+        if (!record) return;
         const sums = lineTotals(record.lines, catalog, record.cost);
         out.income += sums.income;
         if (sums.known) out.cost += sums.cost;
@@ -16252,10 +16251,12 @@ ${xrefAt}
           out.overdueAmount += info.amount;
           out.maxLate = Math.max(out.maxLate, info.late);
         }
-      }
+      };
+      for (const row of rows) add(ownerLinks[row.link.id]);
+      for (const item of activeRollouts) add(ownerLinks[item.id]);
       out.profit = out.costKnown ? out.income - out.cost : null;
       return out;
-    }, [catalog, rows, ownerLinks]);
+    }, [activeRollouts, catalog, rows, ownerLinks]);
     const overdue = (0, import_react31.useMemo)(
       () => rows.filter((row) => row.staleCount > 0).sort((a, b) => (a.staleOldest ?? 0) - (b.staleOldest ?? 0)),
       [rows]
@@ -16768,6 +16769,7 @@ ${xrefAt}
   function RolloutView({ rollout, editable, catalog, onSave, onBack }) {
     const h = import_jsx_runtime28.jsx;
     const hs = import_jsx_runtime28.jsxs;
+    const owner = useOwnerRecord(rollout.id, editable);
     const facts = [
       ["Company", rollout.company],
       ["Region", rollout.region],
@@ -16788,7 +16790,8 @@ ${xrefAt}
           h("span", { className: "file-control-label", children: pair[0] }),
           h("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
         ] }, pair[0])) }),
-        h(RolloutMaterial, { rollout, editable, catalog, onSave })
+        h(RolloutMaterial, { rollout, editable, catalog, onSave }),
+        editable ? h(OwnerMoneyLines, { record: owner.record, catalog, onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: rollout.id, patch: { lines, cost } }).then(() => owner.load()) }) : null
       ] })
     ] });
   }
