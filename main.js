@@ -14217,6 +14217,118 @@ ${xrefAt}
     ] });
   }
 
+  var RECEIPT_FROM = ["Connect WH", "General contractor", "On site"];
+  function receiptsOf(record) {
+    const r = record || {};
+    if (Array.isArray(r.receipts) && r.receipts.length) return r.receipts;
+    const legacy = Array.isArray(r.material) ? r.material : [];
+    if (!legacy.length) return [];
+    const map = /* @__PURE__ */ new Map();
+    legacy.forEach((row) => {
+      const key = [row.date || "", row.from || "", row.by || ""].join("|");
+      if (!map.has(key)) map.set(key, { date: row.date || "", from: row.from || "", by: row.by || "", items: [] });
+      if (row.item) map.get(key).items.push({ item: row.item, qty: row.qty || "" });
+    });
+    return Array.from(map.values());
+  }
+  function materialRows(record) {
+    const out = [];
+    for (const receipt of receiptsOf(record)) {
+      for (const item of receipt.items || []) {
+        out.push({ item: item.item || "", qty: item.qty || "", from: receipt.from || "", date: receipt.date || "", by: receipt.by || "" });
+      }
+    }
+    return out;
+  }
+  function OwnerReceipts({ record, catalog, onSave }) {
+    const [draft, setDraft] = (0, import_react30.useState)(null);
+    const [busy, setBusy] = (0, import_react30.useState)(false);
+    const [custom, setCustom] = (0, import_react30.useState)({});
+    const list = draft || receiptsOf(record);
+    const blankReceipt = () => ({ date: "", from: "", by: "", items: [{ item: "", qty: "" }] });
+    const setField = (index, key, value) => setDraft(list.map((r, i) => i === index ? { ...r, [key]: value } : r));
+    const setItem = (index, itemIndex, key, value) => setDraft(list.map((r, i) => i !== index ? r : { ...r, items: (r.items || []).map((it, j) => j === itemIndex ? { ...it, [key]: value } : it) }));
+    const addReceipt = () => setDraft([...list, blankReceipt()]);
+    const removeReceipt = (index) => setDraft(list.filter((r, i) => i !== index));
+    const addItem = (index) => setDraft(list.map((r, i) => i !== index ? r : { ...r, items: [...(r.items || []), { item: "", qty: "" }] }));
+    const removeItem = (index, itemIndex) => setDraft(list.map((r, i) => i !== index ? r : { ...r, items: (r.items || []).filter((it, j) => j !== itemIndex) }));
+    const save = async () => {
+      setBusy(true);
+      const clean = list.map((r) => ({
+        date: r.date || "",
+        from: r.from || "",
+        by: r.by || "",
+        items: (r.items || []).filter((it) => String(it.item || "").trim() !== "").map((it) => ({ item: it.item, qty: String(it.qty || "").trim() }))
+      })).filter((r) => r.date || r.from || r.by || r.items.length);
+      await onSave({ receipts: clean, material: [] });
+      setBusy(false);
+      setDraft(null);
+    };
+    const groups = hardwareGroups(catalog);
+    const allItems = groups.reduce((acc, group) => acc.concat(group.items), []);
+    const materialField = (index, item, itemIndex) => {
+      const key = index + ":" + itemIndex;
+      const known = allItems.some((entry) => entry.code === item.item);
+      const isCustom = custom[key] || (!!item.item && !known);
+      const chosen = allItems.find((entry) => entry.code === item.item);
+      return (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field lt-owner-material", children: [
+        (0, import_jsx_runtime27.jsx)("span", { children: chosen && chosen.unit === "Meter" ? `Huawei material \xB7 ${chosen.unit}` : "Huawei material" }),
+        (0, import_jsx_runtime27.jsxs)("select", { value: isCustom ? "__custom" : item.item || "", onChange: (event) => {
+          if (event.target.value === "__custom") {
+            setCustom((prev) => ({ ...prev, [key]: true }));
+            setItem(index, itemIndex, "item", "");
+          } else {
+            setCustom((prev) => ({ ...prev, [key]: false }));
+            setItem(index, itemIndex, "item", event.target.value);
+          }
+        }, children: [
+          (0, import_jsx_runtime27.jsx)("option", { value: "", children: "Pick Huawei material" }),
+          groups.map((group) => (0, import_jsx_runtime27.jsx)("optgroup", { label: `Huawei material \xB7 ${group.label}`, children: group.items.map((entry) => (0, import_jsx_runtime27.jsx)("option", { value: entry.code, children: hardwareLabel(entry) }, entry.code)) }, group.label)),
+          (0, import_jsx_runtime27.jsx)("option", { value: "__custom", children: "Write your own\u2026" })
+        ] }),
+        isCustom ? (0, import_jsx_runtime27.jsx)("input", { type: "text", placeholder: "Type the material", value: item.item || "", onChange: (event) => setItem(index, itemIndex, "item", event.target.value) }) : null
+      ] });
+    };
+    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
+        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Material" }),
+        (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: list.length })
+      ] }),
+      (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Owner only \xB7 one receipt for the whole link: the date, where it came from and who received it, then the codes and quantities under it." }),
+      list.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: list.map((receipt, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
+        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Date" }),
+          (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: receipt.date ? "has-value" : "", value: receipt.date || "", onChange: (event) => setField(index, "date", event.target.value) }) })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Received from" }),
+          (0, import_jsx_runtime27.jsxs)("select", { value: receipt.from || "", onChange: (event) => setField(index, "from", event.target.value), children: [
+            (0, import_jsx_runtime27.jsx)("option", { value: "", children: "\u2014" })
+          ].concat(RECEIPT_FROM.map((option) => (0, import_jsx_runtime27.jsx)("option", { value: option, children: option }, option))) })
+        ] }),
+        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+          (0, import_jsx_runtime27.jsx)("span", { children: "Received by" }),
+          (0, import_jsx_runtime27.jsx)("input", { type: "text", value: receipt.by || "", onChange: (event) => setField(index, "by", event.target.value) })
+        ] }),
+        (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-items", children: (receipt.items || []).map((item, itemIndex) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-item", children: [
+          materialField(index, item, itemIndex),
+          (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
+            (0, import_jsx_runtime27.jsx)("span", { children: "Qty" }),
+            (0, import_jsx_runtime27.jsx)("input", { type: "text", inputMode: "decimal", value: item.qty || "", onChange: (event) => setItem(index, itemIndex, "qty", event.target.value) })
+          ] }),
+          (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => removeItem(index, itemIndex), children: "Remove" })
+        ] }, itemIndex)) }),
+        (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
+          (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: () => addItem(index), children: "+ Add item" }),
+          list.length > 1 ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: () => removeReceipt(index), children: "Remove receipt" }) : null
+        ] })
+      ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
+      (0, import_jsx_runtime27.jsxs)("div", { className: "hub-actions", children: [
+        (0, import_jsx_runtime27.jsx)(ne2, { variant: "secondary", onClick: addReceipt, children: list.length ? "+ Add another receipt" : "+ Add receipt" }),
+        draft ? (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: () => void save(), disabled: busy, children: busy ? "Saving\u2026" : "Save material" }) : null
+      ] })
+    ] });
+  }
   var MATERIAL_COLUMNS = [
     { key: "item", label: "Huawei material", type: "material" },
     { key: "qty", label: "Qty", type: "text" },
@@ -14891,7 +15003,7 @@ ${xrefAt}
       if (info.start || info.end || info.fac) lines.push(`Action ${info.start || "-"} to ${info.end || "-"}  \xB7  FAC ${info.fac || "-"}  \xB7  Due ${info.due || "-"}${info.late ? `  \xB7  ${info.late} days late` : ""}`);
       if (info.amount) lines.push(`Money: ${MONEY_LABEL[info.state]}  \xB7  ${info.amount.toLocaleString("en-US")} EGP`);
       if (owner.record.coordinator || owner.record.siteEng) lines.push(`Coordinator ${owner.record.coordinator || "-"}  \xB7  Site Eng ${owner.record.siteEng || "-"}`);
-      const material = Array.isArray(owner.record.material) ? owner.record.material : [];
+      const material = materialRows(owner.record);
       const dismantle = Array.isArray(owner.record.dismantle) ? owner.record.dismantle : [];
       return {
         lines,
@@ -15025,7 +15137,7 @@ ${xrefAt}
             }
             lines.push({ text: `  Cost ${sums.known ? `${sums.cost.toLocaleString("en-US")} EGP` : "not set"}  |  Income ${sums.income.toLocaleString("en-US")} EGP  |  Profit ${sums.known ? `${sums.profit.toLocaleString("en-US")} EGP` : "not calculated (cost not set)"}`, size: 9, bold: true, gap: 14 });
           }
-          const material = Array.isArray(owner.record.material) ? owner.record.material : [];
+          const material = materialRows(owner.record);
           if (material.length) {
             lines.push({ text: "MATERIAL", size: 9, bold: true, gap: 14 });
             for (const row of material) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${pad(String(row.qty || ""), 8)}${pad(String(row.from || ""), 22)}${pad(String(row.date || ""), 14)}${row.by || ""}`, size: 8.5, gap: 12 });
@@ -15169,7 +15281,7 @@ ${xrefAt}
             }
             rows.push({ cells: [{ v: `Cost ${sums.known ? `${sums.cost.toLocaleString("en-US")} EGP` : "not set"}  |  Income ${sums.income.toLocaleString("en-US")} EGP  |  Profit ${sums.known ? `${sums.profit.toLocaleString("en-US")} EGP` : "not calculated (cost not set)"}`, s: 3 }], height: 18, mergeTo: 8 });
           }
-          const material = Array.isArray(owner.record.material) ? owner.record.material : [];
+          const material = materialRows(owner.record);
           if (material.length) {
             rows.push({ cells: [{ v: "MATERIAL", s: 5 }], height: 20, mergeTo: 8 });
             rows.push({ cells: ["Item", "Qty", "Received from", "Date", "Received by"].map((v) => ({ v, s: 4 })), height: 22 });
@@ -15351,7 +15463,7 @@ ${xrefAt}
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-body", children: [
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All links" }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkDetails, { link, editable, owner, onSaveOwner: (patch) => { void window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()); linkEdits.update(link.id, { coordinator: patch.coordinator || "", siteEng: patch.siteEng || "" }); }, onSave: (props) => linkEdits.update(link.id, props) }),
-        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Material", hint: "Owner only \xB7 what arrived on the link, from which store, when and who received it.", columns: MATERIAL_COLUMNS, rows: (owner.record && owner.record.material) || [], addLabel: "+ Add material", catalog, onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { material: rows } }).then(() => owner.load()) }) : null,
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerReceipts, { record: owner.record, catalog, onSave: (patch) => window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoneyLines, { record: owner.record, catalog, onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { lines, cost } }).then(() => owner.load()) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerMoney, { record: owner.record, onSave: (patch) => window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load()) }) : null,
         editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Dismantle", hint: "Owner only \xB7 what came off the site and when it reached each store.", columns: DISMANTLE_COLUMNS, rows: (owner.record && owner.record.dismantle) || [], addLabel: "+ Add dismantled item", onSave: (rows) => window.instinctFile.request("owner.patch", { linkId: link.id, patch: { dismantle: rows } }).then(() => owner.load()) }) : null,
@@ -15516,7 +15628,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "69";
+  var BUILD_STAMP = "70";
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
