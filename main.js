@@ -15871,7 +15871,7 @@ ${xrefAt}
         });
         const receiptList = Array.isArray(owner.record && owner.record.receipts) ? owner.record.receipts : Array.isArray(link.receipts) ? link.receipts : [];
         const itemTotal = receiptList.reduce((total, receipt) => total + (Array.isArray(receipt.items) ? receipt.items.filter((entry) => entry && entry.item).length : 0), 0);
-        const dismantleRows = (owner.record && Array.isArray(owner.record.dismantle) ? owner.record.dismantle : Array.isArray(link.dismantle) ? link.dismantle : []).filter((row) => row && row.item);
+        const dismantleRows = (owner.record && Array.isArray(owner.record.dismantle) ? owner.record.dismantle : Array.isArray(link.dismantle) ? link.dismantle : []).filter((row) => row && (String(row.item || "").trim() || String(row.qty || "").trim() || row.toConnect || row.toContractor));
         const image = await renderWhatsAppPng({
           link: title,
           sub: [link.hub ? `Hub: ${link.hub}` : "", link.company || "", link.region || ""].filter(Boolean).join(" \xB7 "),
@@ -16497,7 +16497,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "141";
+  var BUILD_STAMP = "142";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
