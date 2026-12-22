@@ -13795,6 +13795,150 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     return { dataUrl, width: out.width, height: out.height };
   }
 
+  async function renderWhatsAppPng(data2) {
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+    const logo = data2.logoData ? await loadImage(data2.logoData) : null;
+    const W4 = 540;
+    const S = 2;
+    const PAD2 = 26;
+    const chipH = 22;
+    const draw = (ctx, H) => {
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = page;
+      ctx.fillRect(0, 0, W4, H);
+      const bandH = 112;
+      ctx.fillStyle = "#0d1c2e";
+      ctx.fillRect(0, 0, W4, bandH);
+      ctx.fillStyle = "#8fb3d9";
+      ctx.font = textFont(600, 10.5);
+      spaced(ctx, "2px");
+      ctx.fillText("LINK STATUS TRACKER", PAD2, 30);
+      spaced(ctx, "0px");
+      if (logo) {
+        const lw = 82;
+        const lh = lw * logo.naturalHeight / logo.naturalWidth;
+        ctx.drawImage(logo, W4 - PAD2 - lw, 16, lw, lh);
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.font = displayFont(700, 33);
+      ctx.fillText(data2.link, PAD2, 70);
+      ctx.fillStyle = "#cfe0f2";
+      ctx.font = textFont(500, 12);
+      ctx.fillText(data2.sub || "", PAD2, 92);
+      let y = bandH + 22;
+      ctx.font = textFont(600, 11);
+      const actionText = data2.action || "";
+      if (actionText) {
+        const pillW = Math.min(W4 - PAD2 * 2, measure(ctx, actionText) + 22);
+        ctx.fillStyle = "#eef2f7";
+        rounded(ctx, PAD2, y - 15, pillW, chipH, 11);
+        ctx.fill();
+        ctx.fillStyle = "#2f4a6b";
+        ctx.fillText(actionText, PAD2 + 11, y);
+      }
+      if (data2.linkStatus && data2.linkStatus !== "Not set") {
+        ctx.font = textFont(700, 11);
+        const statusW = measure(ctx, data2.linkStatus) + 22;
+        ctx.fillStyle = linkStatusColor(data2.linkStatus);
+        rounded(ctx, W4 - PAD2 - statusW, y - 15, statusW, chipH, 11);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(data2.linkStatus, W4 - PAD2 - statusW + 11, y);
+      }
+      y += 30;
+      ctx.fillStyle = ink2;
+      ctx.font = textFont(600, 12);
+      ctx.fillText(`Material  ${data2.material}`, PAD2, y);
+      const dismantleText = `Dismantle  ${data2.dismantle}`;
+      ctx.fillText(dismantleText, W4 - PAD2 - measure(ctx, dismantleText), y);
+      y += 16;
+      for (const side of data2.sides) {
+        y += 20;
+        ctx.fillStyle = ink3;
+        ctx.font = textFont(700, 11);
+        spaced(ctx, "1.5px");
+        ctx.fillText(side.head, PAD2, y);
+        spaced(ctx, "0px");
+        const countText = `${side.done}/${side.total}`;
+        ctx.font = textFont(700, 16);
+        ctx.fillStyle = ink;
+        ctx.fillText(countText, W4 - PAD2 - measure(ctx, countText), y);
+        y += 9;
+        const barW = W4 - PAD2 * 2;
+        ctx.fillStyle = "#e7e2de";
+        rounded(ctx, PAD2, y, barW, 8, 4);
+        ctx.fill();
+        const ratio = side.total ? side.done / side.total : 0;
+        if (ratio > 0) {
+          ctx.fillStyle = "#2f7d5b";
+          rounded(ctx, PAD2, y, Math.max(10, barW * ratio), 8, 4);
+          ctx.fill();
+        }
+        y += 22;
+        for (const group of side.groups) {
+          ctx.fillStyle = ink3;
+          ctx.font = textFont(700, 9.5);
+          spaced(ctx, "1.2px");
+          ctx.fillText(String(group.label).toUpperCase(), PAD2, y);
+          spaced(ctx, "0px");
+          y += 6;
+          for (const row of group.rows) {
+            y += 23;
+            ctx.fillStyle = ink3;
+            ctx.font = textFont(600, 10.5);
+            ctx.fillText(String(row.n), PAD2, y);
+            ctx.fillStyle = ink;
+            ctx.font = textFont(600, 13.5);
+            ctx.fillText(row.label, PAD2 + 17, y);
+            const style = statusStyle[row.status] || statusStyle.pending;
+            const chipLabel = STATUS_LABEL[row.status] || row.status;
+            ctx.font = textFont(700, 11.5);
+            const chipW = measure(ctx, chipLabel) + 20;
+            const chipX = W4 - PAD2 - chipW;
+            ctx.fillStyle = style.bg;
+            rounded(ctx, chipX, y - 15, chipW, chipH, 11);
+            ctx.fill();
+            ctx.fillStyle = style.fg;
+            ctx.fillText(chipLabel, chipX + 10, y);
+            if (row.date) {
+              ctx.fillStyle = ink3;
+              ctx.font = textFont(600, 10.5);
+              const dateW = measure(ctx, row.date);
+              ctx.fillText(row.date, chipX - 8 - dateW, y);
+            }
+            y += 7;
+          }
+        }
+      }
+      y += 20;
+      ctx.fillStyle = hairline;
+      ctx.fillRect(PAD2, y, W4 - PAD2 * 2, 1);
+      y += 16;
+      ctx.fillStyle = ink3;
+      ctx.font = textFont(500, 10.5);
+      ctx.fillText(data2.footer, PAD2, y);
+      y += 20;
+      return y;
+    };
+    const probe = document.createElement("canvas");
+    probe.width = 8;
+    probe.height = 8;
+    const pctx = probe.getContext("2d");
+    if (!pctx) throw new Error("no canvas");
+    const finalHeight = Math.max(240, Math.ceil(draw(pctx, 6000)));
+    const out = document.createElement("canvas");
+    out.width = W4 * S;
+    out.height = finalHeight * S;
+    const octx = out.getContext("2d");
+    if (!octx) throw new Error("no canvas");
+    octx.scale(S, S);
+    draw(octx, finalHeight);
+    const dataUrl = out.toDataURL("image/png");
+    return { dataUrl, width: out.width, height: out.height };
+  }
+
   // src/lib/files.ts
   function crc32(bytes) {
     let crc = 4294967295;
@@ -15695,6 +15839,80 @@ ${xrefAt}
         setBusy(null);
       }
     }, [buildImage, facing, link.hub, link.id, linkStatus, savedLine, site, title]);
+    const doWa = (0, import_react30.useCallback)(async () => {
+      setBusy("wa");
+      setExportKind("wa");
+      setError(null);
+      try {
+        const shortGroup = {
+          "Material & Installation": "Material & install",
+          "Integration & Commissioning": "Integration",
+          "Dismantle & Returns": "Dismantle & returns",
+          "Acceptance": "Acceptance"
+        };
+        const sideOf = (key, head, count) => ({
+          head,
+          done: count.credited,
+          total: count.total,
+          groups: GROUPS.map((group) => ({
+            label: shortGroup[group] || group,
+            rows: ROWS.filter((row) => row.group === group).map((row) => {
+              const cell = byRow.get(row.id);
+              const note = String((key === "site" ? cell?.siteNote : cell?.facingNote) || "").trim();
+              return {
+                n: row.n,
+                label: row.label,
+                status: statusOf(key === "site" ? cell?.site : cell?.facing),
+                date: DATE_ROWS.indexOf(row.id) >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(note) ? isoToDmy(note) : ""
+              };
+            })
+          }))
+        });
+        const receiptList = Array.isArray((ownerData || link).receipts) ? (ownerData || link).receipts : [];
+        const itemTotal = receiptList.reduce((total, receipt) => total + (Array.isArray(receipt.items) ? receipt.items.filter((entry) => entry && entry.item).length : 0), 0);
+        const dismantleRows = (ownerData && Array.isArray(ownerData.dismantle) ? ownerData.dismantle : Array.isArray(link.dismantle) ? link.dismantle : []).filter((row) => row && row.item);
+        const image = await renderWhatsAppPng({
+          link: title,
+          sub: [link.hub ? `Hub: ${link.hub}` : "", link.company || "", link.region || ""].filter(Boolean).join(" \xB7 "),
+          action: linkAction(link) || "",
+          linkStatus,
+          sides: [sideOf("site", `SITE ${site}`, siteCount), sideOf("facing", `FACING ${facing}`, facingCount)],
+          material: receiptList.length ? `${receiptList.length} ${receiptList.length === 1 ? "receipt" : "receipts"} \xB7 ${itemTotal} items` : "not set",
+          dismantle: `${dismantleRows.length} ${dismantleRows.length === 1 ? "item" : "items"}`,
+          footer: `Connect Contracting \xB7 ${title} \xB7 ${savedLine}`,
+          logoData: logoDataUrl
+        });
+        const filename = `${fileSlug(title)}-whatsapp.png`;
+        let blob;
+        try {
+          blob = await (await fetch(image.dataUrl)).blob();
+        } catch {
+          blob = void 0;
+        }
+        setShareNote(null);
+        setPanel({
+          kind: "png",
+          image: image.dataUrl,
+          blob,
+          filename,
+          note: "Made for WhatsApp: one column, bigger text, material as a count. The picture is saved on your own device.",
+          label: "Send the picture to my chat",
+          payload: {
+            type: "export.file",
+            format: "png",
+            filename,
+            mime: "image/png",
+            link: { id: link.id, title, site, facing, hub: link.hub || "", status: linkStatus },
+            saved: savedLine,
+            fileBase64: image.dataUrl.split(",")[1] ?? ""
+          }
+        });
+      } catch {
+        setError("Could not build the picture. Tap WhatsApp image again.");
+      } finally {
+        setBusy(null);
+      }
+    }, [byRow, facing, facingCount, link, linkStatus, ownerData, savedLine, site, siteCount, title]);
     const doTextPdf = (0, import_react30.useCallback)(async () => {
       setBusy("pdf");
       setExportKind("pdf");
@@ -16133,6 +16351,15 @@ ${xrefAt}
               disabled: busy !== null,
               children: busy === "xlsx" ? "Building\u2026" : "Excel"
             }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+            ne2,
+            {
+              variant: exportKind === "wa" ? "primary" : "secondary",
+              onClick: () => void doWa(),
+              disabled: busy !== null,
+              children: busy === "wa" ? "Building\u2026" : "WhatsApp image"
+            }
           )
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-actions-note", children: "Picture, one page PDF, or a spreadsheet with every status and its date. Files are made on this page and saved on your own device. Nothing is sent to anyone unless you tap Share." }),
@@ -16269,7 +16496,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "139";
+  var BUILD_STAMP = "140";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
