@@ -14699,9 +14699,7 @@ ${xrefAt}
   ];
   var DISMANTLE_COLUMNS = [
     { key: "item", label: "What was removed", type: "text" },
-    { key: "qty", label: "Qty", type: "text" },
-    { key: "toConnect", label: "Back to Connect WH", type: "date" },
-    { key: "toContractor", label: "Back to contractor WH", type: "date" }
+    { key: "qty", label: "Qty", type: "text" }
   ];
   function OwnerList({ title, hint, columns, rows, addLabel, onSave, catalog }) {
     const [draft, setDraft] = (0, import_react30.useState)(null);
@@ -14719,7 +14717,7 @@ ${xrefAt}
     const remove = (index) => setDraft(list.filter((row, i) => i !== index));
     const save = async () => {
       setBusy(true);
-      const clean = list.filter((row) => columns.some((column) => String(row[column.key] || "").trim() !== ""));
+      const clean = list.filter((row) => Object.keys(row || {}).some((key) => String(row[key] || "").trim() !== ""));
       await onSave(clean);
       setBusy(false);
       setDraft(null);
@@ -15056,9 +15054,7 @@ ${xrefAt}
           title: "Dismantle",
           columns: [
             { key: "item", label: "What was removed", width: 280 },
-            { key: "qty", label: "Qty", width: 60 },
-            { key: "toConnect", label: "Back to Connect WH", width: 150 },
-            { key: "toContractor", label: "Back to contractor WH", width: 170 }
+            { key: "qty", label: "Qty", width: 60 }
           ],
           rows: dismantle
         }
@@ -15101,14 +15097,6 @@ ${xrefAt}
           (0, import_jsx_runtime27.jsx)("span", { children: "Qty" }),
           (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row.qty || "", readOnly: true, disabled: true })
         ] }),
-        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-          (0, import_jsx_runtime27.jsx)("span", { children: "Back to Connect WH" }),
-          (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row.toConnect || "", readOnly: true, disabled: true })
-        ] }),
-        (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
-          (0, import_jsx_runtime27.jsx)("span", { children: "Back to contractor WH" }),
-          (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row.toContractor || "", readOnly: true, disabled: true })
-        ] })
       ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing recorded yet." }) })
     ] });
   }
@@ -15489,9 +15477,7 @@ ${xrefAt}
             title: "Dismantle",
             columns: [
               { key: "item", label: "What was removed", width: 300 },
-              { key: "qty", label: "Qty", width: 60 },
-              { key: "toConnect", label: "Back to Connect WH", width: 180 },
-              { key: "toContractor", label: "Back to contractor WH", width: 200 }
+              { key: "qty", label: "Qty", width: 60 }
             ],
             rows: dismantle
           }
@@ -15612,7 +15598,7 @@ ${xrefAt}
           const dismantle = Array.isArray(owner.record.dismantle) ? owner.record.dismantle : [];
           if (dismantle.length) {
             lines.push({ text: "DISMANTLE", size: 9, bold: true, gap: 14 });
-            for (const row of dismantle) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${pad(String(row.qty || ""), 8)}${pad(String(row.toConnect || ""), 18)}${row.toContractor || ""}`, size: 8.5, gap: 12 });
+            for (const row of dismantle) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${row.qty || ""}`, size: 8.5, gap: 12 });
           }
         }
         if (!editable) {
@@ -15626,7 +15612,7 @@ ${xrefAt}
           const sharedDismantle = shared.tables[1].rows;
           if (sharedDismantle.length) {
             lines.push({ text: "DISMANTLE", size: 9, bold: true, gap: 14 });
-            for (const row of sharedDismantle) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${pad(String(row.qty || ""), 8)}${pad(String(row.toConnect || ""), 18)}${row.toContractor || ""}`, size: 8.5, gap: 12 });
+            for (const row of sharedDismantle) lines.push({ text: `  ${pad(String(row.item || ""), 34)}${row.qty || ""}`, size: 8.5, gap: 12 });
           }
         }
         if (chips.length) lines.push({ text: chips.join("  |  "), size: 9, gap: 16 });
@@ -15771,8 +15757,8 @@ ${xrefAt}
           const dismantle = Array.isArray(owner.record.dismantle) ? owner.record.dismantle : [];
           if (dismantle.length) {
             rows.push({ cells: [{ v: "DISMANTLE", s: 5 }], height: 20, mergeTo: 8 });
-            rows.push({ cells: ["What was removed", "Qty", "Back to Connect WH", "Back to contractor WH"].map((v) => ({ v, s: 4 })), height: 22 });
-            for (const row of dismantle) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }, { v: String(row.toConnect || ""), s: 6 }, { v: String(row.toContractor || ""), s: 6 }] });
+            rows.push({ cells: ["What was removed", "Qty"].map((v) => ({ v, s: 4 })), height: 22 });
+            for (const row of dismantle) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }] });
           }
         }
         if (!editable) {
@@ -15787,8 +15773,8 @@ ${xrefAt}
           const sharedDismantle = shared.tables[1].rows;
           if (sharedDismantle.length) {
             rows.push({ cells: [{ v: "DISMANTLE", s: 5 }], height: 20, mergeTo: 8 });
-            rows.push({ cells: ["What was removed", "Qty", "Back to Connect WH", "Back to contractor WH"].map((v) => ({ v, s: 4 })), height: 22 });
-            for (const row of sharedDismantle) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }, { v: String(row.toConnect || ""), s: 6 }, { v: String(row.toContractor || ""), s: 6 }] });
+            rows.push({ cells: ["What was removed", "Qty"].map((v) => ({ v, s: 4 })), height: 22 });
+            for (const row of sharedDismantle) rows.push({ cells: [{ v: String(row.item || ""), s: 6 }, { v: String(row.qty || ""), s: 6 }] });
           }
         }
         rows.push({ cells: [{ v: `Link status: ${linkStatus}`, s: 2 }], height: 20, mergeTo: 8 });
@@ -15970,7 +15956,7 @@ ${xrefAt}
           return window.instinctFile.request("owner.patch", { linkId: link.id, patch }).then(() => owner.load());
         } }) : null,
         editable ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(LinkPublicInfo, { link }),
-        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Dismantle", hint: "Everyone can see this \xB7 what came off the site and when it reached each store.", columns: DISMANTLE_COLUMNS, rows: (owner.record && owner.record.dismantle) || [], addLabel: "+ Add dismantled item", onSave: (rows) => {
+        editable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OwnerList, { title: "Dismantle", hint: "Everyone can see this \xB7 what came off the site and how many.", columns: DISMANTLE_COLUMNS, rows: (owner.record && owner.record.dismantle) || [], addLabel: "+ Add dismantled item", onSave: (rows) => {
           linkEdits.update(link.id, { dismantle: rows });
           return window.instinctFile.request("owner.patch", { linkId: link.id, patch: { dismantle: rows } }).then(() => owner.load());
         } }) : null,
@@ -16149,7 +16135,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "131";
+  var BUILD_STAMP = "132";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
