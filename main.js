@@ -13805,8 +13805,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const PAD2 = 26;
     const chipH = 21;
     const chipW = 78;
-    const leftRight = 258;
+    const leftRight = 270;
     const rightRight = W4 - PAD2;
+    const fit = (ctx, text, maxWidth) => {
+      if (measure(ctx, text) <= maxWidth) return text;
+      let cut = text;
+      while (cut.length > 1 && measure(ctx, `${cut}\u2026`) > maxWidth) cut = cut.slice(0, -1);
+      return `${cut.trim()}\u2026`;
+    };
     const drawChip = (ctx, label, status, rightX, baseY) => {
       const style = statusStyle[status] || statusStyle.pending;
       const x = rightX - chipW;
@@ -13903,25 +13909,26 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         ctx.fillText(String(group.label).toUpperCase(), PAD2, y);
         spaced(ctx, "0px");
         for (const row of group.rows) {
-          y += 30;
+          const dated = !!(row.siteDate || row.facingDate);
+          y += dated ? 40 : 30;
           ctx.fillStyle = ink3;
           ctx.font = textFont(600, 10);
           ctx.fillText(String(row.n), PAD2, y);
           ctx.fillStyle = ink;
-          ctx.font = textFont(600, 13);
-          ctx.fillText(row.label, PAD2 + 16, y);
-          if (row.siteDate) {
-            ctx.fillStyle = ink3;
-            ctx.font = textFont(600, 9.5);
-            ctx.fillText(row.siteDate, leftRight - chipW - 6 - measure(ctx, row.siteDate), y);
-          }
+          ctx.font = textFont(600, 12.5);
+          ctx.fillText(fit(ctx, row.label, leftRight - chipW - PAD2 - 24), PAD2 + 16, y);
           drawChip(ctx, STATUS_LABEL[row.site] || row.site, row.site, leftRight, y);
-          if (row.facingDate) {
-            ctx.fillStyle = ink3;
-            ctx.font = textFont(600, 9.5);
-            ctx.fillText(row.facingDate, rightRight - chipW - 6 - measure(ctx, row.facingDate), y);
-          }
           drawChip(ctx, STATUS_LABEL[row.facing] || row.facing, row.facing, rightRight, y);
+          if (dated) {
+            ctx.fillStyle = ink3;
+            ctx.font = textFont(600, 9);
+            if (row.siteDate) {
+              ctx.fillText(row.siteDate, leftRight - chipW + (chipW - measure(ctx, row.siteDate)) / 2, y + 15);
+            }
+            if (row.facingDate) {
+              ctx.fillText(row.facingDate, rightRight - chipW + (chipW - measure(ctx, row.facingDate)) / 2, y + 15);
+            }
+          }
         }
       }
       y += 24;
@@ -16508,7 +16515,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "144";
+  var BUILD_STAMP = "145";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
