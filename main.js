@@ -13878,6 +13878,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         }
         y += 22;
         for (const group of side.groups) {
+          y += 13;
           ctx.fillStyle = ink3;
           ctx.font = textFont(700, 9.5);
           spaced(ctx, "1.2px");
@@ -15868,9 +15869,9 @@ ${xrefAt}
             })
           }))
         });
-        const receiptList = Array.isArray((ownerData || link).receipts) ? (ownerData || link).receipts : [];
+        const receiptList = Array.isArray(owner.record && owner.record.receipts) ? owner.record.receipts : Array.isArray(link.receipts) ? link.receipts : [];
         const itemTotal = receiptList.reduce((total, receipt) => total + (Array.isArray(receipt.items) ? receipt.items.filter((entry) => entry && entry.item).length : 0), 0);
-        const dismantleRows = (ownerData && Array.isArray(ownerData.dismantle) ? ownerData.dismantle : Array.isArray(link.dismantle) ? link.dismantle : []).filter((row) => row && row.item);
+        const dismantleRows = (owner.record && Array.isArray(owner.record.dismantle) ? owner.record.dismantle : Array.isArray(link.dismantle) ? link.dismantle : []).filter((row) => row && row.item);
         const image = await renderWhatsAppPng({
           link: title,
           sub: [link.hub ? `Hub: ${link.hub}` : "", link.company || "", link.region || ""].filter(Boolean).join(" \xB7 "),
@@ -15912,7 +15913,7 @@ ${xrefAt}
       } finally {
         setBusy(null);
       }
-    }, [byRow, facing, facingCount, link, linkStatus, ownerData, savedLine, site, siteCount, title]);
+    }, [byRow, facing, facingCount, link, linkStatus, owner, savedLine, site, siteCount, title]);
     const doTextPdf = (0, import_react30.useCallback)(async () => {
       setBusy("pdf");
       setExportKind("pdf");
@@ -16496,7 +16497,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "140";
+  var BUILD_STAMP = "141";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
