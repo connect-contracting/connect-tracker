@@ -15236,18 +15236,21 @@ ${xrefAt}
     if (!editable) {
       return iso ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-note lt-note-read", children: formatDay(iso) }) : null;
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
-      "input",
-      {
-        type: "date",
-        dir: "ltr",
-        lang: "en-GB",
-        className: "lt-note-input lt-cell-date",
-        "aria-label": `Date for ${head}`,
-        value: iso,
-        onChange: (event) => onSave(event.target.value)
-      }
-    );
+    return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "lt-cell-date-wrap", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+        "input",
+        {
+          type: "date",
+          dir: "ltr",
+          lang: "en-GB",
+          className: `lt-note-input lt-cell-date${iso ? " has-value" : ""}`,
+          "aria-label": `Date for ${head}`,
+          value: iso,
+          onChange: (event) => onSave(event.target.value)
+        }
+      ),
+      iso ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lt-cell-date-hint", children: "dd/mm/yyyy" })
+    ] });
   }
   function CellSelect({
     row,
@@ -16157,7 +16160,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "134";
+  var BUILD_STAMP = "135";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },

@@ -6525,6 +6525,24 @@ button.lt-cell-button:focus-visible {
   direction: ltr;
   text-align: left;
 }
+.lt-cell-date:not(.has-value)::-webkit-datetime-edit {
+  color: transparent;
+}
+.lt-cell-date-wrap {
+  position: relative;
+  display: block;
+}
+.lt-cell-date-hint {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  line-height: 1;
+  color: #8a7f7c;
+  direction: ltr;
+  pointer-events: none;
+}
 input[type="date"] {
   direction: ltr;
   text-align: left;
