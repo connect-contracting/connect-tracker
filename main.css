@@ -6522,4 +6522,10 @@ button.lt-cell-button:focus-visible {
 @media (max-width: 430px) { .lt-fact-grid { grid-template-columns: minmax(0, 1fr); } }
 .lt-cell-date {
   color-scheme: light;
+  direction: ltr;
+  text-align: left;
+}
+input[type="date"] {
+  direction: ltr;
+  text-align: left;
 }

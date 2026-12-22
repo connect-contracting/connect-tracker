@@ -14637,7 +14637,7 @@ ${xrefAt}
       list.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: list.map((receipt, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
         (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Date" }),
-          (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: receipt.date ? "has-value" : "", value: receipt.date || "", onChange: (event) => setField(index, "date", event.target.value) }) })
+          (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", lang: "en-GB", className: receipt.date ? "has-value" : "", value: receipt.date || "", onChange: (event) => setField(index, "date", event.target.value) }) })
         ] }),
         (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Received from" }),
@@ -14761,7 +14761,7 @@ ${xrefAt}
           ] })
         ] }) : (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: column.label }),
-          column.type === "date" ? (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: row[column.key] ? "has-value" : "", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) }) }) : (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
+          column.type === "date" ? (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", lang: "en-GB", className: row[column.key] ? "has-value" : "", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) }) }) : (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
         ] })),
         (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => remove(index), children: "Remove" })
       ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
@@ -14799,7 +14799,7 @@ ${xrefAt}
     return (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
       (0, import_jsx_runtime27.jsx)("span", { children: label }),
       (0, import_jsx_runtime27.jsxs)("span", { className: "lt-date", children: [
-        (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", className: value ? "has-value" : "", value, onChange: (event) => onChange(event.target.value) }),
+        (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", lang: "en-GB", className: value ? "has-value" : "", value, onChange: (event) => onChange(event.target.value) }),
         (0, import_jsx_runtime27.jsx)("span", { className: "lt-date-hint", dir: "rtl", lang: "ar", children: "\u064A\u0648\u0645 / \u0634\u0647\u0631 / \u0633\u0646\u0629" })
       ] })
     ] });
@@ -15241,6 +15241,7 @@ ${xrefAt}
       {
         type: "date",
         dir: "ltr",
+        lang: "en-GB",
         className: "lt-note-input lt-cell-date",
         "aria-label": `Date for ${head}`,
         value: iso,
@@ -16156,7 +16157,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "133";
+  var BUILD_STAMP = "134";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -16864,7 +16865,7 @@ ${xrefAt}
       hs("div", { className: "hub-form-row", children: [
         hs("label", { className: "lt-owner-field", children: [
           h("span", { children: "Date received" }),
-          h("input", { type: "date", value: draft.date || "", onChange: (event) => setField("date", event.target.value) })
+          h("input", { type: "date", dir: "ltr", lang: "en-GB", value: draft.date || "", onChange: (event) => setField("date", event.target.value) })
         ] }),
         hs("label", { className: "lt-owner-field", children: [
           h("span", { children: "Received from" }),
