@@ -14642,7 +14642,7 @@ ${xrefAt}
       list.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: list.map((receipt, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
         (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Date" }),
-          (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", lang: "en-GB", className: receipt.date ? "has-value" : "", value: receipt.date || "", onChange: (event) => setField(index, "date", event.target.value) }) })
+          (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)(DmyInput, { value: receipt.date || "", onChange: (v) => setField(index, "date", v), ariaLabel: "Date" }) })
         ] }),
         (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: "Received from" }),
@@ -14766,7 +14766,7 @@ ${xrefAt}
           ] })
         ] }) : (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
           (0, import_jsx_runtime27.jsx)("span", { children: column.label }),
-          column.type === "date" ? (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", lang: "en-GB", className: row[column.key] ? "has-value" : "", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) }) }) : (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
+          column.type === "date" ? (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)(DmyInput, { value: row[column.key] || "", onChange: (v) => update(index, column.key, v), ariaLabel: column.label }) }) : (0, import_jsx_runtime27.jsx)("input", { type: "text", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) })
         ] })),
         (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-owner-del", onClick: () => remove(index), children: "Remove" })
       ] }, index)) }) : (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Nothing yet." }),
@@ -14803,10 +14803,7 @@ ${xrefAt}
   function DateField({ label, value, onChange }) {
     return (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
       (0, import_jsx_runtime27.jsx)("span", { children: label }),
-      (0, import_jsx_runtime27.jsxs)("span", { className: "lt-date", children: [
-        (0, import_jsx_runtime27.jsx)("input", { type: "date", dir: "ltr", lang: "en-GB", className: value ? "has-value" : "", value, onChange: (event) => onChange(event.target.value) }),
-        (0, import_jsx_runtime27.jsx)("span", { className: "lt-date-hint", dir: "rtl", lang: "ar", children: "\u064A\u0648\u0645 / \u0634\u0647\u0631 / \u0633\u0646\u0629" })
-      ] })
+      (0, import_jsx_runtime27.jsx)("span", { className: "lt-date", children: (0, import_jsx_runtime27.jsx)(DmyInput, { value, onChange, ariaLabel: label }) })
     ] });
   }
   function OwnerMoney({ record, onSave }) {
@@ -15235,27 +15232,81 @@ ${xrefAt}
       }
     );
   }
+  function isoToDmy(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+  }
+  function dmyToIso(text) {
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(text || "").trim());
+    if (!m) return null;
+    const d = Number(m[1]);
+    const mo = Number(m[2]);
+    const y = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const probe = new Date(Date.UTC(y, mo - 1, d));
+    if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d) return null;
+    return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  }
+  function maskDmy(text) {
+    const digits = String(text || "").replace(/\D/g, "").slice(0, 8);
+    if (digits.length <= 2) return digits;
+    if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+  }
+  function DmyInput({ value, onChange, ariaLabel, className, inputClassName }) {
+    const text = String(value || "").trim();
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
+    const [draft, setDraft] = (0, import_react30.useState)(null);
+    const shown = draft !== null ? draft : isoToDmy(iso);
+    const commit = () => {
+      if (draft === null) return;
+      const typed = draft;
+      setDraft(null);
+      if (!typed.trim()) {
+        if (iso) onChange("");
+        return;
+      }
+      const next = dmyToIso(typed);
+      if (next && next !== iso) onChange(next);
+    };
+    return (0, import_jsx_runtime27.jsxs)("span", { className: `lt-dmy${className ? ` ${className}` : ""}`, children: [
+      (0, import_jsx_runtime27.jsx)("input", {
+        type: "text",
+        inputMode: "numeric",
+        dir: "ltr",
+        placeholder: "dd/mm/yyyy",
+        className: `lt-dmy-input${iso ? " has-value" : ""}${inputClassName ? ` ${inputClassName}` : ""}`,
+        "aria-label": ariaLabel || "Date",
+        value: shown,
+        onChange: (event) => setDraft(maskDmy(event.target.value)),
+        onBlur: commit,
+        onKeyDown: (event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+        }
+      }),
+      (0, import_jsx_runtime27.jsxs)("span", { className: "lt-dmy-pick", children: [
+        (0, import_jsx_runtime27.jsx)("svg", { viewBox: "0 0 24 24", width: "14", height: "14", fill: "none", stroke: "currentColor", strokeWidth: "1.7", "aria-hidden": "true", children: (0, import_jsx_runtime27.jsx)("path", { d: "M8 3v3M16 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" }) }),
+        (0, import_jsx_runtime27.jsx)("input", {
+          type: "date",
+          tabIndex: -1,
+          className: "lt-dmy-native",
+          "aria-label": ariaLabel ? `Pick ${ariaLabel}` : "Pick a date",
+          value: iso,
+          onChange: (event) => {
+            setDraft(null);
+            onChange(event.target.value);
+          }
+        })
+      ] })
+    ] });
+  }
   function CellDate({ value, editable, head, onSave }) {
     const text = String(value || "").trim();
     const iso = /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
     if (!editable) {
       return iso ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-note lt-note-read", children: formatDay(iso) }) : null;
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "lt-cell-date-wrap", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
-        "input",
-        {
-          type: "date",
-          dir: "ltr",
-          lang: "en-GB",
-          className: `lt-note-input lt-cell-date${iso ? " has-value" : ""}`,
-          "aria-label": `Date for ${head}`,
-          value: iso,
-          onChange: (event) => onSave(event.target.value)
-        }
-      ),
-      iso ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lt-cell-date-hint", children: "dd/mm/yyyy" })
-    ] });
+    return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(DmyInput, { value: iso, onChange: onSave, ariaLabel: `Date for ${head}`, className: "lt-cell-date-wrap", inputClassName: "lt-note-input lt-cell-date" });
   }
   function CellSelect({
     row,
@@ -16165,7 +16216,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "136";
+  var BUILD_STAMP = "137";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -16873,7 +16924,7 @@ ${xrefAt}
       hs("div", { className: "hub-form-row", children: [
         hs("label", { className: "lt-owner-field", children: [
           h("span", { children: "Date received" }),
-          h("input", { type: "date", dir: "ltr", lang: "en-GB", value: draft.date || "", onChange: (event) => setField("date", event.target.value) })
+          h(DmyInput, { value: draft.date || "", onChange: (v) => setField("date", v), ariaLabel: "Date received" })
         ] }),
         hs("label", { className: "lt-owner-field", children: [
           h("span", { children: "Received from" }),

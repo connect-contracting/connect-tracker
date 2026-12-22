@@ -6547,3 +6547,13 @@ input[type="date"] {
   direction: ltr;
   text-align: left;
 }
+
+/* Build 137: dd/mm/yyyy text fields with a calendar picker */
+.lt-dmy { position: relative; display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; }
+.lt-dmy-input { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; }
+.lt-dmy-input::placeholder { color: #8a7f7c; direction: ltr; text-align: left; }
+.lt-dmy-pick { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid rgba(77,53,51,.22); border-radius: 7px; background: #fff; color: #6b5c58; cursor: pointer; }
+.lt-dmy-pick:hover { border-color: #8a6a4f; color: #4d3533; }
+.lt-dmy-native { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.lt-dmy-native::-webkit-calendar-picker-indicator { width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.lt-cell-date-wrap { display: flex; }
