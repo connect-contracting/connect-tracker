@@ -14188,6 +14188,81 @@ ${xrefAt}
     }, [load]);
     return { record, ready, load };
   }
+  var foldMemory = /* @__PURE__ */ (function () {
+    try {
+      return JSON.parse(localStorage.getItem("ct.folds") || "{}");
+    } catch (error) {
+      return {};
+    }
+  })();
+  function foldScopeOf() {
+    const match = /^#\/(link|rollout)\/([^/?]+)/.exec(typeof location !== "undefined" ? location.hash : "");
+    return match ? `${match[1]}:${match[2]}` : "page";
+  }
+  function foldIsOpen(scope, key) {
+    const group = foldMemory[scope];
+    return !!(group && group[key] === true);
+  }
+  function foldSave(scope, key, open) {
+    if (!foldMemory[scope]) foldMemory[scope] = {};
+    foldMemory[scope][key] = open;
+    try {
+      localStorage.setItem("ct.folds", JSON.stringify(foldMemory));
+    } catch (error) {
+    }
+  }
+  function foldOpenKey(key) {
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("ct:fold-open", { detail: { key } }));
+  }
+  function groupSummaryOf(byRow, group) {
+    const rows = ROWS.filter((row) => row.group === group);
+    let done = 0;
+    let progress = 0;
+    let custom = 0;
+    let pending = 0;
+    const complete = (status) => status === "done" || status === "na";
+    for (const row of rows) {
+      const cell = byRow.get(row.id);
+      const siteStatus = statusOf(cell?.site);
+      const facingStatus = statusOf(cell?.facing);
+      if (complete(siteStatus) && complete(facingStatus)) done += 1;
+      else if (siteStatus === "progress" || facingStatus === "progress") progress += 1;
+      else if (siteStatus === "custom" || facingStatus === "custom") custom += 1;
+      else pending += 1;
+    }
+    const parts = [`${done}/${rows.length} done`];
+    if (progress) parts.push(`${progress} in progress`);
+    if (custom) parts.push(`${custom} written`);
+    if (pending) parts.push(`${pending} pending`);
+    return parts.join(" \xB7 ");
+  }
+  function Fold({ foldKey, title, summary, action, children }) {
+    const scope = foldScopeOf();
+    const [open, setOpen] = (0, import_react30.useState)(() => foldIsOpen(scope, foldKey));
+    (0, import_react30.useEffect)(() => {
+      const handler = (event) => {
+        if (event.detail && event.detail.key === foldKey) setOpen(true);
+      };
+      window.addEventListener("ct:fold-open", handler);
+      return () => window.removeEventListener("ct:fold-open", handler);
+    }, [foldKey]);
+    const toggle = () => {
+      const next = !open;
+      setOpen(next);
+      foldSave(scope, foldKey, next);
+    };
+    return (0, import_jsx_runtime27.jsxs)("section", { className: `lt-details lt-fold${open ? " is-open" : ""}`, "data-fold": foldKey, children: [
+      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head lt-fold-head", children: [
+        (0, import_jsx_runtime27.jsxs)("button", { type: "button", className: "lt-fold-toggle", "aria-expanded": open, onClick: toggle, children: [
+          (0, import_jsx_runtime27.jsx)("span", { className: "lt-details-title", children: title }),
+          summary ? (0, import_jsx_runtime27.jsx)("span", { className: "lt-fold-sum", children: summary }) : null,
+          (0, import_jsx_runtime27.jsx)("span", { className: "lt-fold-caret", "data-open": open ? "1" : "0", "aria-hidden": "true" })
+        ] }),
+        action || null
+      ] }),
+      open ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-fold-body", children }) : null
+    ] });
+  }
   function OwnerTeam({ owner, link, editable, onSave }) {
     const [editing, setEditing] = (0, import_react30.useState)(false);
     const [draft, setDraft] = (0, import_react30.useState)(null);
@@ -14210,11 +14285,7 @@ ${xrefAt}
       setEditing(false);
       setDraft(null);
     };
-    return (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner", children: [
-      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Team" }),
-        editable ? (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-details-edit", onClick: editing ? () => { setEditing(false); setDraft(null); } : start, children: editing ? "Cancel" : "Edit" }) : null
-      ] }),
+    return (0, import_jsx_runtime27.jsxs)(Fold, { foldKey: "team", title: "Team", summary: [current.coordinator, current.siteEng].filter(Boolean).join(" \xB7 ") || "Not set", action: editable ? (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-details-edit", onClick: editing ? () => { setEditing(false); setDraft(null); } : start, children: editing ? "Cancel" : "Edit" }) : null, children: [
       editing && draft ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form", children: [
         (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form-row", children: [
           (0, import_jsx_runtime27.jsx)(Choice, { label: "Coordinator", value: draft.coordinator, options: COORDINATORS, set: (value) => set("coordinator", value), placeholder: "Name", allowEmpty: true }),
@@ -14570,11 +14641,8 @@ ${xrefAt}
         isCustom ? (0, import_jsx_runtime27.jsx)("input", { type: "text", placeholder: "Type the material", value: item.item || "", onChange: (event) => setItem(index, itemIndex, "item", event.target.value) }) : null
       ] });
     };
-    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
-      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Material" }),
-        (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: list.length })
-      ] }),
+    const itemTotal = list.reduce((total, receipt) => total + (Array.isArray(receipt.items) ? receipt.items.filter((entry) => entry && entry.item).length : 0), 0);
+    return (0, import_jsx_runtime27.jsxs)(Fold, { foldKey: "material", title: "Material", summary: list.length ? `${list.length} ${list.length === 1 ? "receipt" : "receipts"} \xB7 ${itemTotal} items` : "Not set", children: [
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Everyone can see this \xB7 one receipt for the whole link: the date, where it came from and who received it, then the codes and quantities under it." }),
       importing ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form lt-sf6", children: [
         (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "Upload the SF6 PDF (or paste the lines, or pick a CSV). The tracker reads the text inside the file, matches the codes it knows and takes the quantity next to each one. Nothing is saved until you press Save material." }),
@@ -14751,11 +14819,7 @@ ${xrefAt}
         isCustom ? (0, import_jsx_runtime27.jsx)("input", { type: "text", placeholder: "Type the material", value: row[column.key] || "", onChange: (event) => update(index, column.key, event.target.value) }) : null
       ] });
     };
-    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
-      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: title }),
-        (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: (rows || []).length })
-      ] }),
+    return (0, import_jsx_runtime27.jsxs)(Fold, { foldKey: `list:${title}`, title, summary: `${(rows || []).length} ${(rows || []).length === 1 ? "item" : "items"}`, children: [
       hint ? (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: hint }) : null,
       list.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: list.map((row, index) => (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-row", children: [
         columns.map((column) => column.type === "material" ? materialField(row, index, column) : column.type === "select" ? (0, import_jsx_runtime27.jsxs)("label", { className: "lt-owner-field", children: [
@@ -14819,8 +14883,7 @@ ${xrefAt}
       setBusy(false);
       setDraft(null);
     };
-    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
-      (0, import_jsx_runtime27.jsx)("div", { className: "lt-details-head", children: (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Dates & money" }) }),
+    return (0, import_jsx_runtime27.jsxs)(Fold, { foldKey: "money", title: "Dates & money", summary: current.start || current.end ? `${current.start || "-"} \u2192 ${current.end || "-"}` : "Not set", children: [
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "The dates are visible to everyone. The money fields and the due date are owner only." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-table", children: [
         (0, import_jsx_runtime27.jsxs)("div", { className: "lt-dates-row", children: [
@@ -14960,11 +15023,7 @@ ${xrefAt}
       setDraft(null);
       setCostDraft(null);
     };
-    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
-      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Cost center" }),
-        (0, import_jsx_runtime27.jsx)("span", { className: "lt-owner-count", children: lines.length })
-      ] }),
+    return (0, import_jsx_runtime27.jsxs)(Fold, { foldKey: "price", title: "Cost center", summary: lines.length ? `${lines.length} ${lines.length === 1 ? "item" : "items"} \xB7 ${totals.known ? `${Math.round(totals.profit).toLocaleString("en-US")} EGP profit` : "profit not set"}` : "Not set", children: [
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: `Owner only \xB7 pick the item and the quantity. Income comes from the connect price and can be changed. Cost is one average number for the whole ${word}, below the items.` }),
       lines.length ? (0, import_jsx_runtime27.jsx)("div", { className: "lt-owner-table", children: lines.map((line, index) => {
         const item = items.find((entry) => entry.code === line.code);
@@ -15024,10 +15083,7 @@ ${xrefAt}
   }
 
   function ReadOnlySection({ title, children }) {
-    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details lt-owner-list", children: [
-      (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: title }),
-      children
-    ] });
+    return (0, import_jsx_runtime27.jsx)(Fold, { foldKey: `ro:${title}`, title, children });
   }
   function publicExportData(link) {
     const lines = [];
@@ -15145,11 +15201,7 @@ ${xrefAt}
       setEditing(false);
       setDraft(null);
     };
-    return (0, import_jsx_runtime27.jsxs)("section", { className: "lt-details", children: [
-      (0, import_jsx_runtime27.jsxs)("div", { className: "lt-details-head", children: [
-        (0, import_jsx_runtime27.jsx)("p", { className: "lt-details-title", children: "Link details" }),
-        editable ? (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-details-edit", onClick: editing ? () => { setEditing(false); setDraft(null); } : start, children: editing ? "Cancel" : "Edit" }) : null
-      ] }),
+    return (0, import_jsx_runtime27.jsxs)(Fold, { foldKey: "details", title: "Link details", summary: rows.slice(0, 2).map((entry) => entry[1]).filter((value) => value && value !== "Not set").join(" \xB7 ") || "Not set", action: editable ? (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "lt-details-edit", onClick: editing ? () => { setEditing(false); setDraft(null); } : start, children: editing ? "Cancel" : "Edit" }) : null, children: [
       editing && draft ? (0, import_jsx_runtime27.jsxs)("div", { className: "hub-form", children: [
         (0, import_jsx_runtime27.jsx)(LinkFields, { draft, set, actions: ACTION_TYPES }),
         (0, import_jsx_runtime27.jsx)("div", { className: "hub-actions", children: (0, import_jsx_runtime27.jsx)(ne2, { variant: "primary", onClick: save, children: "Save details" }) })
@@ -16112,13 +16164,14 @@ ${xrefAt}
           onClick: () => {
             setGroupTab(group);
             setTimeout(() => {
-              const heading = Array.from(document.querySelectorAll(".file-group-heading")).find((node) => node.textContent.trim() === group);
-              if (heading) heading.scrollIntoView({ block: "start", behavior: "smooth" });
+              foldOpenKey(`stage:${group}`);
+              const target = document.querySelector(`[data-fold="stage:${group}"]`);
+              if (target) target.scrollIntoView({ block: "start", behavior: "smooth" });
             }, 0);
           },
           children: group
         }, group)) }),
-        GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Vo, { label: group, heading: true, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-table", children: [
+        GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Fold, { foldKey: `stage:${group}`, title: group, summary: groupSummaryOf(byRow, group), children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-table", children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lt-col-heads", "aria-hidden": "true", children: [
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lt-col-head-spacer" }),
             /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "lt-col-head", children: [
@@ -16216,7 +16269,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "137";
+  var BUILD_STAMP = "138";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
