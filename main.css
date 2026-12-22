@@ -6520,3 +6520,6 @@ button.lt-cell-button:focus-visible {
 .lt-fact-value { font-size: 15px; font-weight: 600; color: var(--ds-ink, #14202b); overflow-wrap: anywhere; }
 @media (max-width: 760px) { .lt-fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 430px) { .lt-fact-grid { grid-template-columns: minmax(0, 1fr); } }
+.lt-cell-date {
+  color-scheme: light;
+}

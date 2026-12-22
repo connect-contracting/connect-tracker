@@ -13354,6 +13354,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     { n: 17, id: "r17", label: "2nd Audit", group: "Acceptance", cycle: SIMPLE }
   ];
   var ROW_COUNT = ROWS.length;
+  var DATE_ROWS = ["r8", "r9", "r10", "r11"];
   var CUSTOM_VALUE = "__custom__";
   var CELL_CODES = ["pending", "done", "progress", "na", "b1", "b2", "b3"];
   var VALUE_LABEL = {
@@ -15229,6 +15230,24 @@ ${xrefAt}
       }
     );
   }
+  function CellDate({ value, editable, head, onSave }) {
+    const text = String(value || "").trim();
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
+    if (!editable) {
+      return iso ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-note lt-note-read", children: formatDay(iso) }) : null;
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+      "input",
+      {
+        type: "date",
+        dir: "ltr",
+        className: "lt-note-input lt-cell-date",
+        "aria-label": `Date for ${head}`,
+        value: iso,
+        onChange: (event) => onSave(event.target.value)
+      }
+    );
+  }
   function CellSelect({
     row,
     side,
@@ -15238,7 +15257,8 @@ ${xrefAt}
     staleSince,
     note,
     onSet,
-    onNote
+    onNote,
+    dateField
   }) {
     const [draft, setDraft] = (0, import_react30.useState)(null);
     const status = statusOf(value);
@@ -15262,7 +15282,7 @@ ${xrefAt}
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lt-cell-stale-dot", "aria-hidden": "true" }),
           "stale"
         ] }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(CellNote, { value: note, editable: false, head, onSave: onNote })
+        dateField ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(CellDate, { value: note, editable: false, head, onSave: onNote }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(CellNote, { value: note, editable: false, head, onSave: onNote })
       ] });
     }
     return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: `lt-cellwrap lt-st-${status}`, children: [
@@ -15315,7 +15335,7 @@ ${xrefAt}
           }
         }
       ) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(CellNote, { value: note, editable, head, onSave: onNote })
+      dateField ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(CellDate, { value: note, editable, head, onSave: onNote }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(CellNote, { value: note, editable, head, onSave: onNote })
     ] });
   }
   function ProgressCard({ head, name, count }) {
@@ -16071,7 +16091,8 @@ ${xrefAt}
                   staleSince: staleMap.get(`${row.id}:${side}`),
                   note: side === "site" ? cell?.siteNote : cell?.facingNote,
                   onSet: (next) => setCell(row.id, side, next),
-                  onNote: (next) => setNote(row.id, side, next)
+                  onNote: (next) => setNote(row.id, side, next),
+                  dateField: DATE_ROWS.indexOf(row.id) >= 0
                 },
                 side
               )) })
@@ -16135,7 +16156,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "132";
+  var BUILD_STAMP = "133";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
