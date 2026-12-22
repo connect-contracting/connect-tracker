@@ -13803,117 +13803,128 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const W4 = 540;
     const S = 2;
     const PAD2 = 26;
-    const chipH = 22;
+    const chipH = 21;
+    const chipW = 78;
+    const leftRight = 258;
+    const rightRight = W4 - PAD2;
+    const drawChip = (ctx, label, status, rightX, baseY) => {
+      const style = statusStyle[status] || statusStyle.pending;
+      const x = rightX - chipW;
+      ctx.fillStyle = style.bg;
+      rounded(ctx, x, baseY - 14.5, chipW, chipH, 10.5);
+      ctx.fill();
+      ctx.fillStyle = style.fg;
+      ctx.font = textFont(700, 10.5);
+      const textWidth = measure(ctx, label);
+      ctx.fillText(label, x + (chipW - textWidth) / 2, baseY);
+    };
     const draw = (ctx, H) => {
       ctx.textBaseline = "alphabetic";
       ctx.fillStyle = page;
       ctx.fillRect(0, 0, W4, H);
-      const bandH = 112;
+      const bandH = 100;
       ctx.fillStyle = "#0d1c2e";
       ctx.fillRect(0, 0, W4, bandH);
       ctx.fillStyle = "#8fb3d9";
-      ctx.font = textFont(600, 10.5);
+      ctx.font = textFont(600, 10);
       spaced(ctx, "2px");
-      ctx.fillText("LINK STATUS TRACKER", PAD2, 30);
+      ctx.fillText("LINK STATUS TRACKER", PAD2, 26);
       spaced(ctx, "0px");
       if (logo) {
-        const lw = 82;
+        const lw = 76;
         const lh = lw * logo.naturalHeight / logo.naturalWidth;
-        ctx.drawImage(logo, W4 - PAD2 - lw, 16, lw, lh);
+        ctx.drawImage(logo, W4 - PAD2 - lw, 14, lw, lh);
       }
       ctx.fillStyle = "#ffffff";
-      ctx.font = displayFont(700, 33);
-      ctx.fillText(data2.link, PAD2, 70);
+      ctx.font = displayFont(700, 31);
+      ctx.fillText(data2.link, PAD2, 64);
       ctx.fillStyle = "#cfe0f2";
-      ctx.font = textFont(500, 12);
-      ctx.fillText(data2.sub || "", PAD2, 92);
-      let y = bandH + 22;
+      ctx.font = textFont(500, 11.5);
+      ctx.fillText(data2.sub || "", PAD2, 84);
+      let y = bandH + 21;
       ctx.font = textFont(600, 11);
-      const actionText = data2.action || "";
-      if (actionText) {
-        const pillW = Math.min(W4 - PAD2 * 2, measure(ctx, actionText) + 22);
+      if (data2.action) {
+        const pillW = Math.min(W4 - PAD2 * 2, measure(ctx, data2.action) + 20);
         ctx.fillStyle = "#eef2f7";
-        rounded(ctx, PAD2, y - 15, pillW, chipH, 11);
+        rounded(ctx, PAD2, y - 14, pillW, chipH, 10.5);
         ctx.fill();
         ctx.fillStyle = "#2f4a6b";
-        ctx.fillText(actionText, PAD2 + 11, y);
+        ctx.fillText(data2.action, PAD2 + 10, y);
       }
       if (data2.linkStatus && data2.linkStatus !== "Not set") {
         ctx.font = textFont(700, 11);
-        const statusW = measure(ctx, data2.linkStatus) + 22;
+        const statusW = measure(ctx, data2.linkStatus) + 20;
         ctx.fillStyle = linkStatusColor(data2.linkStatus);
-        rounded(ctx, W4 - PAD2 - statusW, y - 15, statusW, chipH, 11);
+        rounded(ctx, W4 - PAD2 - statusW, y - 14, statusW, chipH, 10.5);
         ctx.fill();
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(data2.linkStatus, W4 - PAD2 - statusW + 11, y);
+        ctx.fillText(data2.linkStatus, W4 - PAD2 - statusW + 10, y);
       }
-      y += 30;
-      ctx.fillStyle = ink2;
-      ctx.font = textFont(600, 12);
-      ctx.fillText(`Material  ${data2.material}`, PAD2, y);
-      const dismantleText = `Dismantle  ${data2.dismantle}`;
-      ctx.fillText(dismantleText, W4 - PAD2 - measure(ctx, dismantleText), y);
-      y += 16;
-      for (const side of data2.sides) {
-        y += 20;
+      y += 24;
+      const halves = [
+        { head: data2.sides[0].head, count: `${data2.sides[0].done}/${data2.sides[0].total}`, ratio: data2.sides[0].total ? data2.sides[0].done / data2.sides[0].total : 0, x: PAD2, right: leftRight },
+        { head: data2.sides[1].head, count: `${data2.sides[1].done}/${data2.sides[1].total}`, ratio: data2.sides[1].total ? data2.sides[1].done / data2.sides[1].total : 0, x: leftRight + 26, right: rightRight }
+      ];
+      y += 14;
+      for (const half of halves) {
         ctx.fillStyle = ink3;
-        ctx.font = textFont(700, 11);
-        spaced(ctx, "1.5px");
-        ctx.fillText(side.head, PAD2, y);
+        ctx.font = textFont(700, 10);
+        spaced(ctx, "1.4px");
+        ctx.fillText(half.head, half.x, y);
         spaced(ctx, "0px");
-        const countText = `${side.done}/${side.total}`;
-        ctx.font = textFont(700, 16);
+        ctx.font = textFont(700, 15);
         ctx.fillStyle = ink;
-        ctx.fillText(countText, W4 - PAD2 - measure(ctx, countText), y);
-        y += 9;
-        const barW = W4 - PAD2 * 2;
+        ctx.fillText(half.count, half.right - measure(ctx, half.count), y);
+      }
+      y += 8;
+      for (const half of halves) {
+        const barW = half.right - half.x;
         ctx.fillStyle = "#e7e2de";
-        rounded(ctx, PAD2, y, barW, 8, 4);
+        rounded(ctx, half.x, y, barW, 7, 3.5);
         ctx.fill();
-        const ratio = side.total ? side.done / side.total : 0;
-        if (ratio > 0) {
+        if (half.ratio > 0) {
           ctx.fillStyle = "#2f7d5b";
-          rounded(ctx, PAD2, y, Math.max(10, barW * ratio), 8, 4);
+          rounded(ctx, half.x, y, Math.max(9, barW * half.ratio), 7, 3.5);
           ctx.fill();
         }
-        y += 22;
-        for (const group of side.groups) {
-          y += 13;
+      }
+      y += 22;
+      ctx.fillStyle = ink2;
+      ctx.font = textFont(600, 11.5);
+      ctx.fillText(`Material  ${data2.material}`, PAD2, y);
+      const dismantleText = `Dismantle  ${data2.dismantle}`;
+      ctx.fillText(dismantleText, rightRight - measure(ctx, dismantleText), y);
+      y += 14;
+      for (const group of data2.table) {
+        y += 20;
+        ctx.fillStyle = ink3;
+        ctx.font = textFont(700, 9);
+        spaced(ctx, "1.2px");
+        ctx.fillText(String(group.label).toUpperCase(), PAD2, y);
+        spaced(ctx, "0px");
+        for (const row of group.rows) {
+          y += 30;
           ctx.fillStyle = ink3;
-          ctx.font = textFont(700, 9.5);
-          spaced(ctx, "1.2px");
-          ctx.fillText(String(group.label).toUpperCase(), PAD2, y);
-          spaced(ctx, "0px");
-          y += 6;
-          for (const row of group.rows) {
-            y += 23;
+          ctx.font = textFont(600, 10);
+          ctx.fillText(String(row.n), PAD2, y);
+          ctx.fillStyle = ink;
+          ctx.font = textFont(600, 13);
+          ctx.fillText(row.label, PAD2 + 16, y);
+          if (row.siteDate) {
             ctx.fillStyle = ink3;
-            ctx.font = textFont(600, 10.5);
-            ctx.fillText(String(row.n), PAD2, y);
-            ctx.fillStyle = ink;
-            ctx.font = textFont(600, 13.5);
-            ctx.fillText(row.label, PAD2 + 17, y);
-            const style = statusStyle[row.status] || statusStyle.pending;
-            const chipLabel = STATUS_LABEL[row.status] || row.status;
-            ctx.font = textFont(700, 11.5);
-            const chipW = measure(ctx, chipLabel) + 20;
-            const chipX = W4 - PAD2 - chipW;
-            ctx.fillStyle = style.bg;
-            rounded(ctx, chipX, y - 15, chipW, chipH, 11);
-            ctx.fill();
-            ctx.fillStyle = style.fg;
-            ctx.fillText(chipLabel, chipX + 10, y);
-            if (row.date) {
-              ctx.fillStyle = ink3;
-              ctx.font = textFont(600, 10.5);
-              const dateW = measure(ctx, row.date);
-              ctx.fillText(row.date, chipX - 8 - dateW, y);
-            }
-            y += 7;
+            ctx.font = textFont(600, 9.5);
+            ctx.fillText(row.siteDate, leftRight - chipW - 6 - measure(ctx, row.siteDate), y);
           }
+          drawChip(ctx, STATUS_LABEL[row.site] || row.site, row.site, leftRight, y);
+          if (row.facingDate) {
+            ctx.fillStyle = ink3;
+            ctx.font = textFont(600, 9.5);
+            ctx.fillText(row.facingDate, rightRight - chipW - 6 - measure(ctx, row.facingDate), y);
+          }
+          drawChip(ctx, STATUS_LABEL[row.facing] || row.facing, row.facing, rightRight, y);
         }
       }
-      y += 20;
+      y += 24;
       ctx.fillStyle = hairline;
       ctx.fillRect(PAD2, y, W4 - PAD2 * 2, 1);
       y += 16;
@@ -15851,24 +15862,23 @@ ${xrefAt}
           "Dismantle & Returns": "Dismantle & returns",
           "Acceptance": "Acceptance"
         };
-        const sideOf = (key, head, count) => ({
-          head,
-          done: count.credited,
-          total: count.total,
-          groups: GROUPS.map((group) => ({
-            label: shortGroup[group] || group,
-            rows: ROWS.filter((row) => row.group === group).map((row) => {
-              const cell = byRow.get(row.id);
-              const note = String((key === "site" ? cell?.siteNote : cell?.facingNote) || "").trim();
-              return {
-                n: row.n,
-                label: row.label,
-                status: statusOf(key === "site" ? cell?.site : cell?.facing),
-                date: DATE_ROWS.indexOf(row.id) >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(note) ? isoToDmy(note) : ""
-              };
-            })
-          }))
-        });
+        const sideOf = (key, head, count) => ({ head, done: count.credited, total: count.total });
+        const table = GROUPS.map((group) => ({
+          label: shortGroup[group] || group,
+          rows: ROWS.filter((row) => row.group === group).map((row) => {
+            const cell = byRow.get(row.id);
+            const noteFor = (key) => String((key === "site" ? cell?.siteNote : cell?.facingNote) || "").trim();
+            const dateFor = (key) => DATE_ROWS.indexOf(row.id) >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(noteFor(key)) ? isoToDmy(noteFor(key)) : "";
+            return {
+              n: row.n,
+              label: row.label,
+              site: statusOf(cell?.site),
+              facing: statusOf(cell?.facing),
+              siteDate: dateFor("site"),
+              facingDate: dateFor("facing")
+            };
+          })
+        }));
         const receiptList = Array.isArray(owner.record && owner.record.receipts) ? owner.record.receipts : Array.isArray(link.receipts) ? link.receipts : [];
         const itemTotal = receiptList.reduce((total, receipt) => total + (Array.isArray(receipt.items) ? receipt.items.filter((entry) => entry && entry.item).length : 0), 0);
         const dismantleRows = (owner.record && Array.isArray(owner.record.dismantle) ? owner.record.dismantle : Array.isArray(link.dismantle) ? link.dismantle : []).filter((row) => row && (String(row.item || "").trim() || String(row.qty || "").trim() || row.toConnect || row.toContractor));
@@ -15878,6 +15888,7 @@ ${xrefAt}
           action: linkAction(link) || "",
           linkStatus,
           sides: [sideOf("site", `SITE ${site}`, siteCount), sideOf("facing", `FACING ${facing}`, facingCount)],
+          table,
           material: receiptList.length ? `${receiptList.length} ${receiptList.length === 1 ? "receipt" : "receipts"} \xB7 ${itemTotal} items` : "not set",
           dismantle: `${dismantleRows.length} ${dismantleRows.length === 1 ? "item" : "items"}`,
           footer: `Connect Contracting \xB7 ${title} \xB7 ${savedLine}`,
@@ -16497,7 +16508,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "142";
+  var BUILD_STAMP = "144";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
