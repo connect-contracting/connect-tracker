@@ -14883,7 +14883,7 @@ ${xrefAt}
       setBusy(false);
       setDraft(null);
     };
-    return (0, import_jsx_runtime27.jsxs)(Fold, { foldKey: "money", title: "Dates & money", summary: current.start || current.end ? `${current.start || "-"} \u2192 ${current.end || "-"}` : "Not set", children: [
+    return (0, import_jsx_runtime27.jsxs)(Fold, { foldKey: "money", title: "Dates & money", summary: current.start || current.end ? `${current.start ? isoToDmy(current.start) : "-"} \u2192 ${current.end ? isoToDmy(current.end) : "-"}` : "Not set", children: [
       (0, import_jsx_runtime27.jsx)("p", { className: "lt-hint", children: "The dates are visible to everyone. The money fields and the due date are owner only." }),
       (0, import_jsx_runtime27.jsxs)("div", { className: "lt-owner-table", children: [
         (0, import_jsx_runtime27.jsxs)("div", { className: "lt-dates-row", children: [
@@ -16269,7 +16269,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "138";
+  var BUILD_STAMP = "139";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
