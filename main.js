@@ -13468,7 +13468,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   // src/exportPng.ts
   var W3 = 900;
   var PAD = 44;
-  var SCALE = 2;
+  var SCALE = 3;
   var ink = "#4d3533";
   var ink2 = "rgba(77,53,51,0.7)";
   var ink3 = "rgba(77,53,51,0.5)";
@@ -13533,13 +13533,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     }
     const logoSrc = data2.logoData ?? data2.logo;
     const logo = logoSrc ? await loadImage(logoSrc) : null;
-    const heightGuess = data2.owner ? 4600 : 2800;
-    const canvas = document.createElement("canvas");
-    canvas.width = W3 * SCALE;
-    canvas.height = heightGuess * SCALE;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("no canvas");
-    ctx.scale(SCALE, SCALE);
+    const drawCard = (ctx, H) => {
     ctx.textBaseline = "alphabetic";
     const bandH = 224;
     ctx.fillStyle = "#0d1c2e";
@@ -13576,7 +13570,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       chipX += w2 + 8;
     }
     ctx.fillStyle = page;
-    ctx.fillRect(0, bandH, W3, heightGuess - bandH);
+    ctx.fillRect(0, bandH, W3, H - bandH);
     const cardY = bandH + 32;
     const cardH = 126;
     const cardW = (W3 - PAD * 2 - 16) / 2;
@@ -13777,16 +13771,27 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const right = "Connect Contracting";
     ctx.fillText(right, W3 - PAD - measure(ctx, right), y);
     y += 30;
-    const finalHeight = Math.min(Math.ceil(y), heightGuess);
+    return y;
+    };
+    const probe = document.createElement("canvas");
+    probe.width = 8;
+    probe.height = 8;
+    const pctx = probe.getContext("2d");
+    if (!pctx) throw new Error("no canvas");
+    const finalHeight = Math.max(200, Math.ceil(drawCard(pctx, 1e6)));
+    const MAX_PIXELS = 15e6;
+    let scale = SCALE;
+    while (scale > 1 && W3 * finalHeight * scale * scale > MAX_PIXELS) scale -= 0.25;
     const out = document.createElement("canvas");
-    out.width = W3 * SCALE;
-    out.height = finalHeight * SCALE;
+    out.width = Math.round(W3 * scale);
+    out.height = Math.round(finalHeight * scale);
     const octx = out.getContext("2d");
     if (!octx) throw new Error("no canvas");
+    octx.scale(scale, scale);
     octx.fillStyle = page;
-    octx.fillRect(0, 0, out.width, out.height);
-    octx.drawImage(canvas, 0, 0, W3 * SCALE, finalHeight * SCALE, 0, 0, W3 * SCALE, finalHeight * SCALE);
-    const dataUrl = format === "jpeg" ? out.toDataURL("image/jpeg", 0.92) : out.toDataURL("image/png");
+    octx.fillRect(0, 0, W3, finalHeight);
+    drawCard(octx, finalHeight);
+    const dataUrl = format === "jpeg" ? out.toDataURL("image/jpeg", 0.96) : out.toDataURL("image/png");
     return { dataUrl, width: out.width, height: out.height };
   }
 
@@ -16160,7 +16165,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "135";
+  var BUILD_STAMP = "136";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
