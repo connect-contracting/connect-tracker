@@ -15,3 +15,17 @@
   .lt-dates-row .lt-owner-field input { font-size: 12px; padding: 6px 6px; }
   .lt-dates-row .lt-date-hint { font-size: 9px; }
 }
+
+/* All actions — the facts card on a phone.
+   SITE and FACING lead the card as its heading, large; the other seven facts sit
+   under them in two compact columns, label above value, so the whole card fits
+   one screen. Desktop keeps its three-across grid. */
+@media (max-width: 640px) {
+  .lt-fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  .lt-fact-grid > .lt-fact:nth-child(4),
+  .lt-fact-grid > .lt-fact:nth-child(5) { order: -1; }
+  .lt-fact-grid > .lt-fact:nth-child(4) .lt-fact-label,
+  .lt-fact-grid > .lt-fact:nth-child(5) .lt-fact-label { font-size: 9.5px; letter-spacing: .08em; }
+  .lt-fact-grid > .lt-fact:nth-child(4) .lt-fact-value,
+  .lt-fact-grid > .lt-fact:nth-child(5) .lt-fact-value { font-size: 22px; font-weight: 800; line-height: 1.1; }
+}
