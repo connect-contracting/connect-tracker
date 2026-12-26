@@ -1,0 +1,17 @@
+/* Dates & money — phone layout fix.
+   On a phone: two columns, every label above its own control, full-width inputs,
+   the due date on its own line. Nothing overlapping, no clipped date boxes.
+   On a wide screen the five-across row stays exactly as it was. */
+.lt-dates-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin: 8px 0 12px; }
+.lt-dates-row > .lt-owner-field { min-width: 0; }
+.lt-dates-row .lt-owner-field span { font-size: 10.5px; letter-spacing: .04em; line-height: 1.3; white-space: normal; }
+.lt-dates-row .lt-owner-field input { font-size: 14px; padding: 9px 10px; width: 100%; box-sizing: border-box; min-width: 0; }
+.lt-dates-row .lt-date-hint { font-size: 10px; }
+.lt-dates-row > .lt-owner-field:nth-child(5) { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .lt-dates-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px; }
+  .lt-dates-row > .lt-owner-field:nth-child(5) { grid-column: auto; }
+  .lt-dates-row .lt-owner-field span { font-size: 9.5px; }
+  .lt-dates-row .lt-owner-field input { font-size: 12px; padding: 6px 6px; }
+  .lt-dates-row .lt-date-hint { font-size: 9px; }
+}
