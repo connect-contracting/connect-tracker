@@ -17295,7 +17295,7 @@ ${xrefAt}
     const serverStages = rollout.stages && typeof rollout.stages === "object" && !Array.isArray(rollout.stages) ? rollout.stages : {};
     const [local, setLocal] = (0, import_react31.useState)(null);
     const stages = local || serverStages;
-    const valueOf = (id) => STAGE_STATUS.indexOf(stages[id]) >= 0 ? stages[id] : "pending";
+    const valueOf = (id) => stages[id] ? stages[id] : "pending";
     const done = ROLLOUT_STAGES.filter((stage) => {
       const value = valueOf(stage.id);
       return value === "done" || value === "na";
