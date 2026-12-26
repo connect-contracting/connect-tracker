@@ -8,6 +8,7 @@
 'use strict';
 
 var CUSTOM = '__custom__';   /* the app's own "write your own" value */
+var LABELS = { pending: 'Pending', done: 'Done', progress: 'In progress', na: 'N/A' };
 
 /* 1. Material Receipt: three choices, in his order. */
 var MATERIAL = 'Material Receipt';
@@ -36,7 +37,7 @@ function rebuild(sel, want) {
   want.forEach(function (value) {
     var o = document.createElement('option');
     o.value = value;
-    o.textContent = value;
+    o.textContent = LABELS[value] || value;
     sel.appendChild(o);
   });
   var other = document.createElement('option');
