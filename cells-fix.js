@@ -1,27 +1,24 @@
-/* Small page fixes he asked for, on every link and every rollout.
-   Loaded after main.js in index.html and owner.html. The app builds its rows
+/* Small page fixes he asked for, on the RO (rollout) tracker only.
+   Loaded after main.js in index.html and owner.html. The app draws its rows
    inside its own bundle, so this adjusts what is on the page after it draws.
-   Nothing stored is touched: whatever is saved today stays selected, and the
-   app's own «Write your own…» keeps working. If the part we want is not on
-   screen (another page, view mode) nothing happens. */
+   Nothing stored is ever touched: whatever is saved today stays selected. */
 (function () {
 'use strict';
 
-var CUSTOM = '__custom__';   /* the app's own "write your own" value */
+var CUSTOM = '__custom__';   /* our own "write your own" value */
 var LABELS = { pending: 'Pending', done: 'Done', progress: 'In progress', na: 'N/A' };
 
-/* 1. Material Receipt: three choices, in his order. */
-var MATERIAL = 'Material Receipt';
-var MATERIAL_OPTIONS = ['Material received', 'In Contractor WH', 'In Site'];
-
-/* 2. Installation: N/A goes away, «Write your own…» stays as the alternative. */
-var INSTALL = 'Installation';
-var DROP = ['na'];
-
-/* 3. Rollout «Stages»: «Link audit» sits right after «Link adding with 2nd
+/* 1. Rollout «Stages»: «Link audit» sits right after «Link adding with 2nd
       line», i.e. position 6 in the numbered list. */
 var AUDIT = 'Link audit';
 var AFTER = 'Link adding with 2nd line';
+
+/* 2. Stage choices he asked for. Anything not listed here is left alone. */
+var STAGE_CHOICES = {
+  'Material received': ['Material received', 'In Contractor WH', 'In Site'],
+  'Site status': ['Not RFA', 'RFA']
+};
+var DROP = { 'Installation': ['na'] };   /* N/A goes away on this row only */
 
 function same(sel, want) {
   var have = [];
@@ -47,42 +44,44 @@ function rebuild(sel, want) {
   sel.value = current || want[0];
 }
 
-function patchMaterial(sel) {
-  var current = sel.value;
-  var want = MATERIAL_OPTIONS.slice();
-  if (current && current !== CUSTOM && want.indexOf(current) < 0) want.push(current);
-  if (same(sel, want)) return;
-  rebuild(sel, want);
+/* A written value is kept by the app and shown back on the next visit; the
+   question is asked here because the app has no box of its own for it. */
+function armWritten(sel) {
+  if (sel.__cfArmed) return;
+  sel.__cfArmed = true;
+  sel.addEventListener('change', function () {
+    if (sel.value !== CUSTOM) { sel.__cfPrev = sel.value; return; }
+    var typed = '';
+    try { typed = window.prompt('Write the value', '') || ''; } catch (e) { typed = ''; }
+    typed = typed.trim();
+    sel.value = typed || sel.__cfPrev || '';
+    sel.__cfPrev = sel.value;
+  }, true);
 }
 
-function patchInstall(sel) {
+function patchStage(sel, label) {
   var current = sel.value;
   var want = [], seen = {};
-  for (var i = 0; i < sel.options.length; i++) {
-    var v = sel.options[i].value;
-    if (v === CUSTOM || v === '') continue;
-    if (DROP.indexOf(v) >= 0) continue;      /* N/A removed */
-    if (seen[v]) continue;
-    seen[v] = 1;
-    want.push(v);
+  var drop = DROP[label] || [];
+  if (STAGE_CHOICES[label]) {
+    want = STAGE_CHOICES[label].slice();
+  } else {
+    for (var i = 0; i < sel.options.length; i++) {
+      var v = sel.options[i].value;
+      if (v === CUSTOM || v === '') continue;
+      if (drop.indexOf(v) >= 0) continue;
+      if (seen[v]) continue;
+      seen[v] = 1;
+      want.push(v);
+    }
   }
-  if (!want.length) return;                  /* not the row we expect: leave it */
-  /* a cell already saved as N/A keeps showing N/A, so nothing looks lost */
+  if (!want.length) return;
+  /* a row already holding a value keeps showing it */
   if (current && current !== CUSTOM && want.indexOf(current) < 0) want.push(current);
+  armWritten(sel);
   if (same(sel, want)) return;
   rebuild(sel, want);
-}
-
-function scanCells() {
-  var list = document.querySelectorAll('select.lt-cell-select');
-  for (var i = 0; i < list.length; i++) {
-    var s = list[i];
-    var label = s.getAttribute('aria-label') || '';
-    try {
-      if (label.indexOf(MATERIAL) === 0) patchMaterial(s);
-      else if (label.indexOf(INSTALL) === 0) patchInstall(s);
-    } catch (e) { /* leave the app's own list in place */ }
-  }
+  sel.__cfPrev = sel.value === CUSTOM ? (sel.__cfPrev || '') : sel.value;
 }
 
 function rowLabel(row) {
@@ -123,50 +122,19 @@ function fixStages() {
   }
 }
 
-
-/* 4. Rollout «Site status» stage (row 10 of Stages): Not RFA / RFA, plus a
-      value he writes himself. The app keeps whatever it is given, so a
-      written value is stored as typed and shown back on the next visit. */
-var SITE_STATUS = 'Site status';
-var SITE_STATUS_OPTIONS = ['Not RFA', 'RFA'];
-
-function armWritten(sel) {
-  if (sel.__cfArmed) return;
-  sel.__cfArmed = true;
-  /* capture: this runs before the app reads the chosen value */
-  sel.addEventListener('change', function () {
-    if (sel.value !== CUSTOM) { sel.__cfPrev = sel.value; return; }
-    var typed = '';
-    try { typed = window.prompt('Write the site status', '') || ''; } catch (e) { typed = ''; }
-    typed = typed.trim();
-    sel.value = typed || sel.__cfPrev || SITE_STATUS_OPTIONS[0];
-    sel.__cfPrev = sel.value;
-  }, true);
-}
-
-function patchSiteStatus(sel) {
-  var current = sel.value;
-  var want = SITE_STATUS_OPTIONS.slice();
-  if (current && current !== CUSTOM && want.indexOf(current) < 0) want.push(current);
-  armWritten(sel);
-  if (same(sel, want)) return;
-  rebuild(sel, want);
-  sel.__cfPrev = sel.value === CUSTOM ? (sel.__cfPrev || '') : sel.value;
-}
-
-function scanSiteStatus() {
+function scanStageChoices() {
   var rows = document.querySelectorAll('.lt-owner-row');
   for (var i = 0; i < rows.length; i++) {
-    if (rowLabel(rows[i]) !== SITE_STATUS) continue;
+    var label = rowLabel(rows[i]);
+    if (!STAGE_CHOICES[label] && !DROP[label]) continue;
     var sel = rows[i].querySelector('select');
-    if (sel) patchSiteStatus(sel);
+    if (sel) patchStage(sel, label);
   }
 }
 
 function scan() {
-  try { scanCells(); } catch (e) { /* ignore */ }
   try { fixStages(); } catch (e) { /* ignore */ }
-  try { scanSiteStatus(); } catch (e) { /* ignore */ }
+  try { scanStageChoices(); } catch (e) { /* ignore */ }
 }
 
 var queued = false;
