@@ -13370,8 +13370,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     if (value === "done" || value === "b1" || value === "b2" || value === "b3") return "done";
     if (value === "progress") return "progress";
     if (value === "na") return "na";
-    if (value === "In Site") return "done";
-    if (value === "Material received" || value === "In Contractor WH") return "progress";
     if (value && !CELL_CODES.includes(value)) return "custom";
     return "pending";
   }
@@ -17298,7 +17296,7 @@ ${xrefAt}
     const valueOf = (id) => stages[id] ? stages[id] : "pending";
     const done = ROLLOUT_STAGES.filter((stage) => {
       const value = valueOf(stage.id);
-      return value === "done" || value === "na";
+      return value === "done" || value === "na" || value === "In Site";
     }).length;
     const setStage = (id, value) => {
       const next = { ...stages };
