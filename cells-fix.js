@@ -123,9 +123,50 @@ function fixStages() {
   }
 }
 
+
+/* 4. Rollout «Site status» stage (row 10 of Stages): Not RFA / RFA, plus a
+      value he writes himself. The app keeps whatever it is given, so a
+      written value is stored as typed and shown back on the next visit. */
+var SITE_STATUS = 'Site status';
+var SITE_STATUS_OPTIONS = ['Not RFA', 'RFA'];
+
+function armWritten(sel) {
+  if (sel.__cfArmed) return;
+  sel.__cfArmed = true;
+  /* capture: this runs before the app reads the chosen value */
+  sel.addEventListener('change', function () {
+    if (sel.value !== CUSTOM) { sel.__cfPrev = sel.value; return; }
+    var typed = '';
+    try { typed = window.prompt('Write the site status', '') || ''; } catch (e) { typed = ''; }
+    typed = typed.trim();
+    sel.value = typed || sel.__cfPrev || SITE_STATUS_OPTIONS[0];
+    sel.__cfPrev = sel.value;
+  }, true);
+}
+
+function patchSiteStatus(sel) {
+  var current = sel.value;
+  var want = SITE_STATUS_OPTIONS.slice();
+  if (current && current !== CUSTOM && want.indexOf(current) < 0) want.push(current);
+  armWritten(sel);
+  if (same(sel, want)) return;
+  rebuild(sel, want);
+  sel.__cfPrev = sel.value === CUSTOM ? (sel.__cfPrev || '') : sel.value;
+}
+
+function scanSiteStatus() {
+  var rows = document.querySelectorAll('.lt-owner-row');
+  for (var i = 0; i < rows.length; i++) {
+    if (rowLabel(rows[i]) !== SITE_STATUS) continue;
+    var sel = rows[i].querySelector('select');
+    if (sel) patchSiteStatus(sel);
+  }
+}
+
 function scan() {
   try { scanCells(); } catch (e) { /* ignore */ }
   try { fixStages(); } catch (e) { /* ignore */ }
+  try { scanSiteStatus(); } catch (e) { /* ignore */ }
 }
 
 var queued = false;
