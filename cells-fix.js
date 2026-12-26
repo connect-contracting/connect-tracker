@@ -1,19 +1,26 @@
-/* Two cell tweaks he asked for, on every link. Loaded after main.js in
-   index.html and owner.html. The app builds each cell's dropdown from the row's
-   own cycle inside its bundle, so this adjusts the option list of those two rows
-   in the page after it renders. Stored values are never touched: whatever is
-   saved today stays selected, and the app's own «Write your own…» keeps working.
-   If a row is not on screen (view mode, another page) nothing happens. */
+/* Small page fixes he asked for, on every link and every rollout.
+   Loaded after main.js in index.html and owner.html. The app builds its rows
+   inside its own bundle, so this adjusts what is on the page after it draws.
+   Nothing stored is touched: whatever is saved today stays selected, and the
+   app's own «Write your own…» keeps working. If the part we want is not on
+   screen (another page, view mode) nothing happens. */
 (function () {
 'use strict';
 
 var CUSTOM = '__custom__';   /* the app's own "write your own" value */
 
+/* 1. Material Receipt: three choices, in his order. */
 var MATERIAL = 'Material Receipt';
 var MATERIAL_OPTIONS = ['Material received', 'In Contractor WH', 'In Site'];
 
+/* 2. Installation: N/A goes away, «Write your own…» stays as the alternative. */
 var INSTALL = 'Installation';
-var DROP = ['na'];           /* N/A goes away on this row only */
+var DROP = ['na'];
+
+/* 3. Rollout «Stages»: «Link audit» sits right after «Link adding with 2nd
+      line», i.e. position 6 in the numbered list. */
+var AUDIT = 'Link audit';
+var AFTER = 'Link adding with 2nd line';
 
 function same(sel, want) {
   var have = [];
@@ -65,7 +72,7 @@ function patchInstall(sel) {
   rebuild(sel, want);
 }
 
-function scan() {
+function scanCells() {
   var list = document.querySelectorAll('select.lt-cell-select');
   for (var i = 0; i < list.length; i++) {
     var s = list[i];
@@ -75,6 +82,49 @@ function scan() {
       else if (label.indexOf(INSTALL) === 0) patchInstall(s);
     } catch (e) { /* leave the app's own list in place */ }
   }
+}
+
+function rowLabel(row) {
+  var p = row.querySelector('p.hub-config-name');
+  if (!p) return '';
+  return (p.textContent || '').replace(/^\s*\d+\.\s*/, '').trim();
+}
+
+function stageRows(table) {
+  var out = [];
+  for (var i = 0; i < table.children.length; i++) {
+    var c = table.children[i];
+    if ((' ' + (c.className || '') + ' ').indexOf(' lt-owner-row ') >= 0) out.push(c);
+  }
+  return out;
+}
+
+function fixStages() {
+  var tables = document.querySelectorAll('.lt-owner-table');
+  for (var t = 0; t < tables.length; t++) {
+    var table = tables[t];
+    var rows = stageRows(table);
+    if (rows.length < 4) continue;
+    var labels = rows.map(rowLabel);
+    var at = labels.indexOf(AUDIT);
+    if (at < 0) continue;                    /* not the Stages list */
+    var after = labels.indexOf(AFTER);
+    if (after >= 0 && at !== after + 1) {
+      table.insertBefore(rows[at], rows[after].nextSibling);
+      rows = stageRows(table);
+    }
+    for (var k = 0; k < rows.length; k++) {
+      var p = rows[k].querySelector('p.hub-config-name');
+      if (!p) continue;
+      var want = (k + 1) + '. ' + rowLabel(rows[k]);
+      if (p.textContent !== want) p.textContent = want;
+    }
+  }
+}
+
+function scan() {
+  try { scanCells(); } catch (e) { /* ignore */ }
+  try { fixStages(); } catch (e) { /* ignore */ }
 }
 
 var queued = false;
@@ -87,7 +137,7 @@ function queue() {
 function start() {
   scan();
   try {
-    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   } catch (e) { /* no observer: the timer below still keeps it right */ }
   setInterval(scan, 2000);
 }
