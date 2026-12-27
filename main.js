@@ -15802,8 +15802,10 @@ ${xrefAt}
       (rowId, side, next) => {
         const cell = byRow.get(rowId);
         const key = side === "site" ? "siteNote" : "facingNote";
-        if (cell) cellsEdits.update(cell.id, { [key]: next || null });
-        else cellsEdits.add({ link: link.id, row: rowId, [key]: next || null });
+        const isDate = DATE_ROWS.indexOf(rowId) >= 0;
+        const extra = isDate ? { [side]: next ? "done" : "pending", [side + "At"]: (/* @__PURE__ */ new Date()).toISOString() } : {};
+        if (cell) cellsEdits.update(cell.id, { [key]: next || null, ...extra });
+        else cellsEdits.add({ link: link.id, row: rowId, [key]: next || null, ...extra });
       },
       [byRow, cellsEdits, link.id]
     );
