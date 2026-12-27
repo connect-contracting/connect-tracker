@@ -6568,3 +6568,68 @@ input[type="date"] {
 .lt-fold-caret[data-open="1"] { transform: rotate(0deg); }
 .lt-fold-body { padding-top: 4px; }
 .lt-fold .lt-details-edit { flex: 0 0 auto; }
+
+/* Per-stage link: an optional folder for that step (he asked for the package
+   at PKG; the same field works on every stage). The owner types the link on
+   the row and anyone opening the tracker gets a button that opens it. */
+.lt-stage-link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0 22px;
+}
+.lt-stage-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  color: #ffffff;
+  background: var(--ds-primary);
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+}
+.lt-stage-open:hover { filter: brightness(1.12); }
+.lt-stage-open-mark { font-size: 11px; line-height: 1; opacity: 0.85; }
+.lt-stage-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--ds-ink-3);
+  background: transparent;
+  border: 1px dashed transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.lt-stage-edit:hover { border-color: var(--ds-hairline); color: var(--ds-ink-2); }
+.lt-stage-edit.is-set {
+  border-style: solid;
+  border-color: #e6d8a8;
+  background: #fdf7e3;
+  color: #6b5320;
+  font-weight: 600;
+}
+.lt-stage-input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  margin: 2px 0 0 22px;
+  padding: 5px 7px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ds-ink);
+  background: #ffffff;
+  border: 1px solid #d9c68a;
+  border-radius: 7px;
+}

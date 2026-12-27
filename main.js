@@ -15656,6 +15656,68 @@ ${xrefAt}
       wake.message ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: wake.message }) : null
     ] });
   }
+  /* Per-stage link: an optional folder (usually the site package on Drive).
+     The owner types it on the row; anyone who opens the tracker gets a button
+     that opens it in a new tab. No link, no button. */
+  function stageLinkTarget(url) {
+    const text = String(url || "").trim();
+    if (!text) return "";
+    if (/^https?:\/\//i.test(text)) return text;
+    return `https://${text.replace(/^\/+/, "")}`;
+  }
+  function stageLinkLabel(row) {
+    return row && row.label === "PKG" ? "Open package" : "Open link";
+  }
+  function StageLink({ row, url, editable, onSave }) {
+    const R = import_react30;
+    const [editing, setEditing] = R.useState(false);
+    const [draft, setDraft] = R.useState("");
+    const href = stageLinkTarget(url);
+    const commit = (raw) => {
+      const next = stageLinkTarget(raw);
+      setEditing(false);
+      if (next !== href) onSave(next);
+    };
+    const open = href ? R.createElement("a", {
+      className: "lt-stage-open",
+      href,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      title: href
+    }, R.createElement("span", { className: "lt-stage-open-mark", "aria-hidden": "true" }, "\u2197"), stageLinkLabel(row)) : null;
+    if (!editable) return open;
+    if (editing) {
+      return R.createElement("input", {
+        className: "lt-stage-input",
+        autoFocus: true,
+        type: "url",
+        inputMode: "url",
+        dir: "ltr",
+        value: draft,
+        placeholder: "Paste the Drive link",
+        "aria-label": `Link for ${row.label}`,
+        onChange: (event) => setDraft(event.target.value),
+        onBlur: (event) => commit(event.target.value),
+        onKeyDown: (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit(event.target.value);
+          } else if (event.key === "Escape") {
+            setEditing(false);
+          }
+        }
+      });
+    }
+    return R.createElement("span", { className: "lt-stage-link" }, open, R.createElement("button", {
+      type: "button",
+      className: `lt-stage-edit${href ? " is-set" : ""}`,
+      title: href ? "Change the link" : `Add a link for ${row.label}`,
+      onClick: () => {
+        setDraft(href);
+        setEditing(true);
+      }
+    }, R.createElement("span", { className: "lt-note-mark", "aria-hidden": "true" }, href ? "\u270E" : "\uFF0B"), R.createElement("span", { className: "lt-note-text" }, "link")));
+  }
   function TrackerView({
     link,
     cells,
@@ -15744,6 +15806,16 @@ ${xrefAt}
         else cellsEdits.add({ link: link.id, row: rowId, [key]: next || null });
       },
       [byRow, cellsEdits, link.id]
+    );
+    const stageLinks = link.stageLinks && typeof link.stageLinks === "object" && !Array.isArray(link.stageLinks) ? link.stageLinks : {};
+    const setStageLink = (0, import_react30.useCallback)(
+      (rowId, nextUrl) => {
+        const next = { ...stageLinks };
+        if (nextUrl) next[rowId] = nextUrl;
+        else delete next[rowId];
+        linkEdits.update(link.id, { stageLinks: Object.keys(next).length ? next : null });
+      },
+      [stageLinks, linkEdits, link.id]
     );
     const ownerData = (0, import_react30.useMemo)(() => {
       if (!editable || !owner.record) return null;
@@ -16437,7 +16509,13 @@ ${xrefAt}
                   /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lt-row-number", children: row.n }),
                   row.label
                 ] }),
-                row.note ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-row-note", children: row.note }) : null
+                row.note ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-row-note", children: row.note }) : null,
+                /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(StageLink, {
+                  row,
+                  url: stageLinks[row.id],
+                  editable,
+                  onSave: (next) => setStageLink(row.id, next)
+                })
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lt-row-cells", children: ["site", "facing"].map((side) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
                 CellSelect,
