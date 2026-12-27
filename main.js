@@ -15656,9 +15656,9 @@ ${xrefAt}
       wake.message ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-shot-hint", children: wake.message }) : null
     ] });
   }
-  /* Per-stage link: an optional folder (usually the site package on Drive).
-     The owner types it on the row; anyone who opens the tracker gets a button
-     that opens it in a new tab. No link, no button. */
+  /* PKG row link: the site package folder on Drive. He asked for it on the
+     package stage only. The owner types it on that row; anyone who opens the
+     tracker gets a button that opens it in a new tab. No link, no button. */
   function stageLinkTarget(url) {
     const text = String(url || "").trim();
     if (!text) return "";
@@ -16510,12 +16510,12 @@ ${xrefAt}
                   row.label
                 ] }),
                 row.note ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lt-row-note", children: row.note }) : null,
-                /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(StageLink, {
+                row.id === "r12" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(StageLink, {
                   row,
                   url: stageLinks[row.id],
                   editable,
                   onSave: (next) => setStageLink(row.id, next)
-                })
+                }) : null
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lt-row-cells", children: ["site", "facing"].map((side) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
                 CellSelect,
