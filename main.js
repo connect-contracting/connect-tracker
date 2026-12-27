@@ -17371,6 +17371,17 @@ ${xrefAt}
     const serverStages = rollout.stages && typeof rollout.stages === "object" && !Array.isArray(rollout.stages) ? rollout.stages : {};
     const [local, setLocal] = (0, import_react31.useState)(null);
     const stages = local || serverStages;
+    const serverLinks = rollout.stageLinks && typeof rollout.stageLinks === "object" && !Array.isArray(rollout.stageLinks) ? rollout.stageLinks : {};
+    const [localLinks, setLocalLinks] = (0, import_react31.useState)(null);
+    const stageLinks = localLinks || serverLinks;
+    const setStageLink = (id, nextUrl) => {
+      const next = { ...stageLinks };
+      if (nextUrl) next[id] = nextUrl;
+      else delete next[id];
+      setLocalLinks(next);
+      const api = window.instinctFile;
+      if (api && api.request) void api.request("live.write", { op: { actor: "owner", op: "update", id: rollout.id, props: { stageLinks: Object.keys(next).length ? next : null } } });
+    };
     const valueOf = (id) => stages[id] ? stages[id] : "pending";
     const done = ROLLOUT_STAGES.filter((stage) => {
       const value = valueOf(stage.id);
@@ -17392,7 +17403,8 @@ ${xrefAt}
       h("div", { className: "dash-track", children: h("span", { style: { width: `${done * 100 / ROLLOUT_STAGES.length}%` } }) }),
       h("div", { className: "lt-owner-table", children: ROLLOUT_STAGES.map((stage, index) => hs("div", { className: "lt-owner-row", children: [
         h("div", { children: h("p", { className: "hub-config-name", children: `${index + 1}. ${stage.label}` }) }),
-        editable ? h("select", { value: valueOf(stage.id), style: { width: "180px" }, onChange: (event) => setStage(stage.id, event.target.value), children: STAGE_STATUS.map((option) => h("option", { value: option, children: STAGE_LABEL[option] }, option)) }) : h("span", { className: "hub-status-pill", children: STAGE_LABEL[valueOf(stage.id)] })
+        editable ? h("select", { value: valueOf(stage.id), style: { width: "180px" }, onChange: (event) => setStage(stage.id, event.target.value), children: STAGE_STATUS.map((option) => h("option", { value: option, children: STAGE_LABEL[option] }, option)) }) : h("span", { className: "hub-status-pill", children: STAGE_LABEL[valueOf(stage.id)] }),
+        stage.id === "pkg" ? h(StageLink, { row: stage, url: stageLinks[stage.id], editable, onSave: (next) => setStageLink(stage.id, next) }) : null
       ] }, stage.id)) })
     ] });
   }
