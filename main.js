@@ -16595,7 +16595,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "147";
+  var BUILD_STAMP = "148";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -17360,8 +17360,10 @@ ${xrefAt}
       hs("summary", { className: "lt-details-head lt-fold-head", style: { cursor: "pointer", listStyle: "none" }, children: [
         h("p", { className: "lt-details-title", children: "Material" }),
         h("span", { className: "lt-fold-sum", children: foldSum }),
-        editable ? h("span", { className: "lt-hint", children: "Type and press Save material" }) : null
+        editable ? h("span", { className: "lt-hint", children: "Type and press Save material" }) : null,
+        h("span", { className: "lt-fold-caret", "aria-hidden": "true" })
       ] }),
+      h("style", { dangerouslySetInnerHTML: { __html: "details.lt-fold>summary .lt-fold-caret{transform:rotate(-90deg)}details.lt-fold[open]>summary .lt-fold-caret{transform:rotate(0deg)}" } }),
       h("p", { className: "lt-hint", children: "Everyone can see this \xB7 the receipt header, then the Link material and the Radio material." }),
       editable && draft ? editor() : hs("div", { className: "hub-form", children: [
         facts,
