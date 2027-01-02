@@ -16595,7 +16595,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "148";
+  var BUILD_STAMP = "149";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -16644,6 +16644,8 @@ ${xrefAt}
   }
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
   var TASK_OWNERS = ["Abdallah", "Nader", "Labib", "Omar", "Hamam", "Alaa"];
+  /* No field-team list exists yet, so the dropdown offers free entry only. */
+  var FIELD_TEAMS = [];
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -17415,10 +17417,52 @@ ${xrefAt}
       ] }, stage.id)) })
     ] });
   }
-  function RolloutView({ rollout, editable, catalog, onSave, onBack }) {
+  function RolloutView({ rollout, editable, catalog, companies, onSave, onBack }) {
     const h = import_jsx_runtime28.jsx;
     const hs = import_jsx_runtime28.jsxs;
     const owner = useOwnerRecord(rollout.id, editable);
+    const [infoOpen, setInfoOpen] = (0, import_react31.useState)(false);
+    const [infoDraft, setInfoDraft] = (0, import_react31.useState)(null);
+    const openInfo = () => {
+      setInfoDraft({
+        company: rollout.company || "",
+        region: rollout.region || "",
+        hub: rollout.hub || "",
+        site: rollout.site || "",
+        facing: rollout.facing || "",
+        civil: rollout.civil || "",
+        taskOwner: rollout.taskOwner || "",
+        siteType: rollout.siteType || SITE_TYPES[0],
+        sharing: rollout.sharing || SHARING_OPTIONS[0],
+        coordinator: rollout.coordinator || "",
+        fieldTeam: rollout.fieldTeam || ""
+      });
+      setInfoOpen(true);
+    };
+    const setInfo = (key, value) => setInfoDraft((prev) => ({ ...prev, [key]: value }));
+    const saveInfo = () => {
+      if (!infoDraft) return;
+      const site = String(infoDraft.site || "").trim();
+      const facing = String(infoDraft.facing || "").trim();
+      if (!site || !facing) return;
+      /* Only the info fields travel in the patch; stages, material and money
+       * live on other nodes and are never touched by this save. */
+      onSave({
+        company: infoDraft.company,
+        region: infoDraft.region,
+        hub: String(infoDraft.hub || "").trim(),
+        site,
+        facing,
+        civil: String(infoDraft.civil || "").trim(),
+        taskOwner: infoDraft.taskOwner || "",
+        siteType: infoDraft.siteType,
+        sharing: infoDraft.sharing,
+        coordinator: (infoDraft.coordinator || "").trim(),
+        fieldTeam: (infoDraft.fieldTeam || "").trim()
+      });
+      setInfoOpen(false);
+      setInfoDraft(null);
+    };
     const facts = [
       ["Company", rollout.company],
       ["Region", rollout.region],
@@ -17428,17 +17472,46 @@ ${xrefAt}
       ["Civil company", rollout.civil],
       ["Site type", siteTypeLabel(rollout.siteType)],
       ["Site access", sharingLabel(rollout.sharing)],
-      ["Task owner", rollout.taskOwner]
+      ["Task owner", rollout.taskOwner],
+      ["Coordinator", rollout.coordinator],
+      ["Field team", rollout.fieldTeam]
     ];
     const title = rolloutTitle(rollout);
     return hs(cu, { children: [
       h(Band, { title, sub: "Rollout" }),
       hs("div", { className: "lt-body", children: [
         h("button", { type: "button", className: "hub-back", onClick: onBack, children: "\u2190 All actions" }),
-        h("section", { className: "lt-details", children: h("div", { className: "lt-fact-grid", children: facts.map((pair) => hs("div", { className: "lt-fact", children: [
-          h("span", { className: "lt-fact-label", children: pair[0] }),
-          h("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
-        ] }, pair[0])) }) }),
+        h("section", { className: "lt-details", children: [
+          infoOpen && infoDraft ? hs("div", { className: "hub-form", children: [
+            h("div", { className: "hub-form-block", children: h(Choice, { label: "Company", value: infoDraft.company, options: companies && companies.length ? companies : COMPANIES_DEFAULT, set: (value) => setInfo("company", value), allowEmpty: true }) }),
+            hs("div", { className: "hub-form-row", children: [
+              h(Choice, { label: "Region", value: infoDraft.region, options: REGIONS, set: (value) => setInfo("region", value), placeholder: "Delta", allowEmpty: true }),
+              h(Kc, { label: "Hub", value: infoDraft.hub, onChange: (value) => setInfo("hub", value), placeholder: "Berket El Sabaa" })
+            ] }),
+            hs("div", { className: "hub-form-row", children: [
+              h(Kc, { label: "Site", value: infoDraft.site, onChange: (value) => setInfo("site", value), placeholder: "D0215" }),
+              h(Kc, { label: "Facing", value: infoDraft.facing, onChange: (value) => setInfo("facing", value), placeholder: "D3861" })
+            ] }),
+            h("div", { className: "hub-form-block", children: h(Choice, { label: "Civil company", value: infoDraft.civil, options: CIVIL_COMPANIES, set: (value) => setInfo("civil", value), placeholder: "Civil company", allowEmpty: true }) }),
+            hs("div", { className: "hub-form-row", children: [
+              h(Choice, { label: "Site type", value: infoDraft.siteType, options: SITE_TYPES, set: (value) => setInfo("siteType", value) }),
+              h(Choice, { label: "Site access", value: infoDraft.sharing, options: SHARING_OPTIONS, set: (value) => setInfo("sharing", value) })
+            ] }),
+            h("div", { className: "hub-form-block", children: h(Choice, { label: "Task owner", value: infoDraft.taskOwner || "", options: TASK_OWNERS, set: (value) => setInfo("taskOwner", value), placeholder: "Abdallah", allowEmpty: true }) }),
+            hs("div", { className: "hub-form-row", children: [
+              h(Choice, { label: "Coordinator", value: infoDraft.coordinator || "", options: COORDINATORS, set: (value) => setInfo("coordinator", value), placeholder: "Magid", allowEmpty: true }),
+              h(Choice, { label: "Field team", value: infoDraft.fieldTeam || "", options: FIELD_TEAMS, set: (value) => setInfo("fieldTeam", value), placeholder: "Field team", allowEmpty: true })
+            ] }),
+            hs("div", { className: "hub-actions", children: [
+              h(ne2, { variant: "primary", onClick: saveInfo, disabled: !String(infoDraft.site || "").trim() || !String(infoDraft.facing || "").trim(), children: "Save info" }),
+              h(ne2, { onClick: () => { setInfoOpen(false); setInfoDraft(null); }, children: "Cancel" })
+            ] })
+          ] }) : h("div", { className: "lt-fact-grid", children: facts.map((pair) => hs("div", { className: "lt-fact", children: [
+            h("span", { className: "lt-fact-label", children: pair[0] }),
+            h("span", { className: "lt-fact-value", children: pair[1] || "\u2014" })
+          ] }, pair[0])) }),
+          editable && !infoOpen ? h("div", { className: "hub-actions", children: h(ne2, { compact: true, onClick: openInfo, children: "\u270E Edit info" }) }) : null
+        ] }),
         h(RolloutStages, { rollout, editable, onSave }),
         h(RolloutMaterial, { rollout, editable, catalog, onSave }),
         editable ? h(OwnerMoneyLines, { record: owner.record, catalog, noun: "rollout", onSave: ({ lines, cost }) => window.instinctFile.request("owner.patch", { linkId: rollout.id, patch: { lines, cost } }).then(() => owner.load()) }) : null
@@ -17862,7 +17935,7 @@ ${xrefAt}
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "lt-body", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "hub-back", onClick: goHome, children: "\u2190 All actions" }) })
         ] });
       }
-      return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(RolloutView, { rollout: item, editable, catalog, onSave: (patch) => rolloutsEdits.update(item.id, patch), onBack: goHome });
+      return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(RolloutView, { rollout: item, editable, catalog, companies, onSave: (patch) => rolloutsEdits.update(item.id, patch), onBack: goHome });
     }
     if (view.name === "tracker") {
       const link = links.find((entry) => entry.id === view.id);

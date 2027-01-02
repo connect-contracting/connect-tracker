@@ -356,6 +356,19 @@
     });
   }
 
+  /* The line sits in the page flow at the end of the page, never floating over
+   * the content (a fixed line covered the STAGES header on a phone). */
+  function backupHost() {
+    var root = document.getElementById('root') || document.body;
+    var nodes = root.querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var c = nodes[i];
+      var st = window.getComputedStyle(c);
+      if (/(auto|scroll)/.test(st.overflowY) && c.scrollHeight > c.clientHeight + 40) return c;
+    }
+    return root;
+  }
+
   function showBackupLine(res) {
     if (!res || res.status !== 'ok' || MODE !== 'owner' || !document.body) return;
     var el = document.getElementById('ct-backup-line');
@@ -363,8 +376,8 @@
       el = document.createElement('div');
       el.id = 'ct-backup-line';
       el.dir = 'rtl';
-      el.style.cssText = 'position:fixed;bottom:5px;left:8px;z-index:4;font:11px/1.5 -apple-system,system-ui,sans-serif;color:rgba(77,53,51,.42);background:rgba(253,252,251,.82);padding:1px 6px;border-radius:6px;pointer-events:none';
-      document.body.appendChild(el);
+      el.style.cssText = 'display:block;margin:18px 0 30px;padding:0 14px;font:11px/1.6 -apple-system,system-ui,sans-serif;color:rgba(77,53,51,.45);text-align:center;pointer-events:none';
+      backupHost().appendChild(el);
     }
     el.textContent = 'نسخة احتياطية يومية · ' + res.key + ' · ' + res.kept.length + '/7 محفوظة';
   }
