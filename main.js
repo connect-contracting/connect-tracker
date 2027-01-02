@@ -16695,6 +16695,24 @@ ${xrefAt}
     onNew
   }) {
     const [confirmArchive, setConfirmArchive] = (0, import_react31.useState)(null);
+    /* Refresh: pull the document again (live.refresh drops the shim's cached
+       copy), then let the store redraw - the same read the pages do. */
+    const [refreshedAt, setRefreshedAt] = (0, import_react31.useState)(null);
+    const [refreshing, setRefreshing] = (0, import_react31.useState)(false);
+    const refreshNow = () => {
+      if (refreshing) return;
+      setRefreshing(true);
+      const api = typeof window === "undefined" ? null : window.instinctFile;
+      const pull = api && api.request ? api.request("live.refresh", null) : Promise.resolve(null);
+      Promise.resolve(pull).then(() => {
+        try { X2.read(); } catch {
+        }
+      }, () => {
+      }).then(() => {
+        setRefreshing(false);
+        setRefreshedAt(Date.now());
+      });
+    };
     const activeLinks = (0, import_react31.useMemo)(() => links.filter((link) => !link.archivedAt), [links]);
     const activeRollouts = (0, import_react31.useMemo)(() => rollouts.filter((item) => !item.archivedAt), [rollouts]);
     const archived = (0, import_react31.useMemo)(() => {
@@ -16841,6 +16859,13 @@ ${xrefAt}
             actionCount,
             actionCount === 1 ? " action" : " actions",
             activeRollouts.length ? ` \xB7 ${activeRollouts.length} rollouts + ${rows.length} ${rows.length === 1 ? "link" : "links"}` : ""
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-refresh", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-new", onClick: refreshNow, "aria-label": "Refresh data", children: refreshing ? "\u21BB Refreshing..." : "\u21BB Refresh" }),
+            refreshedAt ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "hub-overdue-sub", children: [
+              "updated ",
+              formatStamp(refreshedAt)
+            ] }) : null
           ] })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "dash-overall", "aria-label": "Overall progress", children: [
