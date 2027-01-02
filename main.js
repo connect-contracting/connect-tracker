@@ -17767,19 +17767,13 @@ ${xrefAt}
         } catch {
         }
       };
-      if (savedView && savedView.name !== "home") {
-        restore(savedView);
-        return;
-      }
+      /* always open on the home list: never jump back into the last record */
       if (!isOwnerUser) {
         restored.current = true;
         return;
       }
       if (!rawLinks.length) return;
-      if (recentOpened && Date.now() - recentOpened.at < 2 * 60 * 60 * 1e3) {
-        restore({ name: "tracker", id: recentOpened.id });
-        return;
-      }
+      /* (the "opened in the last 2 hours" jump into a record is gone too) */
       restored.current = true;
     }, [ready, savedView, rawLinks, recentOpened, isOwnerUser, savedMeta.ready]);
     const clearedRef = (0, import_react31.useRef)(null);
@@ -17802,7 +17796,8 @@ ${xrefAt}
         setView(state?.hubView ?? viewOfHash(window.location.hash) ?? { name: "home" });
       };
       window.addEventListener("popstate", onPop);
-      const initial = viewOfHash(window.location.hash);
+      const navType = (() => { try { const e = performance.getEntriesByType("navigation")[0]; return e ? e.type : "navigate"; } catch { return "navigate"; } })();
+      const initial = navType === "reload" ? { name: "home" } : viewOfHash(window.location.hash);
       if (initial && initial.name !== "home") {
         setView(initial);
         try {
