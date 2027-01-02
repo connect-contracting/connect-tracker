@@ -16595,7 +16595,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "146";
+  var BUILD_STAMP = "147";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -17354,9 +17354,12 @@ ${xrefAt}
         savedAt ? h("span", { className: "lt-hint", children: `Saved ${savedAt}` }) : null
       ] })
     ] });
-    return h("section", { className: "lt-details lt-owner-list", children: [
-      hs("div", { className: "lt-details-head", children: [
+    const foldCount = (list) => (list || []).filter((row) => String((row && row.item) || "").trim() !== "").length;
+    const foldSum = `${foldCount(items)} link items \xB7 ${foldCount(radio)} radio items`;
+    return h("details", { className: "lt-details lt-owner-list lt-fold", children: [
+      hs("summary", { className: "lt-details-head lt-fold-head", style: { cursor: "pointer", listStyle: "none" }, children: [
         h("p", { className: "lt-details-title", children: "Material" }),
+        h("span", { className: "lt-fold-sum", children: foldSum }),
         editable ? h("span", { className: "lt-hint", children: "Type and press Save material" }) : null
       ] }),
       h("p", { className: "lt-hint", children: "Everyone can see this \xB7 the receipt header, then the Link material and the Radio material." }),
