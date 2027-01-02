@@ -267,22 +267,16 @@
   function ownerUrl() { return CFG.databaseURL + OWNER_PATH + '.json'; }
 
   /* ------------------------------------------------------------ backups -- */
-  /* "How does it work without a backup" - two layers sit here:
+  /* "How does it work without a backup" - two layers live here:
    *   1. a daily snapshot of the whole tracker (public document + owner
-   *      record) under /backups/<YYYY-MM-DD>, the newest 7 are kept;
+   *      record) kept inside the owner node as backups.<YYYY-MM-DD>; the
+   *      newest 7 days are kept and older ones are dropped automatically;
    *   2. a read-then-write guard in front of every catalog write: the
-   *      outgoing catalog is saved first, and a write that would empty it or
-   *      cut it by more than half is refused instead of applied. */
-  var BACKUP_PATH = '/t/fe124ebdd55b5d215a0eb732b4a83f2f/backups';
-  var BACKUP_INDEX_PATH = '/t/fe124ebdd55b5d215a0eb732b4a83f2f/backupIndex';
+   *      outgoing catalog is saved to backups._catalog-before-write first,
+   *      and a write that would empty the catalog or cut it by more than
+   *      half is refused instead of applied. */
   var BACKUP_KEEP = 7;
 
-  function backupUrl(key) {
-    return CFG.databaseURL + BACKUP_PATH + (key ? '/' + key : '') + '.json';
-  }
-  function backupIndexUrl(key) {
-    return CFG.databaseURL + BACKUP_INDEX_PATH + (key ? '/' + key : '') + '.json';
-  }
   function todayKey() {
     try {
       return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
@@ -290,18 +284,7 @@
       return new Date().toISOString().slice(0, 10);
     }
   }
-  function authFetch(url, init) {
-    return ensureToken().then(function (token) {
-      var full = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'auth=' + encodeURIComponent(token);
-      return fetch(full, init || { cache: 'no-store' });
-    });
-  }
-  function authJson(url) {
-    return authFetch(url).then(function (r) {
-      if (!r.ok) throw new Error('HTTP_' + r.status);
-      return r.json();
-    });
-  }
+
   function catalogCount(cat) {
     if (!cat || typeof cat !== 'object') return 0;
     var n = 0;
@@ -311,64 +294,66 @@
     return n;
   }
 
-  var backupState = { last: null, keys: [] };
+  /* The owner node holds { seq, doc, backups }. Every writer has to carry
+   * backups through, otherwise a plain PUT would drop the snapshots. */
+  function ownerWrite(token, seq, doc, backups) {
+    return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        seq: seq,
+        doc: doc,
+        backups: backups || null,
+        at: new Date().toISOString()
+      })
+    });
+  }
+
+  var backupState = { keys: [] };
 
   function runBackup(reason) {
     if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
-    var key = todayKey();
-    var skipped = false;
-    return authFetch(backupUrl() + '?shallow=true').then(function (r) { return r.json(); })
-      .then(function (existing) {
-        if (existing && typeof existing === 'object' && existing[key]) {
-          skipped = true;
-          return null;
-        }
-        return Promise.all([authJson(docUrl()), authJson(ownerUrl())]).then(function (pair) {
-          var payload = {
+    return ensureToken().then(function (token) {
+      return Promise.all([
+        fetch(docUrl(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }),
+        fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      ]).then(function (pair) {
+        var live = pair[0] || {};
+        var own = pair[1] || {};
+        if (!own.doc) throw new Error('OWNER_DOC_MISSING');
+        var backups = Object.assign({}, own.backups || {});
+        var key = todayKey();
+        var skipped = !!backups[key];
+        if (!skipped) {
+          backups[key] = {
             at: new Date().toISOString(),
             reason: reason || 'daily',
-            doc: (pair[0] && pair[0].doc) || null,
-            owner: (pair[1] && pair[1].doc) || null
+            doc: live.doc || null,
+            owner: own.doc
           };
-          var bytes = JSON.stringify(payload).length;
-          return authFetch(backupUrl(key), {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          }).then(function (r) {
-            if (!r.ok) throw new Error('BACKUP_WRITE_' + r.status);
-            return authFetch(backupIndexUrl(key), {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ at: payload.at, reason: payload.reason, bytes: bytes })
-            });
-          });
+        }
+        var days = Object.keys(backups).filter(function (k) { return k.charAt(0) !== '_'; }).sort();
+        var drop = days.slice(0, Math.max(0, days.length - BACKUP_KEEP));
+        drop.forEach(function (k) { delete backups[k]; });
+        var kept = days.slice(-BACKUP_KEEP);
+        if (skipped && !drop.length) {
+          backupState.keys = kept;
+          showBackupLine({ status: 'ok', key: key, skipped: true, kept: kept });
+          return { status: 'ok', key: key, skipped: true, kept: kept };
+        }
+        var seq = ((typeof own.seq === 'number') ? own.seq : 0) + 1;
+        return ownerWrite(token, seq, own.doc, backups).then(function (r) {
+          if (!r.ok) throw new Error('BACKUP_WRITE_' + r.status);
+          backupState.keys = kept;
+          console.log('[tracker] backup ' + (skipped ? 'kept ' : 'wrote ') + key + ' · ' + kept.length + ' days kept');
+          showBackupLine({ status: 'ok', key: key, skipped: skipped, kept: kept });
+          return { status: 'ok', key: key, skipped: skipped, kept: kept };
         });
-      })
-      .then(function () {
-        return authFetch(backupUrl() + '?shallow=true').then(function (r) { return r.json(); });
-      })
-      .then(function (all) {
-        var keys = all && typeof all === 'object'
-          ? Object.keys(all).filter(function (k) { return k.charAt(0) !== '_'; }).sort()
-          : [];
-        var drop = keys.slice(0, Math.max(0, keys.length - BACKUP_KEEP));
-        return Promise.all(drop.map(function (k) {
-          return authFetch(backupUrl(k), { method: 'DELETE' }).then(function () {
-            return authFetch(backupIndexUrl(k), { method: 'DELETE' });
-          });
-        })).then(function () {
-          backupState.keys = keys.slice(-BACKUP_KEEP);
-          backupState.last = key;
-          console.log('[tracker] backup ' + (skipped ? 'already had ' : 'wrote ') + key + ' · keeping ' + backupState.keys.length);
-          showBackupLine({ status: 'ok', key: key, skipped: skipped, kept: backupState.keys });
-          return { status: 'ok', key: key, skipped: skipped, kept: backupState.keys };
-        });
-      })
-      .catch(function (e) {
-        console.error('[tracker] backup failed', e && e.message);
-        return { status: 'error', message: String((e && e.message) || e) };
       });
+    }).catch(function (e) {
+      console.error('[tracker] backup failed', e && e.message);
+      return { status: 'error', message: String((e && e.message) || e) };
+    });
   }
 
   function showBackupLine(res) {
@@ -417,11 +402,7 @@
         });
         doc.links[linkId] = record;
         var seq = ((j && typeof j.seq === 'number') ? j.seq : 0) + 1;
-        return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ seq: seq, doc: doc, at: new Date().toISOString() })
-        }).then(function (r2) {
+        return ownerWrite(token, seq, doc, (j && j.backups) || null).then(function (r2) {
           if (!r2.ok) throw new Error('OWNER_WRITE_' + r2.status);
           return { status: 'ok', seq: seq };
         });
@@ -439,15 +420,10 @@
         var beforeCount = catalogCount(before);
         var afterCount = catalogCount(data);
         /* Read-then-write: the outgoing catalog is kept before it is replaced. */
-        var guard = Promise.resolve();
+        var backups = Object.assign({}, (j && j.backups) || {});
         if (beforeCount > 0) {
-          guard = fetch(CFG.databaseURL + BACKUP_PATH + '/_catalog-before-write.json?auth=' + encodeURIComponent(token), {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ at: new Date().toISOString(), count: beforeCount, catalog: before })
-          }).then(function () { return null; }, function () { return null; });
+          backups['_catalog-before-write'] = { at: new Date().toISOString(), count: beforeCount, catalog: before };
         }
-        return guard.then(function () {
         if (afterCount === 0 && beforeCount > 0) {
           console.warn('[tracker] catalog write refused: empty payload would erase ' + beforeCount + ' entries');
           return { status: 'error', message: 'BLOCKED_EMPTY_CATALOG', kept: beforeCount };
@@ -459,14 +435,9 @@
         console.log('[tracker] WRITE owner.catalog ' + beforeCount + ' -> ' + afterCount);
         doc.catalog = data || {};
         var seq = ((j && typeof j.seq === 'number') ? j.seq : 0) + 1;
-        return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ seq: seq, doc: doc, at: new Date().toISOString() })
-        }).then(function (r2) {
+        return ownerWrite(token, seq, doc, backups).then(function (r2) {
           if (!r2.ok) throw new Error('OWNER_WRITE_' + r2.status);
           return { status: 'ok', seq: seq };
-        });
         });
       });
     });
@@ -510,8 +481,18 @@
     }
     if (method === 'owner.backups') {
       if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
-      return authJson(backupIndexUrl()).then(function (j) {
-        return { status: 'ok', data: JSON.stringify(j || {}) };
+      return ensureToken().then(function (token) {
+        return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), { cache: 'no-store' });
+      }).then(function (r) {
+        return r.json();
+      }).then(function (j) {
+        var b = (j && j.backups) || {};
+        var out = {};
+        Object.keys(b).forEach(function (k) {
+          var v = b[k] || {};
+          out[k] = { at: v.at || null, reason: v.reason || null, bytes: JSON.stringify(v).length };
+        });
+        return { status: 'ok', data: JSON.stringify(out) };
       }).catch(function (e) {
         return { status: 'error', message: String((e && e.message) || e) };
       });
