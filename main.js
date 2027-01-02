@@ -16595,7 +16595,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "149";
+  var BUILD_STAMP = "150";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -16994,7 +16994,32 @@ ${xrefAt}
               }
             )
           ] }),
-          shown.length === 0 ? links.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-summary", children: "No link matches that search." }) : null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
+          activeRollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: activeRollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: rolloutTitle(item) }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 ") }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, siteTypeLabel(item.siteType), sharingLabel(item.sharing), item.taskOwner ? `Task owner ${item.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-status-pill", children: "Rollout" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: item.createdAt ? `Added ${formatStamp(Date.parse(item.createdAt))}` : "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot-actions", children: [
+              editable && confirmArchive !== `rollout:${item.id}` ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => setConfirmArchive(`rollout:${item.id}`), children: "Archive" }) : null,
+              editable && confirmArchive === `rollout:${item.id}` ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "dash-archive-ask", children: "Archive this rollout?" }),
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive dash-archive-yes", onClick: () => { setConfirmArchive(null); onArchive("rollout", item.id, true); }, children: "Yes, archive" }),
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => setConfirmArchive(null), children: "Cancel" })
+              ] }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-row dash-open", onClick: () => onOpenRollout(item.id), "aria-label": "Open rollout", children: [
+                "Open rollout ",
+                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
+              ] })
+            ] })
+          ] })
+        ] }, item.id)) }) : null,
+        shown.length === 0 ? links.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-summary", children: "No link matches that search." }) : null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: row.link.title || "Link" }),
@@ -17031,31 +17056,6 @@ ${xrefAt}
             ] }),
           ] }, row.link.id)) })
         ] }),
-        activeRollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: activeRollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: rolloutTitle(item) }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { children: [item.company, item.region, item.hub].filter(Boolean).join(" \xB7 ") }),
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "dash-card-action", children: [item.civil, siteTypeLabel(item.siteType), sharingLabel(item.sharing), item.taskOwner ? `Task owner ${item.taskOwner}` : ""].filter(Boolean).join(" \xB7 ") })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-status-pill", children: "Rollout" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: item.createdAt ? `Added ${formatStamp(Date.parse(item.createdAt))}` : "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-foot-actions", children: [
-              editable && confirmArchive !== `rollout:${item.id}` ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => setConfirmArchive(`rollout:${item.id}`), children: "Archive" }) : null,
-              editable && confirmArchive === `rollout:${item.id}` ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "dash-archive-ask", children: "Archive this rollout?" }),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive dash-archive-yes", onClick: () => { setConfirmArchive(null); onArchive("rollout", item.id, true); }, children: "Yes, archive" }),
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "dash-archive", onClick: () => setConfirmArchive(null), children: "Cancel" })
-              ] }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-row dash-open", onClick: () => onOpenRollout(item.id), "aria-label": "Open rollout", children: [
-                "Open rollout ",
-                /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { "aria-hidden": "true", children: "\u2192" })
-              ] })
-            ] })
-          ] })
-        ] }, item.id)) }) : null,
         archived.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("details", { className: "hub-config", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("summary", { children: ["Archived ", /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: archived.length })] }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "lt-hint", children: "Archived actions are out of the list and the counters. Nothing is deleted \u2014 restore any of them here." }),
