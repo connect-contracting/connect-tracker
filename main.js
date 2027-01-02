@@ -16644,8 +16644,8 @@ ${xrefAt}
   }
   var CIVIL_COMPANIES = ["DeTel", "Integra", "Platinum", "StepWay", "Alkan", "LandMark"];
   var TASK_OWNERS = ["Abdallah", "Nader", "Labib", "Omar", "Hamam", "Alaa"];
-  /* No field-team list exists yet, so the dropdown offers free entry only. */
-  var FIELD_TEAMS = [];
+  /* Field team uses the same options the link trackers offer for Site Eng. */
+  var FIELD_TEAMS = SITE_ENGS;
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
