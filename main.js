@@ -16796,6 +16796,18 @@ ${xrefAt}
       () => rows.filter((row) => row.staleCount > 0).sort((a, b) => (a.staleOldest ?? 0) - (b.staleOldest ?? 0)),
       [rows]
     );
+    /* rollout stages still open on a rollout older than STALE_DAYS: the same
+       7-day rule the link checks use, so the Overdue list matches the metric */
+    const overdueRollouts = activeRollouts.map((item) => {
+      const stageMap = item.stages && typeof item.stages === "object" ? item.stages : {};
+      const created = Date.parse(item.createdAt || "");
+      if (!Number.isFinite(created) || Date.now() - created <= STALE_DAYS * 24 * 60 * 60 * 1e3) return null;
+      const open = ROLLOUT_STAGES.filter((stage) => {
+        const value = stageMap[stage.id] || "pending";
+        return !(value === "done" || value === "na" || value === "In Site");
+      });
+      return open.length ? { item, count: open.length, since: created } : null;
+    }).filter(Boolean);
     const totals = rows.reduce((sum, row) => ({
       total: sum.total + row.site.total + row.facing.total,
       credited: sum.credited + row.site.credited + row.facing.credited,
@@ -16895,18 +16907,18 @@ ${xrefAt}
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-title", children: "No links yet" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-empty-text", children: editable ? "Tap New action to set up the first one." : "Nothing has been shared on this page yet." })
         ] }) : /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
-          overdue.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "hub-overdue", children: [
+          overdue.length > 0 || overdueRollouts.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "hub-overdue", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { className: "hub-overdue-head", children: [
               "Overdue",
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "hub-overdue-sub", children: [
                 "pending more than ",
                 STALE_DAYS,
                 " days \xB7 ",
-                overdue.reduce((sum, row) => sum + row.staleCount, 0),
+                overdue.reduce((sum, row) => sum + row.staleCount, 0) + overdueRollouts.reduce((sum, entry) => sum + entry.count, 0),
                 " items"
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-overdue-list", children: overdue.map((row) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-overdue-row", onClick: () => onOpen(row.link.id), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-overdue-list", children: [overdue.map((row) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-overdue-row", onClick: () => onOpen(row.link.id), children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-overdue-name", children: row.link.title || "Link" }),
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "hub-overdue-count", children: [
                 row.staleCount,
@@ -16920,7 +16932,21 @@ ${xrefAt}
                 daysSince(row.staleOldest ?? 0),
                 "d"
               ] })
-            ] }) }, row.link.id)) })
+            ] }) }, row.link.id)), overdueRollouts.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "hub-overdue-row", onClick: () => onOpenRollout(entry.item.id), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "hub-overdue-name", children: rolloutTitle(entry.item) }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "hub-overdue-count", children: [
+                entry.count,
+                " ",
+                entry.count === 1 ? "item" : "items"
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "hub-overdue-since", children: [
+                "oldest ",
+                formatDay(entry.since),
+                " \xB7 ",
+                daysSince(entry.since),
+                "d"
+              ] })
+            ] }) }, entry.item.id))] })
           ] }) : null,
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "hub-toolbar", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
