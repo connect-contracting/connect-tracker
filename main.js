@@ -16801,7 +16801,24 @@ ${xrefAt}
       credited: sum.credited + row.site.credited + row.facing.credited,
       overdue: sum.overdue + row.staleCount
     }), { total: 0, credited: 0, overdue: 0 });
+    /* every action on the tracker counts, not only the links: a rollout's ten
+       stages are checks too (done, N/A and "In Site" are credited, the same rule
+       its own card uses), and a stage still open on a rollout older than a week
+       is overdue by the same 7-day rule the link checks use. */
+    for (const item of activeRollouts) {
+      const stageMap = item.stages && typeof item.stages === "object" ? item.stages : {};
+      const created = Date.parse(item.createdAt || "");
+      const old = Number.isFinite(created) && Date.now() - created > 7 * 24 * 60 * 60 * 1e3;
+      for (const stage of ROLLOUT_STAGES) {
+        const value = stageMap[stage.id] || "pending";
+        const ok = value === "done" || value === "na" || value === "In Site";
+        totals.total += 1;
+        if (ok) totals.credited += 1;
+        else if (old) totals.overdue += 1;
+      }
+    }
     const percent = totals.total ? Math.round(totals.credited * 100 / totals.total) : 0;
+    const actionCount = rows.length + activeRollouts.length;
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(cu, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-home", children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("header", { className: "dash-header", children: [
@@ -16809,9 +16826,9 @@ ${xrefAt}
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h1", { className: "lt-title", children: "Connect Tracker" }),
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("p", { children: [
             "Progress across ",
-            rows.length,
-            " ",
-            rows.length === 1 ? "link" : "links"
+            actionCount,
+            actionCount === 1 ? " action" : " actions",
+            activeRollouts.length ? ` \xB7 ${activeRollouts.length} rollouts + ${rows.length} ${rows.length === 1 ? "link" : "links"}` : ""
           ] })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "dash-overall", "aria-label": "Overall progress", children: [
