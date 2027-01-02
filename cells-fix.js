@@ -18,7 +18,16 @@ var STAGE_CHOICES = {
   'Material received': ['Material received', 'In Contractor WH', 'In Site'],
   'Site status': ['Not RFA', 'RFA']
 };
-var DROP = { 'Installation': ['na'] };   /* N/A goes away on this row only */
+var DROP = {
+  'Installation': ['na'],
+  'Link alignment & XPD': ['na'],
+  'Link mgmt': ['na'],
+  'Link adding with 2nd line': ['na'],
+  'AC source': ['na'],
+  'Integration': ['na'],
+  'PKG': ['na'],
+  'Link audit': ['na']
+};   /* N/A goes away on every stage from 3 down; Material received and Site status keep their own lists */
 
 function same(sel, want) {
   var have = [];

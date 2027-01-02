@@ -16610,13 +16610,6 @@ ${xrefAt}
   ];
   var STAGE_STATUS = ["pending", "progress", "done", "na"];
   var STAGE_LABEL = { pending: "Pending", progress: "In progress", done: "Done", na: "N/A" };
-  var CUSTOM_STAGE_IDS = { align: 1, mgmt: 1, second: 1, ac: 1, integration: 1, pkg: 1, audit: 1, status: 1 };
-  var CUSTOM_STAGE_VALUE = "__custom__";
-  var STAGE_CODE_SET = { pending: 1, progress: 1, done: 1, na: 1, "In Site": 1 };
-  function stageIsCustom(value) { return !!value && !STAGE_CODE_SET[value]; }
-  function stageOptions(stageId) { return CUSTOM_STAGE_IDS[stageId] ? ["pending", "progress", "done", CUSTOM_STAGE_VALUE] : STAGE_STATUS; }
-  function stageText(value) { return value === "na" ? "N/A" : (value || ""); }
-  function stageLabel(value) { return STAGE_LABEL[value] || stageText(value); }
   var SITE_TYPES = ["Green field", "Roof top", "Palm tree", "COW"];
   var SITE_TYPE_ALIASES = {
     GF: "Green field",
@@ -17374,55 +17367,6 @@ ${xrefAt}
       ] })
     ] });
   }
-  function StageValue({ stage, value, editable, onSet }) {
-    const R = import_react31;
-    const custom = stageIsCustom(value);
-    const [editing, setEditing] = R.useState(custom);
-    const [draft, setDraft] = R.useState(custom ? stageText(value) : "");
-    if (!editable) {
-      return R.createElement("span", { className: "hub-status-pill" }, stageLabel(value));
-    }
-    const commit = (raw) => {
-      const text = String(raw == null ? "" : raw).trim();
-      setEditing(false);
-      onSet(text || "pending");
-    };
-    const codes = stageOptions(stage.id);
-    const shown = custom ? CUSTOM_STAGE_VALUE : value;
-    const select = R.createElement("select", {
-      value: shown,
-      style: { width: "180px" },
-      onChange: (event) => {
-        const next = event.target.value;
-        if (next === CUSTOM_STAGE_VALUE) {
-          setDraft(custom ? stageText(value) : "");
-          setEditing(true);
-          return;
-        }
-        setEditing(false);
-        onSet(next);
-      }
-    }, codes.map((option) => R.createElement("option", { value: option, key: option }, option === CUSTOM_STAGE_VALUE ? "Write your own\u2026" : STAGE_LABEL[option])));
-    const input = editing ? R.createElement("input", {
-      className: "lt-stage-input",
-      autoFocus: true,
-      value: draft,
-      placeholder: "Write it here",
-      "aria-label": "Value for " + stage.label,
-      style: { width: "180px" },
-      onChange: (event) => setDraft(event.target.value),
-      onBlur: (event) => commit(event.target.value),
-      onKeyDown: (event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          commit(event.target.value);
-        } else if (event.key === "Escape") {
-          setEditing(false);
-        }
-      }
-    }) : null;
-    return R.createElement("span", { style: { display: "inline-flex", gap: "6px", alignItems: "center", flexWrap: "wrap" } }, select, input);
-  }
   function RolloutStages({ rollout, editable, onSave }) {
     const h = import_jsx_runtime28.jsx;
     const hs = import_jsx_runtime28.jsxs;
@@ -17443,7 +17387,7 @@ ${xrefAt}
     const valueOf = (id) => stages[id] ? stages[id] : "pending";
     const done = ROLLOUT_STAGES.filter((stage) => {
       const value = valueOf(stage.id);
-      return value === "done" || value === "na" || value === "In Site" || (CUSTOM_STAGE_IDS[stage.id] && stageIsCustom(value));
+      return value === "done" || value === "na" || value === "In Site";
     }).length;
     const setStage = (id, value) => {
       const next = { ...stages };
@@ -17461,7 +17405,7 @@ ${xrefAt}
       h("div", { className: "dash-track", children: h("span", { style: { width: `${done * 100 / ROLLOUT_STAGES.length}%` } }) }),
       h("div", { className: "lt-owner-table", children: ROLLOUT_STAGES.map((stage, index) => hs("div", { className: "lt-owner-row", children: [
         h("div", { children: h("p", { className: "hub-config-name", children: `${index + 1}. ${stage.label}` }) }),
-        h(StageValue, { stage: stage, value: valueOf(stage.id), editable: editable, onSet: (next) => setStage(stage.id, next) }),
+        editable ? h("select", { value: valueOf(stage.id), style: { width: "180px" }, onChange: (event) => setStage(stage.id, event.target.value), children: STAGE_STATUS.map((option) => h("option", { value: option, children: STAGE_LABEL[option] }, option)) }) : h("span", { className: "hub-status-pill", children: STAGE_LABEL[valueOf(stage.id)] }),
         stage.id === "pkg" ? h(StageLink, { row: stage, url: stageLinks[stage.id], editable, onSave: (next) => setStageLink(stage.id, next) }) : null
       ] }, stage.id)) })
     ] });
