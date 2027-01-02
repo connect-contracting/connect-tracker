@@ -230,7 +230,14 @@
     return run;
   }
 
+  var WRITE_OPS = { add: 1, update: 1, remove: 1, set: 1 };
+
   function writeOpNow(op) {
+    if (!op || typeof op !== 'object' || !WRITE_OPS[op.op]) {
+      console.warn('[tracker] write refused: not a known write op', op && op.op);
+      return Promise.resolve({ status: 'error', message: 'UNKNOWN_WRITE_OP' });
+    }
+    console.log('[tracker] WRITE live.write ' + op.op + ' ' + (op.id || op.key || ''));
     return ensureToken().then(function (token) {
       if (!state.doc) return readLive().then(function () { return writeOp(op); });
       if (!validOp(state.doc, op)) return { status: 'ok', seq: state.seq, applied: false };
@@ -258,6 +265,132 @@
   }
 
   function ownerUrl() { return CFG.databaseURL + OWNER_PATH + '.json'; }
+
+  /* ------------------------------------------------------------ backups -- */
+  /* "How does it work without a backup" - two layers sit here:
+   *   1. a daily snapshot of the whole tracker (public document + owner
+   *      record) under /backups/<YYYY-MM-DD>, the newest 7 are kept;
+   *   2. a read-then-write guard in front of every catalog write: the
+   *      outgoing catalog is saved first, and a write that would empty it or
+   *      cut it by more than half is refused instead of applied. */
+  var BACKUP_PATH = '/t/fe124ebdd55b5d215a0eb732b4a83f2f/backups';
+  var BACKUP_INDEX_PATH = '/t/fe124ebdd55b5d215a0eb732b4a83f2f/backupIndex';
+  var BACKUP_KEEP = 7;
+
+  function backupUrl(key) {
+    return CFG.databaseURL + BACKUP_PATH + (key ? '/' + key : '') + '.json';
+  }
+  function backupIndexUrl(key) {
+    return CFG.databaseURL + BACKUP_INDEX_PATH + (key ? '/' + key : '') + '.json';
+  }
+  function todayKey() {
+    try {
+      return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+  function authFetch(url, init) {
+    return ensureToken().then(function (token) {
+      var full = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'auth=' + encodeURIComponent(token);
+      return fetch(full, init || { cache: 'no-store' });
+    });
+  }
+  function authJson(url) {
+    return authFetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP_' + r.status);
+      return r.json();
+    });
+  }
+  function catalogCount(cat) {
+    if (!cat || typeof cat !== 'object') return 0;
+    var n = 0;
+    ['items', 'hardware', 'radio', 'link', 'material'].forEach(function (k) {
+      if (Array.isArray(cat[k])) n += cat[k].length;
+    });
+    return n;
+  }
+
+  var backupState = { last: null, keys: [] };
+
+  function runBackup(reason) {
+    if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
+    var key = todayKey();
+    var skipped = false;
+    return authFetch(backupUrl() + '?shallow=true').then(function (r) { return r.json(); })
+      .then(function (existing) {
+        if (existing && typeof existing === 'object' && existing[key]) {
+          skipped = true;
+          return null;
+        }
+        return Promise.all([authJson(docUrl()), authJson(ownerUrl())]).then(function (pair) {
+          var payload = {
+            at: new Date().toISOString(),
+            reason: reason || 'daily',
+            doc: (pair[0] && pair[0].doc) || null,
+            owner: (pair[1] && pair[1].doc) || null
+          };
+          var bytes = JSON.stringify(payload).length;
+          return authFetch(backupUrl(key), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then(function (r) {
+            if (!r.ok) throw new Error('BACKUP_WRITE_' + r.status);
+            return authFetch(backupIndexUrl(key), {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ at: payload.at, reason: payload.reason, bytes: bytes })
+            });
+          });
+        });
+      })
+      .then(function () {
+        return authFetch(backupUrl() + '?shallow=true').then(function (r) { return r.json(); });
+      })
+      .then(function (all) {
+        var keys = all && typeof all === 'object'
+          ? Object.keys(all).filter(function (k) { return k.charAt(0) !== '_'; }).sort()
+          : [];
+        var drop = keys.slice(0, Math.max(0, keys.length - BACKUP_KEEP));
+        return Promise.all(drop.map(function (k) {
+          return authFetch(backupUrl(k), { method: 'DELETE' }).then(function () {
+            return authFetch(backupIndexUrl(k), { method: 'DELETE' });
+          });
+        })).then(function () {
+          backupState.keys = keys.slice(-BACKUP_KEEP);
+          backupState.last = key;
+          console.log('[tracker] backup ' + (skipped ? 'already had ' : 'wrote ') + key + ' · keeping ' + backupState.keys.length);
+          showBackupLine({ status: 'ok', key: key, skipped: skipped, kept: backupState.keys });
+          return { status: 'ok', key: key, skipped: skipped, kept: backupState.keys };
+        });
+      })
+      .catch(function (e) {
+        console.error('[tracker] backup failed', e && e.message);
+        return { status: 'error', message: String((e && e.message) || e) };
+      });
+  }
+
+  function showBackupLine(res) {
+    if (!res || res.status !== 'ok' || MODE !== 'owner' || !document.body) return;
+    var el = document.getElementById('ct-backup-line');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ct-backup-line';
+      el.dir = 'rtl';
+      el.style.cssText = 'position:fixed;bottom:5px;left:8px;z-index:4;font:11px/1.5 -apple-system,system-ui,sans-serif;color:rgba(77,53,51,.42);background:rgba(253,252,251,.82);padding:1px 6px;border-radius:6px;pointer-events:none';
+      document.body.appendChild(el);
+    }
+    el.textContent = 'نسخة احتياطية يومية · ' + res.key + ' · ' + res.kept.length + '/7 محفوظة';
+  }
+
+  function startBackups() {
+    if (MODE !== 'owner') return;
+    runBackup('daily');
+    setInterval(function () {
+      if (document.visibilityState === 'visible') runBackup('daily');
+    }, 6 * 3600 * 1000);
+  }
 
   function readOwner() {
     return ensureToken().then(function (token) {
@@ -302,6 +435,28 @@
         return r.json();
       }).then(function (j) {
         var doc = (j && j.doc) || {};
+        var before = doc.catalog || {};
+        var beforeCount = catalogCount(before);
+        var afterCount = catalogCount(data);
+        /* Read-then-write: the outgoing catalog is kept before it is replaced. */
+        var guard = Promise.resolve();
+        if (beforeCount > 0) {
+          guard = fetch(CFG.databaseURL + BACKUP_PATH + '/_catalog-before-write.json?auth=' + encodeURIComponent(token), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ at: new Date().toISOString(), count: beforeCount, catalog: before })
+          }).then(function () { return null; }, function () { return null; });
+        }
+        return guard.then(function () {
+        if (afterCount === 0 && beforeCount > 0) {
+          console.warn('[tracker] catalog write refused: empty payload would erase ' + beforeCount + ' entries');
+          return { status: 'error', message: 'BLOCKED_EMPTY_CATALOG', kept: beforeCount };
+        }
+        if (beforeCount >= 8 && afterCount < Math.ceil(beforeCount / 2)) {
+          console.warn('[tracker] catalog write refused: ' + beforeCount + ' -> ' + afterCount + ' entries');
+          return { status: 'error', message: 'BLOCKED_CATALOG_SHRANK', kept: beforeCount, sent: afterCount };
+        }
+        console.log('[tracker] WRITE owner.catalog ' + beforeCount + ' -> ' + afterCount);
         doc.catalog = data || {};
         var seq = ((j && typeof j.seq === 'number') ? j.seq : 0) + 1;
         return fetch(ownerUrl() + '?auth=' + encodeURIComponent(token), {
@@ -311,6 +466,7 @@
         }).then(function (r2) {
           if (!r2.ok) throw new Error('OWNER_WRITE_' + r2.status);
           return { status: 'ok', seq: seq };
+        });
         });
       });
     });
@@ -347,6 +503,18 @@
     if (method === 'owner.catalog') {
       if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
       return setCatalog(params.data);
+    }
+    if (method === 'owner.backup') {
+      if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
+      return runBackup(params.reason || 'manual');
+    }
+    if (method === 'owner.backups') {
+      if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
+      return authJson(backupIndexUrl()).then(function (j) {
+        return { status: 'ok', data: JSON.stringify(j || {}) };
+      }).catch(function (e) {
+        return { status: 'error', message: String((e && e.message) || e) };
+      });
     }
     if (method === 'owner.patch') {
       if (MODE !== 'owner') return Promise.resolve({ status: 'forbidden' });
@@ -439,6 +607,7 @@
       if (ok) {
         box.remove();
         if (root) root.style.display = '';
+        startBackups();
         return;
       }
       box.style.display = 'flex';
