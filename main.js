@@ -16646,6 +16646,8 @@ ${xrefAt}
   var TASK_OWNERS = ["Abdallah", "Nader", "Labib", "Omar", "Hamam", "Alaa"];
   /* Field team uses the same options the link trackers offer for Site Eng. */
   var FIELD_TEAMS = SITE_ENGS;
+  /* RO records get their own coordinator list (Magid is not on RO work). */
+  var RO_COORDINATORS = ["Abdelgalil"];
   var linkUrl = (_id) => PAGE_URL2;
   function hashOf(view) {
     if (view.name === "tracker") return `#/link/${view.id}`;
@@ -17499,7 +17501,7 @@ ${xrefAt}
             ] }),
             h("div", { className: "hub-form-block", children: h(Choice, { label: "Task owner", value: infoDraft.taskOwner || "", options: TASK_OWNERS, set: (value) => setInfo("taskOwner", value), placeholder: "Abdallah", allowEmpty: true }) }),
             hs("div", { className: "hub-form-row", children: [
-              h(Choice, { label: "Coordinator", value: infoDraft.coordinator || "", options: COORDINATORS, set: (value) => setInfo("coordinator", value), placeholder: "Magid", allowEmpty: true }),
+              h(Choice, { label: "Coordinator", value: infoDraft.coordinator || "", options: RO_COORDINATORS, set: (value) => setInfo("coordinator", value), placeholder: "Abdelgalil", allowEmpty: true }),
               h(Choice, { label: "Field team", value: infoDraft.fieldTeam || "", options: FIELD_TEAMS, set: (value) => setInfo("fieldTeam", value), placeholder: "Field team", allowEmpty: true })
             ] }),
             hs("div", { className: "hub-actions", children: [
