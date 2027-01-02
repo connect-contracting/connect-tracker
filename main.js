@@ -14276,6 +14276,11 @@ ${xrefAt}
     if (head) out.push(head);
     return out;
   }
+  /* Search box matcher: ignores case, spaces, dashes and dots so a site number
+   * typed either way still finds its card. */
+  function normSearch(value) {
+    return String(value == null ? "" : value).toLowerCase().replace(/[^0-9a-z\u0600-\u06ff]+/g, "");
+  }
   function rolloutTitle(item) {
     const head = [item && item.site, item && item.facing].filter(Boolean).join("-");
     return head ? `${head} RO` : "Rollout";
@@ -16595,7 +16600,7 @@ ${xrefAt}
     "SF6 Type U03"
   ];
   var PAGE_URL2 = "https://www.connect-cont.com/connect-tracker/";
-  var BUILD_STAMP = "150";
+  var BUILD_STAMP = "151";
   var ROLLOUT_STAGES = [
     { id: "material", label: "Material received" },
     { id: "install", label: "Installation" },
@@ -16731,7 +16736,7 @@ ${xrefAt}
       [activeLinks, cellsOf, ownerLinks]
     );
     const shown = (0, import_react31.useMemo)(() => {
-      const needle = query.trim().toLowerCase();
+      const needle = normSearch(query);
       const list = rows.filter((row) => {
         const statusOk = status === "all" ? true : status === "none" ? !row.link.linkStatus : row.link.linkStatus === status;
         if (!statusOk) return false;
@@ -16747,7 +16752,7 @@ ${xrefAt}
           if (moneyFilter === "overdue" ? !late : row.money.state !== moneyFilter) return false;
         }
         if (!needle) return true;
-        const haystack = [row.link.title, row.link.company, row.link.hub, row.link.site, row.link.facing].filter(Boolean).join(" ").toLowerCase();
+        const haystack = normSearch([row.link.title, row.link.company, row.link.region, row.link.hub, row.link.site, row.link.facing, row.link.taskOwner].filter(Boolean).join(" "));
         return haystack.includes(needle);
       });
       const sorted = [...list];
@@ -16760,6 +16765,11 @@ ${xrefAt}
         sorted.sort((a, b) => ((b.money && b.money.late) || 0) - ((a.money && a.money.late) || 0));
       return sorted;
     }, [bandFilter, companyFilter, moneyFilter, query, regionFilter, rows, sort, status]);
+    const shownRollouts = (0, import_react31.useMemo)(() => {
+      const needle = normSearch(query);
+      if (!needle) return activeRollouts;
+      return activeRollouts.filter((item) => normSearch([rolloutTitle(item), item.company, item.region, item.hub, item.site, item.facing, item.civil, item.taskOwner, siteTypeLabel(item.siteType), sharingLabel(item.sharing)].filter(Boolean).join(" ")).includes(needle));
+    }, [activeRollouts, query]);
     const money = (0, import_react31.useMemo)(() => {
       const out = { outstanding: 0, overdueCount: 0, overdueAmount: 0, maxLate: 0, cost: 0, costKnown: true, income: 0, profit: null };
       if (!ownerLinks) return out;
@@ -16994,7 +17004,7 @@ ${xrefAt}
               }
             )
           ] }),
-          activeRollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: activeRollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
+          shownRollouts.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: shownRollouts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: rolloutTitle(item) }),
@@ -17019,7 +17029,7 @@ ${xrefAt}
             ] })
           ] })
         ] }, item.id)) }) : null,
-        shown.length === 0 ? links.length ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-summary", children: "No link matches that search." }) : null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
+        shown.length === 0 ? (links.length || activeRollouts.length) && shownRollouts.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("p", { className: "hub-summary", children: "No match for that search." }) : null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("ul", { className: "hub-rows", children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("li", { className: "dash-card", children: [
             /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "dash-card-head", children: [
               /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h3", { children: row.link.title || "Link" }),
